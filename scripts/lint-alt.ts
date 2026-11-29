@@ -317,7 +317,8 @@ function collectReferenceDefinitions(
 }
 
 export function findAltIssues(filePath: string): Issue[] {
-  const content = fs.readFileSync(filePath, "utf8");
+  // 先頭の BOM は frontmatter 開始区切りの判定を妨げるため除く（行番号は変わらない）。
+  const content = fs.readFileSync(filePath, "utf8").replace(/^﻿/, "");
   const lines = content.split("\n");
   // frontmatter は本文として描画されないため、画像・参照定義の解析対象から外す。
   // frontmatter 内のフェンス状態が本文へ持ち越されないよう、フェンス解析の前に除外する。

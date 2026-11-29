@@ -157,6 +157,29 @@ describe("findAltIssues", () => {
     }
   });
 
+  it("BOM 付き frontmatter でも BOM なしと同じ結果になる", () => {
+    const filePath = path.join(os.tmpdir(), "fixture-lint-alt-bom-fm.md");
+    const content = [
+      "---",
+      "title: example",
+      "description: |",
+      "  ~~~",
+      "---",
+      "![](/a.png)",
+    ].join("\n");
+    try {
+      fs.writeFileSync(filePath, content, "utf8");
+      const plain = findAltIssues(filePath);
+      fs.writeFileSync(filePath, `﻿${content}`, "utf8");
+      const withBom = findAltIssues(filePath);
+      expect(plain).toHaveLength(1);
+      expect(withBom).toEqual(plain);
+      expect(withBom[0]).toMatchObject({ line: 6, alt: "" });
+    } finally {
+      fs.unlinkSync(filePath);
+    }
+  });
+
   it("問題のある画像参照を行番号付きで検出する", () => {
     const filePath = path.join(os.tmpdir(), "fixture-lint-alt.md");
     const content = [
