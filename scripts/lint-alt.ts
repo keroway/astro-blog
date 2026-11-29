@@ -284,9 +284,15 @@ function extractDestination(text: string): string {
   return angle ? angle[0] : text.split(/\s+/)[0];
 }
 
-// 引用内の参照定義も Markdoc は解決するため、行頭の引用マーカー（入れ子含む）を除く。
+// 引用・リスト項目内の参照定義も Markdoc は解決するため、
+// 行頭の引用 / リストマーカー（入れ子含む）を除く。
 function stripQuoteMarkers(line: string): string {
-  return line.replace(/^(?:\s{0,3}>[ \t]?)+/, "");
+  let rest = line;
+  for (;;) {
+    const prefix = rest.match(CONTAINER_PREFIX_PATTERN);
+    if (!prefix) return rest;
+    rest = rest.slice(prefix[0].length);
+  }
 }
 
 function collectReferenceDefinitions(

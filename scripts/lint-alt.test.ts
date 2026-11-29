@@ -378,6 +378,39 @@ describe("findAltIssues", () => {
     }
   });
 
+  it("リスト項目内の参照定義を通常の定義と同じく解決する", () => {
+    const filePath = path.join(os.tmpdir(), "fixture-lint-alt-list-ref.md");
+    const content = [
+      "![説明画像][a]",
+      "",
+      "- [a]: https://i.imgur.com/a.png",
+      "",
+      "![説明画像][b]",
+      "",
+      "1. [b]: https://i.imgur.com/b.png",
+      "",
+      "![image][c]",
+      "",
+      "- [c]: /c.png",
+      "",
+      "![image][d]",
+      "",
+      "[d]: /d.png",
+    ].join("\n");
+    fs.writeFileSync(filePath, content, "utf8");
+    try {
+      const issues = findAltIssues(filePath);
+      expect(issues.map((i) => [i.line, i.reason])).toEqual([
+        [1, "外部ホスト画像（imgur/googleusercontent）"],
+        [5, "外部ホスト画像（imgur/googleusercontent）"],
+        [9, "プレースホルダ alt"],
+        [13, "プレースホルダ alt"],
+      ]);
+    } finally {
+      fs.rmSync(filePath, { force: true });
+    }
+  });
+
   it("引用内の参照定義を解決して短い alt と外部ホストを検出する", () => {
     const filePath = path.join(os.tmpdir(), "fixture-lint-alt-quote-ref.md");
     const content = [
