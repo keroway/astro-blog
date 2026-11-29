@@ -1,6 +1,6 @@
 # lychee リンク切れ検査の共通設定。
 # 関連: .github/workflows/ci.yml の `linkcheck` ジョブ、
-#       scripts/serve-static-with-redirects.mjs (vercel.json redirect 再現用のローカル static server)
+#       scripts/test-link-check.sh
 # 参考: keroway/code-tactics-lp の lychee.toml
 
 # 一時的な外部障害・レート制限による誤検知を抑える。
