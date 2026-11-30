@@ -209,6 +209,68 @@ describe("#847 CommandPalette を開いたままのページ遷移", () => {
   });
 });
 
+describe("#1080 CommandPalette の0件通知", () => {
+  const NO_MATCH = "一致するページや記事はありません";
+  const emptyPagefind = {
+    init: async () => {},
+    search: async () => ({ results: [] }),
+  };
+
+  it("固定候補にも記事にも一致しないとき、status に0件を表示する", async () => {
+    const { type, status, results } = setup(emptyPagefind);
+    type("zzzz-no-match");
+    await flush();
+    expect(status?.hidden).toBe(false);
+    expect(status?.textContent).toBe(NO_MATCH);
+    expect(results?.children.length).toBe(0);
+  });
+
+  it("一致する入力へ変えると消え、空にすると初期候補へ戻る", async () => {
+    const { type, status, results } = setup({
+      init: async () => {},
+      search: async (term: string) => ({
+        results: term === "hit" ? [{ data: () => page("HIT") }] : [],
+      }),
+    });
+    type("zzzz");
+    await flush();
+    expect(status?.hidden).toBe(false);
+
+    type("hit");
+    await flush();
+    expect(status?.hidden).toBe(true);
+    expect(results?.textContent).toContain("HIT");
+
+    type("zzzz");
+    await flush();
+    type("");
+    await flush();
+    expect(status?.hidden).toBe(true);
+    expect(results?.children.length).toBe(7);
+  });
+
+  it("ページ候補だけが一致するときは0件を出さない", async () => {
+    const { type, status, results } = setup(emptyPagefind);
+    type("Works");
+    await flush();
+    expect(status?.hidden).toBe(true);
+    expect(results?.textContent).toContain("Works");
+  });
+
+  it("検索エラー時は0件ではなくエラーを通知する", async () => {
+    const { type, status } = setup({
+      init: async () => {},
+      search: async () => {
+        throw new Error("boom");
+      },
+    });
+    type("zzzz");
+    await flush();
+    expect(status?.textContent).not.toBe(NO_MATCH);
+    expect(status?.hidden).toBe(false);
+  });
+});
+
 describe("#848 CommandPalette の一時的な検索失敗からの回復", () => {
   it("search が一度失敗しても次の入力で再検索し、通知を解除する", async () => {
     let calls = 0;
@@ -273,7 +335,7 @@ describe("#848 CommandPalette の一時的な検索失敗からの回復", () =>
       },
       search: async () => {
         searchCalls += 1;
-        return { results: [] };
+        return { results: [{ data: () => page("RECOVERED") }] };
       },
     };
     const { type, status } = setup(fakePagefind);
