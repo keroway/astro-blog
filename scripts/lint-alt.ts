@@ -300,22 +300,43 @@ function collectReferenceDefinitions(
   inCode: boolean[]
 ): Map<string, string> {
   const refs = new Map<string, string>();
+  // 参照定義は段落を中断できない (CommonMark 4.7)。段落の途中の行は定義ではない。
+  let inParagraph = false;
   for (let i = 0; i < lines.length; i++) {
-    if (inCode[i]) continue;
+    if (inCode[i]) {
+      inParagraph = false;
+      continue;
+    }
+    const line = stripQuoteMarkers(lines[i]);
+    if (line.trim() === "" || BLOCK_BOUNDARY_LINE_PATTERN.test(line)) {
+      inParagraph = false;
+      continue;
+    }
+    // 引用・リスト項目の開始は段落を中断でき、その内側は新しいブロックになる
+    const startsContainer = line !== lines[i];
     let label: string;
     let src: string;
-    const line = stripQuoteMarkers(lines[i]);
     const match = line.match(REFERENCE_DEFINITION_PATTERN);
-    if (match) {
+    if (match && (!inParagraph || startsContainer)) {
       label = normalizeLabel(match[1]);
       src = extractDestination(line.slice(match[0].length - match[2].length));
     } else {
       const labelOnly = line.match(REFERENCE_LABEL_ONLY_PATTERN);
       const next = stripQuoteMarkers(lines[i + 1] ?? "").trim();
-      if (!labelOnly || !next || inCode[i + 1]) continue;
+      if (
+        !labelOnly ||
+        !next ||
+        inCode[i + 1] ||
+        (inParagraph && !startsContainer)
+      ) {
+        inParagraph = true;
+        continue;
+      }
       label = normalizeLabel(labelOnly[1]);
       src = extractDestination(next);
+      i++;
     }
+    inParagraph = false;
     // Markdoc の描画は同じラベルの最初の定義を採用する
     if (!refs.has(label)) refs.set(label, src);
   }
