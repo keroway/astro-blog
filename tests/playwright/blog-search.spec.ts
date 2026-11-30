@@ -67,8 +67,8 @@ test.describe("#341 /blog full-text search", () => {
     const categoryLinks = page.locator(
       '.filter-bar a.filter-btn:not([aria-current="page"])'
     );
-    const total = await categoryLinks.count();
-    test.skip(total < 1, "カテゴリが 0 件のため絞り込み検証をスキップ");
+    // カテゴリ付きの公開記事がある前提。リンクが全件消えたら回帰として落とす (#1087)。
+    expect(await categoryLinks.count()).toBeGreaterThan(0);
 
     const href = await categoryLinks.first().getAttribute("href");
     expect(href).toMatch(/^\/blog\/category\/[^/]+\/$/);
@@ -146,8 +146,8 @@ test.describe("#648 category archive page", () => {
     const categoryLinks = page.locator(
       '.filter-bar a.filter-btn:not([aria-current="page"])'
     );
-    const total = await categoryLinks.count();
-    test.skip(total < 1, "カテゴリが 0 件のため絞り込み検証をスキップ");
+    // カテゴリ付きの公開記事がある前提。リンクが全件消えたら回帰として落とす (#1087)。
+    expect(await categoryLinks.count()).toBeGreaterThan(0);
 
     const firstLink = categoryLinks.first();
     const href = await firstLink.getAttribute("href");
