@@ -388,7 +388,7 @@
     outline-offset: 2px;
   }
 
-  .blog-search__result-link {
+  .blog-search__results :global(.blog-search__result-link) {
     display: grid;
     grid-template-columns: 40px 1fr;
     gap: var(--kw-space-4);
@@ -400,25 +400,25 @@
     transition: border-color var(--kw-duration-fast) var(--kw-easing);
   }
 
-  .blog-search__result-link:hover {
+  .blog-search__results :global(.blog-search__result-link):hover {
     border-bottom-color: var(--kw-rule);
   }
 
-  .blog-search__result-link:hover .blog-search__result-title {
+  .blog-search__results :global(.blog-search__result-link):hover :global(.blog-search__result-title) {
     color: var(--kw-fg-link);
   }
 
-  .blog-search__result-num {
+  .blog-search__results :global(.blog-search__result-num) {
     font-size: var(--kw-fs-h4);
     color: var(--kw-accent);
   }
 
-  .blog-search__result-body {
+  .blog-search__results :global(.blog-search__result-body) {
     display: block;
     min-width: 0;
   }
 
-  .blog-search__result-title {
+  .blog-search__results :global(.blog-search__result-title) {
     display: block;
     font-family: var(--kw-font-display);
     font-size: var(--kw-fs-h3);
@@ -429,7 +429,7 @@
     transition: color var(--kw-duration-fast) var(--kw-easing);
   }
 
-  .blog-search__result-excerpt {
+  .blog-search__results :global(.blog-search__result-excerpt) {
     display: block;
     font-size: var(--kw-fs-body-sm);
     color: var(--kw-fg-muted);
@@ -438,7 +438,7 @@
   }
 
   /* Pagefind が付与するハイライト */
-  .blog-search__result-excerpt :global(mark) {
+  .blog-search__results :global(.blog-search__result-excerpt mark) {
     background: color-mix(in srgb, var(--kw-accent) 28%, transparent);
     color: inherit;
     border-radius: 2px;
@@ -446,7 +446,7 @@
   }
 
   @media (max-width: 640px) {
-    .blog-search__result-link {
+    .blog-search__results :global(.blog-search__result-link) {
       grid-template-columns: 32px 1fr;
       gap: var(--kw-space-3);
     }
