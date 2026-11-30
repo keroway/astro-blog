@@ -98,6 +98,65 @@ describe("altIssueReason", () => {
 });
 
 describe("findAltIssues", () => {
+  it("段落の途中の行は参照定義とみなさず、後続の定義の宛先を使う", () => {
+    const filePath = path.join(os.tmpdir(), "fixture-lint-alt-ref-para-a.md");
+    const content = [
+      "説明文",
+      "[x]: /local.png",
+      "",
+      "![画像の説明][x]",
+      "",
+      "[x]: https://i.imgur.com/sample.png",
+    ].join("\n");
+    fs.writeFileSync(filePath, content, "utf8");
+    try {
+      const issues = findAltIssues(filePath);
+      expect(issues).toHaveLength(1);
+      expect(issues[0]).toMatchObject({ line: 4 });
+    } finally {
+      fs.unlinkSync(filePath);
+    }
+  });
+
+  it("段落の途中の外部 URL 行はローカル画像を誤検出しない", () => {
+    const filePath = path.join(os.tmpdir(), "fixture-lint-alt-ref-para-b.md");
+    const content = [
+      "説明文",
+      "[x]: https://i.imgur.com/sample.png",
+      "",
+      "![画像の説明][x]",
+      "",
+      "[x]: /local.png",
+    ].join("\n");
+    fs.writeFileSync(filePath, content, "utf8");
+    try {
+      expect(findAltIssues(filePath)).toHaveLength(0);
+    } finally {
+      fs.unlinkSync(filePath);
+    }
+  });
+
+  it("連続する参照定義と見出し直後の定義は有効", () => {
+    const filePath = path.join(os.tmpdir(), "fixture-lint-alt-ref-seq.md");
+    const content = [
+      "# 見出し",
+      "[a]: /ok.png",
+      "[b]:",
+      "  https://i.imgur.com/b.png",
+      "[c]: /ok2.png",
+      "",
+      "![画像の説明][b]",
+    ].join("\n");
+    fs.writeFileSync(filePath, content, "utf8");
+    try {
+      const issues = findAltIssues(filePath);
+      expect(issues).toHaveLength(1);
+      expect(issues[0]).toMatchObject({ line: 7 });
+    } finally {
+      fs.unlinkSync(filePath);
+    }
+  });
+
   it("宛先が空の画像記法も検査する", () => {
     const filePath = path.join(os.tmpdir(), "fixture-lint-alt-empty-dest.md");
     const content = ["![]()", "", "![x]()", "", "![十分な説明](/ok.png)"].join(
