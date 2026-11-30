@@ -53,6 +53,35 @@ test.describe("#689 command palette search", () => {
   });
 });
 
+test.describe("#1078 command palette in a short landscape viewport", () => {
+  test("keeps the input visible and lets the last item be reached by scrolling", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 667, height: 320 });
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+
+    await page.keyboard.press("Control+k");
+    await expect(page.locator("#command-palette")).toBeVisible();
+
+    const dialog = page.locator(".command-palette__dialog");
+    const box = await dialog.boundingBox();
+    expect(
+      (box?.y ?? Number.POSITIVE_INFINITY) + (box?.height ?? 0)
+    ).toBeLessThanOrEqual(320);
+
+    const input = page.locator("#command-palette-input");
+    await expect(input).toBeInViewport();
+
+    const last = page.locator("#command-palette-results a").last();
+    await last.scrollIntoViewIfNeeded();
+    await expect(last).toBeInViewport();
+    await last.focus();
+    await expect(last).toBeInViewport();
+    await expect(input).toBeInViewport();
+  });
+});
+
 test.describe("#740 command palette shortcut after client-side navigation", () => {
   test("Ctrl+K opens the palette after multiple client-side navigations", async ({
     page,
