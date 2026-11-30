@@ -67,6 +67,18 @@ describe("mdocToFile", () => {
     expect(mdocFromFile(once).body).toBe(mdocFromFile(input).body);
   });
 
+  it.each([1, 2, 3])(
+    "frontmatter 末尾の複数行フィールドの末尾改行 %i 個を往復で保つ",
+    (count) => {
+      const description = `one\ntwo${"\n".repeat(count)}`;
+      const data = { title: "x", description, body: "Body\n" };
+      const once = mdocToFile(data);
+
+      expect(mdocFromFile(once)).toEqual(data);
+      expect(mdocToFile(mdocFromFile(once))).toBe(once);
+    }
+  );
+
   it("本文先頭の意図した空行とインデントを保持する", () => {
     const input = "---\ntitle: x\n---\n\n\n    code\n";
     const once = mdocToFile(mdocFromFile(input));

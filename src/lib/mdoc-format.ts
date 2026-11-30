@@ -63,7 +63,10 @@ export const mdocToFile = (data: unknown) => {
   const yaml = stringify(frontmatter, {
     lineWidth: 100,
     sortMapEntries: false,
-  }).trim();
+  });
+  // 末尾の |+ ブロックスカラーは末尾改行が値の一部。閉じ区切りの直前の改行 1 個は
+  // splitFrontmatter が消費するので、2 個以上続くときだけ補って往復で値を保つ
+  const separator = yaml.endsWith("\n\n") ? "\n" : "";
 
-  return `---\n${yaml}\n---\n\n${body}`;
+  return `---\n${yaml}${separator}---\n\n${body}`;
 };
