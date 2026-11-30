@@ -132,8 +132,7 @@
       if (generation !== searchGeneration) return null;
       const pages = await Promise.all(search.results.slice(0, 6).map((result: PagefindResult) => result.data()));
       if (generation !== searchGeneration) return null;
-      setStatus(null);
-      return [
+      const items = [
         ...navMatches,
         ...pages.map((page) => ({
           title: page.meta?.title ?? page.url,
@@ -141,6 +140,9 @@
           note: page.excerpt?.replace(/<[^>]+>/g, '') ?? 'Pagefind result',
         })),
       ].slice(0, 8);
+      // 固定候補・記事候補がともに空のときだけ0件を通知する (#1080)。
+      setStatus(items.length === 0 ? '一致するページや記事はありません' : null);
+      return items;
     } catch {
       if (generation !== searchGeneration) return null;
       setStatus('検索を利用できません(ページ内移動のみ表示)');
