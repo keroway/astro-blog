@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { setMockCollection } from "../src/lib/__mocks__/astro-content";
 import { GET as getFeedXml } from "../src/pages/feed.xml.js";
 import { GET as getRssXml } from "../src/pages/rss.xml.js";
+import { GET as getWorksRssXml } from "../src/pages/works/rss.xml.js";
 import type { BlogEntry } from "../src/types/content";
 
 afterEach(() => {
@@ -71,6 +72,57 @@ describe("rss.xml / feed.xml の Dublin Core 名前空間", () => {
     const res = await getFeedXml({ site } as never);
     const xml = await res.text();
     expect(xml).toContain("<dc:date>");
+    assertNamespacesDeclared(xml);
+  });
+});
+
+describe("著者名は <author> ではなく dc:creator で配信する (#1093)", () => {
+  const site = new URL("https://keroway.com");
+
+  function makeWorkEntry(id: string): never {
+    return {
+      id,
+      body: "本文",
+      collection: "works",
+      data: {
+        title: `作品 ${id}`,
+        description: `説明 ${id}`,
+        createdAt: new Date("2024-01-01"),
+        tags: [],
+        lpUrl: "https://example.com",
+      },
+    } as never;
+  }
+
+  it("rss.xml: 既定の著者名と個別指定を XML エスケープして出力する", async () => {
+    setMockCollection("blog", [
+      makeBlogEntry("a"),
+      makeBlogEntry("b", { author: `A & <B> "C"` }),
+    ]);
+    const xml = await (await getRssXml({ site } as never)).text();
+    expect(xml).not.toContain("<author>");
+    expect(xml).toContain("<dc:creator>keroway</dc:creator>");
+    expect(xml).toContain(
+      "<dc:creator>A &amp; &lt;B&gt; &quot;C&quot;</dc:creator>"
+    );
+    assertNamespacesDeclared(xml);
+  });
+
+  it("feed.xml: blog / works とも dc:creator を出力する", async () => {
+    setMockCollection("blog", [makeBlogEntry("a", { author: "X & Y" })]);
+    setMockCollection("works", [makeWorkEntry("w")]);
+    const xml = await (await getFeedXml({ site } as never)).text();
+    expect(xml).not.toContain("<author>");
+    expect(xml).toContain("<dc:creator>X &amp; Y</dc:creator>");
+    expect(xml).toContain("<dc:creator>keroway</dc:creator>");
+    assertNamespacesDeclared(xml);
+  });
+
+  it("works/rss.xml: xmlns:dc を宣言し dc:creator を出力する", async () => {
+    setMockCollection("works", [makeWorkEntry("w")]);
+    const xml = await (await getWorksRssXml({ site } as never)).text();
+    expect(xml).not.toContain("<author>");
+    expect(xml).toContain("<dc:creator>keroway</dc:creator>");
     assertNamespacesDeclared(xml);
   });
 });

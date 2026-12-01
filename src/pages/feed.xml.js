@@ -5,6 +5,7 @@ import {
   getSortedWorks,
   resolveWorksDate,
 } from "../lib/content";
+import { DC_NAMESPACE, dcCreator, joinCustomData } from "../lib/rss";
 import { encodeSlugId } from "../lib/slug";
 
 export async function GET(context) {
@@ -19,10 +20,12 @@ export async function GET(context) {
       pubDate: post.data.pubDate,
       link: `/blog/${encodeSlugId(post.id)}/`,
       categories: ["blog", ...(post.data.tags ?? [])],
-      author: post.data.author ?? SITE_AUTHOR,
-      customData: post.data.updatedDate
-        ? `<dc:date>${post.data.updatedDate.toISOString()}</dc:date>`
-        : undefined,
+      customData: joinCustomData(
+        post.data.updatedDate
+          ? `<dc:date>${post.data.updatedDate.toISOString()}</dc:date>`
+          : undefined,
+        dcCreator(post.data.author ?? SITE_AUTHOR)
+      ),
     })),
     ...works.map((work) => ({
       title: work.data.title,
@@ -30,10 +33,12 @@ export async function GET(context) {
       pubDate: resolveWorksDate(work),
       link: `/works/${encodeSlugId(work.id)}/`,
       categories: ["works", ...(work.data.tags ?? [])],
-      author: SITE_AUTHOR,
-      customData: work.data.lpUrl
-        ? `<guid isPermaLink="false">works:${work.id}</guid>`
-        : undefined,
+      customData: joinCustomData(
+        work.data.lpUrl
+          ? `<guid isPermaLink="false">works:${work.id}</guid>`
+          : undefined,
+        dcCreator(SITE_AUTHOR)
+      ),
     })),
   ].sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
 
@@ -42,7 +47,7 @@ export async function GET(context) {
     description: `${SITE_DESCRIPTION} Blog と Works の統合フィード`,
     site: context.site,
     // <dc:date> を items で使うため Dublin Core 名前空間を宣言する
-    xmlns: { dc: "http://purl.org/dc/elements/1.1/" },
+    xmlns: DC_NAMESPACE,
     customData: `<lastBuildDate>${new Date().toUTCString()}</lastBuildDate>`,
     items,
   });
