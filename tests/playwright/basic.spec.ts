@@ -156,6 +156,17 @@ test.describe("Tag pages", () => {
     const posts = page.locator("div.posts-list > article.post-row");
     await expect(posts.first()).toBeVisible();
   });
+
+  test("blog post page outputs publish date as a single time element", async ({
+    page,
+  }) => {
+    await page.goto("/blog/book-pragmatic-programmer/");
+
+    const meta = page.locator(".post__meta-date");
+    await expect(meta).toHaveCount(1);
+    await expect(meta.locator("time")).toHaveCount(1);
+    expect(await meta.evaluate((el) => el.tagName)).not.toBe("TIME");
+  });
 });
 
 test.describe("Basic site functionality", () => {

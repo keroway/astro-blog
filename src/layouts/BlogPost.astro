@@ -132,9 +132,9 @@ const breadcrumbSchema = {
       )}
       <header class="post__header">
         <div class="post__meta">
-          <time class="kw-mono post__meta-date" datetime={pubDate.toISOString()}>
+          <span class="kw-mono post__meta-date">
             <FormattedDate date={pubDate} />
-          </time>
+          </span>
           {updatedDate && (
             <span class="kw-mono post__meta-update">
               最終更新 <FormattedDate date={updatedDate} />
