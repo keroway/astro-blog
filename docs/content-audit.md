@@ -23,7 +23,7 @@
 - tools
 ```
 
-> **推奨正規カテゴリ**: `Arduino`, `BeautifulSoup`, `Clojure`, `Elixir`, `GAE`, `Go`, `High Sierra`, `Kotlin`, `Maker Faire Tokyo`, `Markdown`, `Mastodon`, `Mozilla`, `nginx`, `nerodia`, `PHP`, `Python`, `RaspberryPi`, `REPL`, `Rust`, `Scratch`, `Solr`, `StackEdit`, `unity`, `Xamarin`, `HumbleBundle`, `電子書籍`, `半田`, `読書`
+> **推奨正規カテゴリ**: `dev`, `hardware`, `tools`, `reading`, `event`
 
 ## 記事一覧
 
