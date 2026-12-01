@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { SITE_DESCRIPTION, SITE_TITLE } from "../consts";
 import { getPublishedPosts, getSortedWorks } from "../lib/content";
+import { normalizeLlmsDescription } from "../lib/llms-description";
 import { encodeSlugId } from "../lib/slug";
 
 // llms.txt 規約 (https://llmstxt.org/) に基づく静的エンドポイント。
@@ -18,7 +19,7 @@ export const GET: APIRoute = async ({ site }) => {
 
   const blogLines = posts.map((post) => {
     const url = `${base}/blog/${encodeSlugId(post.id)}/`;
-    const description = post.data.description?.trim();
+    const description = normalizeLlmsDescription(post.data.description);
     return description
       ? `- [${post.data.title}](${url}): ${description}`
       : `- [${post.data.title}](${url})`;
@@ -26,7 +27,7 @@ export const GET: APIRoute = async ({ site }) => {
 
   const worksLines = works.map((work) => {
     const url = `${base}/works/${encodeSlugId(work.id)}/`;
-    const description = work.data.description?.trim();
+    const description = normalizeLlmsDescription(work.data.description);
     return description
       ? `- [${work.data.title}](${url}): ${description}`
       : `- [${work.data.title}](${url})`;
