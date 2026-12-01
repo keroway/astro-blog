@@ -3,6 +3,7 @@ import type { WorksEntry } from "../types/content";
 import { encodeSlugId, toTransitionName } from "../lib/slug";
 import ContentPicture from "./ContentPicture.astro";
 import { resolveWorksDate } from "../lib/content";
+import { formatDateJa } from "../lib/date-format";
 import MotifPanel from "./MotifPanel.astro";
 
 interface Props {
@@ -24,7 +25,7 @@ const status = statusMap[work.data.status];
 const href = `/works/${encodeSlugId(work.id)}/`;
 const releaseDate = resolveWorksDate(work);
 const timestamp = releaseDate.toISOString();
-const releaseLabel = releaseDate.toLocaleDateString("ja-JP", {
+const releaseLabel = formatDateJa(releaseDate, {
   year: "numeric",
   month: "short",
   day: "numeric",

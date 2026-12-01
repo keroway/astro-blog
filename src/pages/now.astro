@@ -1,6 +1,7 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
 import SectionHead from '../components/SectionHead.astro';
+import { formatDateJa } from '../lib/date-format';
 
 // slashpages.net の /now 慣習に準拠した近況ページ。
 // 更新は手動。UPDATED_AT を更新のたびに書き換える (issue #450)。
@@ -28,7 +29,7 @@ const items = [
       の慣習に沿った、不定期更新のページです。
     </p>
     <p class="kw-mono now-header__updated">
-      最終更新: <time datetime={UPDATED_AT.toISOString()}>{UPDATED_AT.toLocaleDateString('ja-JP')}</time>
+      最終更新: <time datetime={UPDATED_AT.toISOString()}>{formatDateJa(UPDATED_AT)}</time>
     </p>
   </section>
 

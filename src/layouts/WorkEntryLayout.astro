@@ -4,6 +4,7 @@ import { getImage } from "astro:assets";
 import SiteLayout from "./SiteLayout.astro";
 import Breadcrumbs from "../components/Breadcrumbs.astro";
 import ContentPicture from "../components/ContentPicture.astro";
+import { formatDateJa } from "../lib/date-format";
 import { toTransitionName } from "../lib/slug";
 
 type Props = CollectionEntry<"works">["data"] & {
@@ -110,12 +111,12 @@ const breadcrumbSchema = {
         <dl class="work-facts__dl">
           <div class="work-facts__row">
             <dt class="kw-eyebrow">Started</dt>
-            <dd class="kw-mono">{createdAt.toLocaleDateString("ja-JP")}</dd>
+            <dd class="kw-mono">{formatDateJa(createdAt)}</dd>
           </div>
           {updatedAt && (
             <div class="work-facts__row">
               <dt class="kw-eyebrow">Updated</dt>
-              <dd class="kw-mono">{updatedAt.toLocaleDateString("ja-JP")}</dd>
+              <dd class="kw-mono">{formatDateJa(updatedAt)}</dd>
             </div>
           )}
           <div class="work-facts__row">
