@@ -76,6 +76,30 @@ test.describe("#970 stamp rally keeps stamps when saving fails", () => {
   });
 });
 
+test.describe("#1115 stamp rally ignores 404 pages", () => {
+  test("nonexistent blog URL does not collect the blog stamp", async ({
+    page,
+  }) => {
+    await page.goto("/blog/no-such-post/");
+    await expect(page.locator("[data-no-stamp]")).toBeAttached();
+    expect(
+      await page.evaluate((key) => localStorage.getItem(key), STAMP_KEY)
+    ).toBeNull();
+    await page.goto("/colophon/");
+    await expect(
+      page.locator('.stamp-book__item[data-stamp-id="blog"]')
+    ).not.toHaveClass(/is-collected/);
+  });
+
+  test("real blog index still collects the blog stamp", async ({ page }) => {
+    await page.goto("/blog/");
+    await page.goto("/colophon/");
+    await expect(
+      page.locator('.stamp-book__item[data-stamp-id="blog"]')
+    ).toHaveClass(/is-collected/);
+  });
+});
+
 test.describe("#833 stamp rally validates saved values", () => {
   test("unknown ids do not trigger the completion message", async ({
     page,

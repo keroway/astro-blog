@@ -51,11 +51,14 @@ const normalizePath = (path: string): string =>
 const initStampRally = (): void => {
   const currentPath = normalizePath(window.location.pathname);
   const stamps = readStamps();
-  const station = STATIONS.find(
-    (item) =>
-      currentPath === item.path ||
-      (item.path !== "/" && currentPath.startsWith(item.path))
-  );
+  // 404 ページは URL が /blog/ 配下でも実在しないので朱印を付けない (#1115)
+  const station = document.querySelector("[data-no-stamp]")
+    ? undefined
+    : STATIONS.find(
+        (item) =>
+          currentPath === item.path ||
+          (item.path !== "/" && currentPath.startsWith(item.path))
+      );
   if (station) {
     stamps.add(station.id);
     writeStamps(stamps);
