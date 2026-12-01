@@ -109,9 +109,16 @@ function computeDescriptionProblems(config: unknown): Problem[] {
       MAX_DESCRIPTION_LENGTH - 1,
       MAX_DESCRIPTION_LENGTH,
     ];
+    // 複数行の概要も受理されることを確認する（単一行に制限する設定変更の検出）
+    const multiline = (length: number) => {
+      const head = Math.floor((length - 1) / 2);
+      return `${"あ".repeat(head)}\n${"い".repeat(length - 1 - head)}`;
+    };
     if (
       !acceptedLengths.every(accepts) ||
-      accepts(MAX_DESCRIPTION_LENGTH + 1)
+      accepts(MAX_DESCRIPTION_LENGTH + 1) ||
+      !regex?.test(multiline(MAX_DESCRIPTION_LENGTH)) ||
+      regex?.test(multiline(MAX_DESCRIPTION_LENGTH + 1))
     ) {
       problems.push({
         message: `${CONFIG_REL} の ${collection}.description.pattern が ${MAX_DESCRIPTION_LENGTH} 文字以内のみを許可する設定になっていません（${SCHEMA_REL} / content.config.ts の max と不一致）`,
