@@ -29,7 +29,8 @@ for (const file of files) {
   const slug = file.replace(/\.(md|mdoc)$/, "");
   rows.push({
     slug,
-    title: fm.title ?? "（タイトル未設定）",
+    // YAML 解析後のタイトルは改行を含みうる。表の行が割れないよう単一行にする
+    title: (fm.title ?? "（タイトル未設定）").replace(/\s*\r?\n\s*/g, " "),
     pubDate: fm.pubDate ?? "不明",
     category: fm.category ?? "（未設定）",
     hasHero: fm.heroImage ? "あり" : "なし",
