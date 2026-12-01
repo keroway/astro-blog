@@ -1,6 +1,7 @@
 import rss from "@astrojs/rss";
 import { SITE_AUTHOR, SITE_DESCRIPTION, SITE_TITLE } from "../consts";
 import { getPublishedPosts } from "../lib/content";
+import { DC_NAMESPACE, dcCreator, joinCustomData } from "../lib/rss";
 import { encodeSlugId } from "../lib/slug";
 
 export async function GET(context) {
@@ -10,7 +11,7 @@ export async function GET(context) {
     description: SITE_DESCRIPTION,
     site: context.site,
     // <dc:date> を items で使うため Dublin Core 名前空間を宣言する
-    xmlns: { dc: "http://purl.org/dc/elements/1.1/" },
+    xmlns: DC_NAMESPACE,
     // feed-level の lastBuildDate を customData で付与
     customData: `<lastBuildDate>${new Date().toUTCString()}</lastBuildDate>`,
     items: posts.map((post) => {
@@ -22,14 +23,14 @@ export async function GET(context) {
         pubDate: post.data.pubDate,
         link: `/blog/${encodedSlug}/`,
         // 更新日があれば <pubDate> の後ろに atom:updated 相当を customData で補足
-        customData: post.data.updatedDate
-          ? `<dc:date>${post.data.updatedDate.toISOString()}</dc:date>`
-          : undefined,
+        customData: joinCustomData(
+          post.data.updatedDate
+            ? `<dc:date>${post.data.updatedDate.toISOString()}</dc:date>`
+            : undefined,
+          dcCreator(post.data.author ?? SITE_AUTHOR)
+        ),
         // tags → RSS categories
         categories: post.data.tags ?? [],
-        // author は "name (email)" 形式が RSS 2.0 仕様だが、email 非公開のため
-        // name のみ配信する（一部リーダーは name のみでも解釈する）
-        author: post.data.author ?? SITE_AUTHOR,
       };
     }),
   });

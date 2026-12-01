@@ -1,6 +1,7 @@
 import rss from "@astrojs/rss";
 import { SITE_AUTHOR } from "../../consts";
 import { getSortedWorks, resolveWorksDate } from "../../lib/content";
+import { DC_NAMESPACE, dcCreator, joinCustomData } from "../../lib/rss";
 import { encodeSlugId } from "../../lib/slug";
 
 export async function GET(context) {
@@ -9,6 +10,7 @@ export async function GET(context) {
     title: "keroway Works",
     description: "keroway の Works / Tools 一覧と更新情報",
     site: context.site,
+    xmlns: DC_NAMESPACE,
     customData: `<lastBuildDate>${new Date().toUTCString()}</lastBuildDate>`,
     items: works.map((work) => ({
       title: work.data.title,
@@ -16,11 +18,13 @@ export async function GET(context) {
       pubDate: resolveWorksDate(work),
       link: `/works/${encodeSlugId(work.id)}/`,
       categories: work.data.tags,
-      author: SITE_AUTHOR,
       // LP へのリンクを enclosure 的に customData で補足
-      customData: work.data.lpUrl
-        ? `<guid isPermaLink="false">${work.id}</guid>`
-        : undefined,
+      customData: joinCustomData(
+        work.data.lpUrl
+          ? `<guid isPermaLink="false">${work.id}</guid>`
+          : undefined,
+        dcCreator(SITE_AUTHOR)
+      ),
     })),
   });
 }
