@@ -8,6 +8,7 @@ import { createIndex } from "pagefind";
 import sirv from "sirv";
 import UnoCSS from "unocss/astro";
 import { runPagefindBuild } from "./src/lib/pagefind-build-hook.ts";
+import { isSitemapIncluded } from "./src/lib/sitemap-filter.ts";
 
 const siteUrl = process.env.SITE_URL ?? "https://keroway.com";
 
@@ -72,11 +73,7 @@ export default defineConfig({
   integrations: [
     UnoCSS(),
     markdoc(),
-    sitemap({
-      // /admin (Sveltia CMS) / /api はクロール対象から除外。
-      // robots.txt と vercel.json の X-Robots-Tag と合わせて三重に防衛。
-      filter: (page) => !/^https?:\/\/[^/]+\/(admin|api)(\/|$)/.test(page),
-    }),
+    sitemap({ filter: isSitemapIncluded }),
     pagefindIntegration(),
   ],
   fonts: [
