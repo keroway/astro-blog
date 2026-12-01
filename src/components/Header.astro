@@ -11,9 +11,12 @@ const links = [
 const pathname = Astro.url.pathname;
 const normalizePath = (v: string) => (v === '/' ? '/' : v.replace(/\/$/, ''));
 const currentPath = normalizePath(pathname);
-const isActive = (href: string) => {
+// aria-current="page" はリンク先と表示中のページが一致するときだけ付ける。
+// 配下のページ (記事詳細など) では data-section で強調だけ維持する。
+const isCurrent = (href: string) => currentPath === normalizePath(href);
+const isSection = (href: string) => {
   const target = normalizePath(href);
-  return currentPath === target || (target !== '/' && currentPath.startsWith(`${target}/`));
+  return target !== '/' && currentPath.startsWith(`${target}/`);
 };
 ---
 
@@ -30,7 +33,8 @@ const isActive = (href: string) => {
       <a
         href={l.href}
         class="kw-header__link"
-        aria-current={isActive(l.href) ? 'page' : undefined}
+        aria-current={isCurrent(l.href) ? 'page' : undefined}
+        data-section={isSection(l.href) ? 'true' : undefined}
       >
         <span class="kw-header__link-num">{(i + 1).toString().padStart(2, '0')}</span>
         <span class="kw-header__link-label">{l.label}</span>
@@ -200,7 +204,8 @@ const isActive = (href: string) => {
     color: var(--kw-fg-display);
     border-bottom-color: var(--kw-rule-strong);
   }
-  .kw-header__link[aria-current="page"] {
+  .kw-header__link[aria-current="page"],
+  .kw-header__link[data-section="true"] {
     color: var(--kw-fg-display);
   }
 

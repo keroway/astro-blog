@@ -254,8 +254,10 @@ test.describe("Basic site functionality", () => {
     await expect(
       page.getByRole("link", { name: "Demo" }).first()
     ).toBeVisible();
-    await expect(
-      page.getByLabel("primary").getByRole("link", { name: /works/i })
-    ).toHaveAttribute("aria-current", "page");
+    const detailWorksLink = page
+      .getByLabel("primary")
+      .getByRole("link", { name: /works/i });
+    await expect(detailWorksLink).not.toHaveAttribute("aria-current", "page");
+    await expect(detailWorksLink).toHaveAttribute("data-section", "true");
   });
 });
