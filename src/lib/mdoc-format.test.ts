@@ -1,5 +1,17 @@
 import { describe, expect, it } from "vitest";
+import { parse } from "yaml";
 import { mdocFromFile, mdocToFile, splitFrontmatter } from "./mdoc-format";
+
+// @astrojs/internal-helpers/frontmatter (Markdoc 統合が使う) の extractFrontmatter と同じ正規表現。
+// 直接依存ではないので import できず、解釈を揃えるためここに写している
+const astroFrontmatterRE =
+  /(?:^﻿?|^\s*\n)(?:---|\+\+\+)([\s\S]*?\n)(?:---|\+\+\+)/;
+const parseFrontmatter = (code: string) => ({
+  frontmatter: parse(astroFrontmatterRE.exec(code)?.[1] ?? "") as Record<
+    string,
+    string
+  >,
+});
 
 const lf =
   "---\ntitle: Example\ndescription: Description\npubDate: 2026-01-01\n---\n\nBody\n";
@@ -76,6 +88,18 @@ describe("mdocToFile", () => {
 
       expect(mdocFromFile(once)).toEqual(data);
       expect(mdocToFile(mdocFromFile(once))).toBe(once);
+    }
+  );
+
+  it.each([1, 2, 3])(
+    "末尾改行 %i 個の複数行概要を Astro と同じ文字数で読む (上限ちょうど)",
+    (count) => {
+      const description = `${"あ".repeat(120 - 2 - count)}\nい${"\n".repeat(count)}`;
+      const file = mdocToFile({ title: "t", description, body: "B" });
+
+      expect(description).toHaveLength(120);
+      expect(splitFrontmatter(file).frontmatter.description).toHaveLength(120);
+      expect(parseFrontmatter(file).frontmatter.description).toHaveLength(120);
     }
   );
 
