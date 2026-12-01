@@ -91,6 +91,17 @@ describe("computeProblems", () => {
     expect(problems[0]?.message).toContain("description.pattern");
   });
 
+  it("description の pattern が改行を許可しない（単一行のみ）退行を検出する", () => {
+    const config = CONFIG_FIXTURE.replaceAll("[\\s\\S]", ".");
+    const problems = computeProblems(
+      config,
+      ["dev", "tools"],
+      ["active", "wip"]
+    );
+    expect(problems).toHaveLength(2);
+    expect(problems[0]?.message).toContain("description.pattern");
+  });
+
   it("フィールド自体が見つからない場合を検出する", () => {
     const problems = computeProblems(
       "collections:\n  - name: blog\n    fields: []\n",
