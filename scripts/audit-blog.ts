@@ -1,60 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import { BLOG_CATEGORIES } from "../src/lib/content-schema.ts";
-import { stripBom } from "./lib/strip-bom.ts";
+import { assess, parseFrontmatter } from "./lib/audit-blog.ts";
 
 const BLOG_DIR = path.resolve(import.meta.dirname, "../src/content/blog");
 const OUTPUT_FILE = path.resolve(
   import.meta.dirname,
   "../docs/content-audit.md"
 );
-
-type Frontmatter = {
-  title?: string;
-  description?: string;
-  pubDate?: string;
-  category?: string;
-  heroImage?: string;
-  draft?: boolean;
-  tags?: string[];
-};
-
-function parseFrontmatter(content: string): Frontmatter {
-  const match = stripBom(content).match(/^---\r?\n([\s\S]*?)\r?\n---/);
-  if (!match) return {};
-  const raw = match[1];
-  const result: Frontmatter = {};
-  for (const line of raw.split("\n")) {
-    const kv = line.match(/^(\w+):\s*(.+)$/);
-    if (!kv) continue;
-    const [, key, val] = kv;
-    const v = val.trim().replace(/^["']|["']$/g, "");
-    if (key === "draft") result.draft = v === "true";
-    else if (key === "pubDate") result.pubDate = v;
-    else if (key === "title") result.title = v;
-    else if (key === "description") result.description = v;
-    else if (key === "category") result.category = v;
-    else if (key === "heroImage") result.heroImage = v;
-  }
-  // Handle tags array (multi-line YAML)
-  const tagsMatch = raw.match(/^tags:\s*\[(.*?)\]/m);
-  if (tagsMatch) {
-    result.tags = tagsMatch[1]
-      .split(",")
-      .map((t) => t.trim().replace(/^["']|["']$/g, ""));
-  }
-  return result;
-}
-
-function assess(fm: Frontmatter): string {
-  if (fm.draft) return "アーカイブ（draft）";
-  const year = fm.pubDate ? Number(fm.pubDate.slice(0, 4)) : 0;
-  const hasImage = Boolean(fm.heroImage);
-  const hasDesc = Boolean(fm.description && fm.description.length > 0);
-  if (year > 0 && year < 2020 && !hasImage && !hasDesc) return "更新必要";
-  if (year > 0 && year < 2019) return "更新必要";
-  return "公開維持";
-}
 
 const files = fs
   .readdirSync(BLOG_DIR)
