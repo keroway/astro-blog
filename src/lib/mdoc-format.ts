@@ -41,8 +41,10 @@ export const splitFrontmatter = (text: string) => {
   }
 
   return {
+    // 終了区切り直前の改行も YAML に含める。Astro の parseFrontmatter と同じ解釈にして、
+    // 末尾の |+ ブロックスカラーの末尾改行数を一致させる
     frontmatter: normalizeDates(
-      parse(rest.slice(0, closing.index)) ?? {}
+      parse(rest.slice(0, closing.index + closing[1].length)) ?? {}
     ) as Record<string, unknown>,
     // mdocToFile が区切りの後ろに入れる空行 1 行は本文に含めない (往復で増えないように)
     body: rest.slice(closing.index + closing[0].length).replace(/^\r?\n/, ""),
@@ -64,9 +66,7 @@ export const mdocToFile = (data: unknown) => {
     lineWidth: 100,
     sortMapEntries: false,
   });
-  // 末尾の |+ ブロックスカラーは末尾改行が値の一部。閉じ区切りの直前の改行 1 個は
-  // splitFrontmatter が消費するので、2 個以上続くときだけ補って往復で値を保つ
-  const separator = yaml.endsWith("\n\n") ? "\n" : "";
-
-  return `---\n${yaml}${separator}---\n\n${body}`;
+  // 末尾の |+ ブロックスカラーは末尾改行が値の一部。閉じ区切り直前の改行は
+  // Astro も splitFrontmatter も YAML に含めて読むので、補わずそのまま出力する
+  return `---\n${yaml}---\n\n${body}`;
 };
