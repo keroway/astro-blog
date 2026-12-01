@@ -470,6 +470,37 @@ describe("findAltIssues", () => {
     }
   });
 
+  it("同じ引用内の継続行は参照定義にならず、後続の有効な定義が採用される", () => {
+    const filePath = path.join(os.tmpdir(), "fixture-lint-alt-quote-cont.md");
+    const body = (second: string, fourth: string) =>
+      [
+        "> 説明文",
+        `> [p]: ${second}`,
+        "",
+        `[p]: ${fourth}`,
+        "",
+        "![画像の説明][p]",
+      ].join("\n");
+    try {
+      // 2 行目は段落の続きなので、描画先は 4 行目の外部ホスト
+      fs.writeFileSync(
+        filePath,
+        body("/local.png", "https://i.imgur.com/demo.png"),
+        "utf8"
+      );
+      expect(findAltIssues(filePath).map((i) => i.line)).toEqual([6]);
+      // 宛先を入れ替えると描画先は 4 行目のローカル画像
+      fs.writeFileSync(
+        filePath,
+        body("https://i.imgur.com/demo.png", "/local.png"),
+        "utf8"
+      );
+      expect(findAltIssues(filePath)).toEqual([]);
+    } finally {
+      fs.rmSync(filePath, { force: true });
+    }
+  });
+
   it("引用内の参照定義を解決して短い alt と外部ホストを検出する", () => {
     const filePath = path.join(os.tmpdir(), "fixture-lint-alt-quote-ref.md");
     const content = [
