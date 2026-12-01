@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 
@@ -216,5 +216,16 @@ test.describe("URL compatibility check", () => {
       existsSync(distSitemap0),
       "dist/client/sitemap-0.xml must exist after build"
     ).toBe(true);
+  });
+
+  // #1100: noindex の /blog/2/ 以降はサイトマップに載せない
+  test("sitemap-0.xml excludes paginated blog lists", () => {
+    const xml = readFileSync(
+      join(process.cwd(), "dist", "client", "sitemap-0.xml"),
+      "utf8"
+    );
+    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+    expect(locs.some((u) => /\/blog\/$/.test(u))).toBe(true);
+    expect(locs.filter((u) => /\/blog\/\d+\/?$/.test(u))).toEqual([]);
   });
 });
