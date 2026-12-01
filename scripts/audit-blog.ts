@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { BLOG_CATEGORIES } from "../src/lib/content-schema.ts";
 import { stripBom } from "./lib/strip-bom.ts";
 
 const BLOG_DIR = path.resolve(import.meta.dirname, "../src/content/blog");
@@ -116,7 +117,7 @@ const lines: string[] = [
   ...categories.map((c) => `- ${c}`),
   "```",
   "",
-  "> **推奨正規カテゴリ**: `Arduino`, `BeautifulSoup`, `Clojure`, `Elixir`, `GAE`, `Go`, `High Sierra`, `Kotlin`, `Maker Faire Tokyo`, `Markdown`, `Mastodon`, `Mozilla`, `nginx`, `nerodia`, `PHP`, `Python`, `RaspberryPi`, `REPL`, `Rust`, `Scratch`, `Solr`, `StackEdit`, `unity`, `Xamarin`, `HumbleBundle`, `電子書籍`, `半田`, `読書`",
+  `> **推奨正規カテゴリ**: ${BLOG_CATEGORIES.map((c) => `\`${c}\``).join(", ")}`,
   "",
   "## 記事一覧",
   "",
