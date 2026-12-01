@@ -2,7 +2,81 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 
+// 互換性を維持すべき既存ブログ記事のスラグ (一覧ページとは独立した基準集合)。
+// 記事を意図的に削除・改名する場合は、リダイレクトを用意したうえでここも更新する (#1103)。
+const BASELINE_BLOG_SLUGS = [
+  "apache-solr-1",
+  "arduino-rgb-led",
+  "beautifulsoup4-1",
+  "beautifulsoup4-2",
+  "book-expert-angular",
+  "book-pragmatic-programmer",
+  "book-programmers-math-2nd-edition",
+  "book-software-dev-masterpieces",
+  "book-software-globalization",
+  "book-working-with-programmers",
+  "clojure",
+  "cloud9-php",
+  "code-org",
+  "dwitter",
+  "ebooks",
+  "elixir",
+  "esp-wroom02-dip-kit-soldering",
+  "gae-sendmail-test",
+  "getting-started-with-python-web-scraping",
+  "go",
+  "google-cloud-source-repositories",
+  "hackmd-io",
+  "kotlin",
+  "laser-distance-module-vl53l0x",
+  "macos-high-sierra-x11-forwarding",
+  "maker-faire-tokyo-2018",
+  "maker-faire-tokyo",
+  "mastodon-on-docker-2",
+  "mastodon-on-docker",
+  "mozilla-ssl-configuration-generator",
+  "nerodia-1",
+  "nerodia-2",
+  "nerodia-3",
+  "nginx",
+  "oled-display-ssd1306",
+  "pico-arduino-compatible-board",
+  "python-docx",
+  "raspberry-pi-event-attend",
+  "raspberry-pi-event",
+  "raspberrypi3-setup-2",
+  "raspberrypi3-setup",
+  "repl-it",
+  "rust-on-codeanywhere",
+  "rust-preview",
+  "scratch3-0",
+  "shopping-and-soldering",
+  "stackedit",
+  "tech-ebooks-domestic",
+  "unity-chan",
+  "unity-sample",
+  "xamarin-2",
+  "xamarin",
+];
+
 test.describe("URL compatibility check", () => {
+  test("baseline blog post URLs return 200 independent of the listing", async ({
+    request,
+  }) => {
+    const results = await Promise.all(
+      BASELINE_BLOG_SLUGS.map(async (slug) => {
+        const href = `/blog/${encodeURIComponent(slug)}/`;
+        const res = await request.get(href);
+        return { href, status: res.status() };
+      })
+    );
+    const failures = results.filter((r) => r.status !== 200);
+    expect(
+      failures,
+      `baseline URLs not returning 200:\n${failures.map((f) => `  ${f.href} → ${f.status}`).join("\n")}`
+    ).toHaveLength(0);
+  });
+
   test("all blog post URLs return 200", async ({ request, page }) => {
     test.setTimeout(180_000);
 
