@@ -295,6 +295,20 @@ function stripQuoteMarkers(line: string): string {
   }
 }
 
+// 行頭の容器マーカーの引用の深さと、リスト項目マーカーの有無
+function containerInfo(line: string): { quoteDepth: number; list: boolean } {
+  let rest = line;
+  let quoteDepth = 0;
+  let list = false;
+  for (;;) {
+    const prefix = rest.match(CONTAINER_PREFIX_PATTERN);
+    if (!prefix) return { quoteDepth, list };
+    if (prefix[1] === ">") quoteDepth++;
+    else list = true;
+    rest = rest.slice(prefix[0].length);
+  }
+}
+
 function collectReferenceDefinitions(
   lines: string[],
   inCode: boolean[]
@@ -302,6 +316,8 @@ function collectReferenceDefinitions(
   const refs = new Map<string, string>();
   // 参照定義は段落を中断できない (CommonMark 4.7)。段落の途中の行は定義ではない。
   let inParagraph = false;
+  // 直前の段落行の引用の深さ。同じ引用内の継続行（`> a` の次の `> b`）は段落の続き。
+  let paragraphQuoteDepth = 0;
   for (let i = 0; i < lines.length; i++) {
     if (inCode[i]) {
       inParagraph = false;
@@ -312,8 +328,13 @@ function collectReferenceDefinitions(
       inParagraph = false;
       continue;
     }
-    // 引用・リスト項目の開始は段落を中断でき、その内側は新しいブロックになる
-    const startsContainer = line !== lines[i];
+    // 引用・リスト項目の開始は段落を中断でき、その内側は新しいブロックになる。
+    // 段落の途中では、リスト項目マーカーか、より深い引用だけが開始にあたる。
+    const info = containerInfo(lines[i]);
+    const startsContainer =
+      line !== lines[i] &&
+      (!inParagraph || info.list || info.quoteDepth > paragraphQuoteDepth);
+    paragraphQuoteDepth = info.quoteDepth;
     let label: string;
     let src: string;
     const match = line.match(REFERENCE_DEFINITION_PATTERN);
