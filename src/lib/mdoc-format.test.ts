@@ -35,6 +35,22 @@ describe("mdocFromFile", () => {
     expect(result.body.trim()).toBe("Body");
   });
 
+  it.each([
+    ["LF の空行", `\n${lf}`],
+    ["CRLF の空行", `\r\n${crlf}`],
+    ["空白だけの行と空行", `  \n\n${lf}`],
+    ["BOM + 空行", `﻿\n${lf}`],
+  ])("開始区切りの前の %s を許し、往復でも保つ", (_name, input) => {
+    const result = mdocFromFile(input);
+    const once = mdocToFile(result);
+
+    expect(result).toMatchObject(expected);
+    expect(result.body.trim()).toBe("Body");
+    expect(parseFrontmatter(once).frontmatter).toMatchObject(expected);
+    expect(mdocFromFile(once)).toMatchObject(expected);
+    expect(mdocFromFile(once).body).toBe(result.body);
+  });
+
   it("frontmatter が無ければ全体を本文にする", () => {
     expect(splitFrontmatter("Body\r\n")).toEqual({
       frontmatter: {},
