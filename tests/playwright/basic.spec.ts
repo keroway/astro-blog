@@ -145,6 +145,18 @@ test.describe("Tag pages", () => {
       await expect(h1).toHaveCount(1);
       await expect(h1).toHaveClass(/kw-section-head__jp/);
       await expect(h1).toHaveText(title);
+      // main の外も含めて数える (querySelectorAll は dev toolbar の shadow DOM を含まない)
+      expect(
+        await page.evaluate(() => document.querySelectorAll("h1").length)
+      ).toBe(1);
+      // 記事タイトルは h2 (タグ一覧には記事行がないので 0 件どうしになる)
+      const rowTitles = page.locator(".post-row__title");
+      await expect(page.locator("h2.post-row__title")).toHaveCount(
+        await rowTitles.count()
+      );
+      if (path !== "/blog/tags/") {
+        await expect(rowTitles.first()).toBeVisible();
+      }
     });
   }
 
