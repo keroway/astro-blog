@@ -1,6 +1,8 @@
 import { stripBom } from "./strip-bom.ts";
 
-const FRONTMATTER = /^---\r?\n(?:[\s\S]*?\r?\n)?---[ \t]*(?:\r?\n|$)/;
+// Astro の parseFrontmatter と同じく、開始区切りの前の空行を許す。
+const FRONTMATTER =
+  /^(?:\s*\n)?---[ \t]*\r?\n(?:[\s\S]*?\r?\n)?---[ \t]*(?:\r?\n|$)/;
 
 /**
  * frontmatter を除いた本文を返す。LF / CRLF / BOM 付きの入力に対応する。

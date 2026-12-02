@@ -4,7 +4,9 @@ const DESCRIPTION_LINE = /^description:[ \t]*(?:".*"|'.*')[ \t]*(?:#.*)?$/m;
 
 // 先頭の frontmatter ブロック（開始 --- から次の --- 行まで）。
 // 対象選定（stripBom 後）と揃えて先頭 BOM を許容し、置換後も BOM を保持する。
-const FRONTMATTER = /^﻿?---\r?\n[\s\S]*?\r?\n---[ \t]*(?=\r?\n|$)/;
+// Astro の parseFrontmatter と同じく、開始区切りの前の空行も許す。
+const FRONTMATTER =
+  /^﻿?(?:\s*\n)?---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?=\r?\n|$)/;
 
 export function replaceDescription(
   content: string,
