@@ -206,6 +206,21 @@ test.describe("Basic site functionality", () => {
     await expect(page.locator("article.post")).toBeVisible();
   });
 
+  test("category filter marks 'all' as current only on the first listing page", async ({
+    page,
+  }) => {
+    const allLink = page.locator('.filter-group a[href="/blog/"]');
+
+    await page.goto("/blog/");
+    await expect(allLink).toHaveAttribute("aria-current", "page");
+
+    await page.goto("/blog/2/");
+    await expect(allLink).not.toHaveAttribute("aria-current", "page");
+    await expect(
+      page.locator('.filter-group [aria-current="page"]')
+    ).toHaveCount(0);
+  });
+
   test("about page renders bio information", async ({ page }) => {
     await page.goto("/about");
 
