@@ -39,6 +39,13 @@ describe("readDescriptionLength", () => {
     expect(readDescriptionLength(filePath)).toBe(121);
   });
 
+  it("開始区切りの後ろに空白があっても上限超過を検出する", () => {
+    const filePath = writeTempFile(
+      `\n--- \t\ntitle: "sample"\ndescription: "${"a".repeat(121)}"\n---\n本文`
+    );
+    expect(readDescriptionLength(filePath)).toBe(121);
+  });
+
   it("frontmatter が無いファイルは null を返す", () => {
     const filePath = writeTempFile("本文のみ");
     expect(readDescriptionLength(filePath)).toBeNull();

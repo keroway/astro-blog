@@ -32,7 +32,7 @@ export function readDescriptionLength(filePath: string): number | null {
   // 開始区切り前の空行を許し、終了区切り直前の改行も YAML に含める
   // (Astro の parseFrontmatter と同じ解釈)
   const match = stripBom(content).match(
-    /^(?:\s*\n)?---\r?\n([\s\S]*?\r?\n)---/
+    /^(?:\s*\n)?---[ \t]*\r?\n([\s\S]*?\r?\n)---/
   );
   if (!match) return null;
   const frontmatter = parse(match[1]) as { description?: unknown };
