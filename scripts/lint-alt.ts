@@ -412,7 +412,8 @@ export function findAltIssues(filePath: string): Issue[] {
   let bodyStart = 0;
   const start = lines.findIndex((l) => l.trim() !== "");
   if (lines[start]?.trimEnd() === "---") {
-    const end = lines.findIndex((l, i) => i > start && l.trimEnd() === "---");
+    // 終了区切りは行頭の `---` だけで判定し、後ろの文字は問わない。
+    const end = lines.findIndex((l, i) => i > start && l.startsWith("---"));
     if (end > start) bodyStart = end + 1;
   }
   const bodyLines = lines.slice(bodyStart);

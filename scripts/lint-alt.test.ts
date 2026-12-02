@@ -256,6 +256,25 @@ describe("findAltIssues", () => {
     }
   });
 
+  it("後ろに文字が続く終了区切りでも本文の画像を検査する", () => {
+    const filePath = path.join(os.tmpdir(), "fixture-lint-alt-fm-close.mdoc");
+    const content = [
+      "---",
+      "description: Snippet ![](example.png)",
+      "--- # end",
+      "![img](/a.png)",
+      "---",
+    ].join("\n");
+    fs.writeFileSync(filePath, content, "utf8");
+    try {
+      const issues = findAltIssues(filePath);
+      expect(issues).toHaveLength(1);
+      expect(issues[0]).toMatchObject({ line: 4, alt: "img" });
+    } finally {
+      fs.unlinkSync(filePath);
+    }
+  });
+
   it("frontmatter 内のフェンス開始行が本文の画像検査に影響しない", () => {
     const filePath = path.join(os.tmpdir(), "fixture-lint-alt-fm-fence.md");
     const content = [
