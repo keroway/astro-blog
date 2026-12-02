@@ -136,6 +136,42 @@ describe("findAltIssues", () => {
     }
   });
 
+  it("宛先の後ろに余分な語がある行は参照定義にならず、後続の有効な定義が採用される", () => {
+    const filePath = path.join(os.tmpdir(), "fixture-lint-alt-ref-trailing.md");
+    const content = [
+      "[shot]: ./local.png extra text",
+      "",
+      "[shot]: https://i.imgur.com/a.png",
+      "",
+      "![Screenshot][shot]",
+    ].join("\n");
+    fs.writeFileSync(filePath, content, "utf8");
+    try {
+      const issues = findAltIssues(filePath);
+      expect(issues).toHaveLength(1);
+      expect(issues[0]).toMatchObject({ line: 5 });
+    } finally {
+      fs.unlinkSync(filePath);
+    }
+  });
+
+  it("タイトル付きの参照定義は有効で、有効な定義同士では最初が採用される", () => {
+    const filePath = path.join(os.tmpdir(), "fixture-lint-alt-ref-title.md");
+    const content = [
+      '[shot]: ./local.png "タイトル"',
+      "",
+      "[shot]: https://i.imgur.com/a.png",
+      "",
+      "![Screenshot][shot]",
+    ].join("\n");
+    fs.writeFileSync(filePath, content, "utf8");
+    try {
+      expect(findAltIssues(filePath)).toHaveLength(0);
+    } finally {
+      fs.unlinkSync(filePath);
+    }
+  });
+
   it("連続する参照定義と見出し直後の定義は有効", () => {
     const filePath = path.join(os.tmpdir(), "fixture-lint-alt-ref-seq.md");
     const content = [
