@@ -989,6 +989,29 @@ describe("findAltIssues", () => {
     }
   });
 
+  it("引用内の複数行画像は継続マーカーを除いた alt と宛先で検査する", () => {
+    const filePath = path.join(os.tmpdir(), "fixture-lint-alt-quote-multi.md");
+    const content = [
+      "> ![a",
+      "> b](./local.png)",
+      "",
+      "> ![A screenshot](",
+      "> https://i.imgur.com/a.png)",
+    ].join("\n");
+    fs.writeFileSync(filePath, content, "utf8");
+    try {
+      const issues = findAltIssues(filePath);
+      expect(issues).toHaveLength(2);
+      expect(issues[0]).toMatchObject({ line: 1, alt: "a\nb" });
+      expect(issues[1]).toMatchObject({
+        line: 4,
+        src: "https://i.imgur.com/a.png",
+      });
+    } finally {
+      fs.unlinkSync(filePath);
+    }
+  });
+
   it("閉じられていない引用内フェンスは引用の終了で終わり後続の画像を検出する", () => {
     const filePath = path.join(os.tmpdir(), "fixture-lint-alt-quote-open.md");
     const content = ["> ~~~md", "> example", "", "![](/real.png)"].join("\n");

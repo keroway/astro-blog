@@ -421,8 +421,12 @@ export function findAltIssues(filePath: string): Issue[] {
   // 複数行にまたがる画像記法を拾うため、コード行を空白化した全文に対して
   // インライン記法を照合し、一致位置から元の行番号を求める。
   // インラインコードは複数行にまたがれるので、全文に対して空白化する。
+  // 行頭の引用マーカーは Markdoc が除いてから画像を描画するため、alt・宛先に
+  // 含めないよう取り除く（行数は変わらないので行番号は保たれる）。
   const blankedLines = lines.map((line, i) =>
-    inCode[i] ? " ".repeat(line.length) : line
+    inCode[i]
+      ? " ".repeat(line.length)
+      : line.replace(/^\s{0,3}(?:>[ \t]?)+/, "")
   );
   const lineStarts: number[] = [];
   let offset = 0;
