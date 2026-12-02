@@ -29,8 +29,11 @@ export function collectFiles(dir: string): string[] {
 
 export function readDescriptionLength(filePath: string): number | null {
   const content = fs.readFileSync(filePath, "utf8");
-  const match = stripBom(content).match(/^---\r?\n([\s\S]*?\r?\n)---/);
-  // 終了区切り直前の改行も YAML に含める (Astro の parseFrontmatter と同じ解釈)
+  // 開始区切り前の空行を許し、終了区切り直前の改行も YAML に含める
+  // (Astro の parseFrontmatter と同じ解釈)
+  const match = stripBom(content).match(
+    /^(?:\s*\n)?---[ \t]*\r?\n([\s\S]*?\r?\n)---/
+  );
   if (!match) return null;
   const frontmatter = parse(match[1]) as { description?: unknown };
   const description = frontmatter?.description;
