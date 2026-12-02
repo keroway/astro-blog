@@ -8,12 +8,36 @@
  * 注: Playwright webServer (`astro dev`) でも astro-pagefind が直前 build のインデックスを serve する。
  */
 
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
 test.describe("#341 /blog full-text search", () => {
-  test("search box appears and Japanese query hits title/body", async ({
+  test("Japanese query hits title/body under the production CSP", async ({
     page,
   }) => {
+    const vercelConfig = JSON.parse(
+      readFileSync(new URL("../../vercel.json", import.meta.url), "utf8")
+    ) as {
+      headers: { source: string; headers: { key: string; value: string }[] }[];
+    };
+    const csp = vercelConfig.headers
+      .find(({ source }) => source === "/(.*)")
+      ?.headers.find(({ key }) => key === "Content-Security-Policy")?.value;
+    if (!csp) throw new Error("Missing production Content-Security-Policy");
+
+    // The dev server omits Vercel headers. Apply the policy to both the page
+    // and the worker, which receives its own CSP from the worker response.
+    await page.route(
+      /\/(?:blog\/?|pagefind\/pagefind-worker\.js)$/,
+      async (route) => {
+        const response = await route.fetch();
+        await route.fulfill({
+          response,
+          headers: { ...response.headers(), "content-security-policy": csp },
+        });
+      }
+    );
+
     await page.goto("/blog");
     await page.waitForLoadState("networkidle");
 
