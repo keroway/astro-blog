@@ -167,6 +167,23 @@ describe("new-post --suggest の終了コード (統合テスト)", () => {
     ]);
   });
 
+  it.each([
+    ["タグ一覧と重なる自動生成 slug", ["Tags"]],
+    ["タグ一覧と重なる --slug", ["Test Title", "--slug", "tags"]],
+    ["ページ送りと重なる自動生成 slug", ["2026"]],
+    ["ページ送りと重なる --slug", ["Test Title", "--slug", "2"]],
+  ])("%s は下書きを作らず拒否する", (_name, args) => {
+    const result = spawnSync(
+      "node",
+      ["--experimental-strip-types", "scripts/new-post.ts", ...args],
+      { cwd: tmpDir, encoding: "utf-8" }
+    );
+
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain("別の slug");
+    expect(fs.readdirSync(path.join(tmpDir, "src/content/blog"))).toEqual([]);
+  });
+
   it("同名の記事が無ければ .mdoc を作成する", () => {
     const result = runNewPost("fresh");
 

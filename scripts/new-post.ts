@@ -119,6 +119,14 @@ function main(): void {
     process.exit(1);
   }
 
+  // /blog/tags/ (タグ一覧) と /blog/2/ (ページ送り) は記事ルートより先に使われている
+  if (slug === "tags" || /^[0-9]+$/.test(slug)) {
+    console.error(
+      `Error: slug "${slug}" はタグ一覧またはページ送りの URL と重なります。--slug で別の slug を指定してください`
+    );
+    process.exit(1);
+  }
+
   const filePath = path.join(BLOG_DIR, `${slug}.mdoc`);
 
   // blog loader は .md と .mdoc の両方を収集するため、どちらの既存記事も拒否する
