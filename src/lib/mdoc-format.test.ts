@@ -51,6 +51,23 @@ describe("mdocFromFile", () => {
     expect(mdocFromFile(once).body).toBe(result.body);
   });
 
+  it.each([
+    ["半角スペース + LF", lf.replace("---\n", "--- \n")],
+    ["タブ + LF", lf.replace("---\n", "---\t\n")],
+    ["半角スペース + CRLF", crlf.replace("---\r\n", "--- \r\n")],
+    ["空行の後の半角スペースとタブ", `\n${lf.replace("---\n", "--- \t\n")}`],
+  ])("開始区切りの末尾の %s を許し、往復でも保つ", (_name, input) => {
+    const result = mdocFromFile(input);
+    const once = mdocToFile(result);
+
+    expect(parseFrontmatter(input).frontmatter).toMatchObject(expected);
+    expect(result).toMatchObject(expected);
+    expect(result.body.trim()).toBe("Body");
+    expect(parseFrontmatter(once).frontmatter).toMatchObject(expected);
+    expect(mdocFromFile(once)).toMatchObject(expected);
+    expect(mdocFromFile(once).body).toBe(result.body);
+  });
+
   it("frontmatter が無ければ全体を本文にする", () => {
     expect(splitFrontmatter("Body\r\n")).toEqual({
       frontmatter: {},
