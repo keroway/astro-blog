@@ -6,9 +6,11 @@ interface Props {
   categories: string[];
   /** 未指定 (undefined) は「すべて」がアクティブ、つまり /blog/ 自身を表す。 */
   activeCategory?: string;
+  /** 現在のページが「すべて」のリンク先 (/blog/) と一致するか。2ページ目以降は false。 */
+  allIsCurrent?: boolean;
 }
 
-const { categories, activeCategory } = Astro.props;
+const { categories, activeCategory, allIsCurrent = true } = Astro.props;
 ---
 
 <div class="filter-bar">
@@ -16,7 +18,7 @@ const { categories, activeCategory } = Astro.props;
     <a
       href="/blog/"
       class:list={['filter-btn', { 'filter-btn--active': !activeCategory }]}
-      aria-current={!activeCategory ? 'page' : undefined}
+      aria-current={!activeCategory && allIsCurrent ? 'page' : undefined}
     >すべて</a>
     {categories.map((cat) => (
       <a

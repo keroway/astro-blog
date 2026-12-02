@@ -66,7 +66,7 @@ const canonicalUrl = isFirstPage ? undefined : new URL('/blog/', Astro.site).hre
 
     <BlogSearch />
 
-    <BlogCategoryFilter categories={allCategories} />
+    <BlogCategoryFilter categories={allCategories} allIsCurrent={isFirstPage} />
   </div>
 
   <div class="posts-list" id="posts-list" data-reveal>
