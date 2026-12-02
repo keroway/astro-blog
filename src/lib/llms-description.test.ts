@@ -1,5 +1,38 @@
 import { describe, expect, it } from "vitest";
-import { normalizeLlmsDescription } from "./llms-description";
+import {
+  escapeLlmsLinkLabel,
+  formatLlmsEntry,
+  normalizeLlmsDescription,
+} from "./llms-description";
+
+describe("escapeLlmsLinkLabel", () => {
+  it("片側だけの角括弧とバックスラッシュをエスケープする", () => {
+    expect(escapeLlmsLinkLabel("配列 [ の使い方")).toBe("配列 \\[ の使い方");
+    expect(escapeLlmsLinkLabel("配列 ] の可視化")).toBe("配列 \\] の可視化");
+    expect(escapeLlmsLinkLabel("型 [T]")).toBe("型 \\[T\\]");
+    expect(escapeLlmsLinkLabel("a\\b")).toBe("a\\\\b");
+  });
+
+  it("括弧を含まないタイトルはそのまま", () => {
+    expect(escapeLlmsLinkLabel("通常のタイトル")).toBe("通常のタイトル");
+  });
+});
+
+describe("formatLlmsEntry", () => {
+  const url = "https://keroway.com/blog/x/";
+
+  it("エスケープ済みラベルと概要で 1 行を作る", () => {
+    expect(formatLlmsEntry("配列 [ の使い方", url, "説明")).toBe(
+      `- [配列 \\[ の使い方](${url}): 説明`
+    );
+  });
+
+  it("概要が無ければリンクのみ", () => {
+    expect(formatLlmsEntry("配列 ] の可視化", url, undefined)).toBe(
+      `- [配列 \\] の可視化](${url})`
+    );
+  });
+});
 
 describe("normalizeLlmsDescription", () => {
   it("空行を含む概要を 1 行に畳む", () => {

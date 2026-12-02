@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 import { SITE_DESCRIPTION, SITE_TITLE } from "../consts";
 import { getPublishedPosts, getSortedWorks } from "../lib/content";
-import { normalizeLlmsDescription } from "../lib/llms-description";
+import { formatLlmsEntry } from "../lib/llms-description";
 import { encodeSlugId } from "../lib/slug";
 
 // llms.txt 規約 (https://llmstxt.org/) に基づく静的エンドポイント。
@@ -17,21 +17,21 @@ export const GET: APIRoute = async ({ site }) => {
     getSortedWorks(),
   ]);
 
-  const blogLines = posts.map((post) => {
-    const url = `${base}/blog/${encodeSlugId(post.id)}/`;
-    const description = normalizeLlmsDescription(post.data.description);
-    return description
-      ? `- [${post.data.title}](${url}): ${description}`
-      : `- [${post.data.title}](${url})`;
-  });
+  const blogLines = posts.map((post) =>
+    formatLlmsEntry(
+      post.data.title,
+      `${base}/blog/${encodeSlugId(post.id)}/`,
+      post.data.description
+    )
+  );
 
-  const worksLines = works.map((work) => {
-    const url = `${base}/works/${encodeSlugId(work.id)}/`;
-    const description = normalizeLlmsDescription(work.data.description);
-    return description
-      ? `- [${work.data.title}](${url}): ${description}`
-      : `- [${work.data.title}](${url})`;
-  });
+  const worksLines = works.map((work) =>
+    formatLlmsEntry(
+      work.data.title,
+      `${base}/works/${encodeSlugId(work.id)}/`,
+      work.data.description
+    )
+  );
 
   const lines = [
     `# ${SITE_TITLE}`,
