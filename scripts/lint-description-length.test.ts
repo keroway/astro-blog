@@ -27,6 +27,18 @@ describe("readDescriptionLength", () => {
     expect(readDescriptionLength(filePath)).toBe(125);
   });
 
+  it.each([
+    ["空行1行", "\n"],
+    ["空行2行", "\n\n"],
+    ["CRLF の空行", "\r\n"],
+    ["BOM と空行", "﻿\n"],
+  ])("開始区切りの前に%sがあっても上限超過を検出する", (_name, prefix) => {
+    const filePath = writeTempFile(
+      `${prefix}---\ntitle: "sample"\ndescription: "${"a".repeat(121)}"\n---\n本文`
+    );
+    expect(readDescriptionLength(filePath)).toBe(121);
+  });
+
   it("frontmatter が無いファイルは null を返す", () => {
     const filePath = writeTempFile("本文のみ");
     expect(readDescriptionLength(filePath)).toBeNull();
