@@ -1,5 +1,5 @@
 import { parse } from "yaml";
-import { stripBom } from "./strip-bom.ts";
+import { extractFrontmatterYaml } from "./extract-body.ts";
 
 export type Frontmatter = {
   title?: string;
@@ -15,9 +15,9 @@ const asString = (v: unknown): string | undefined =>
   v === undefined || v === null ? undefined : String(v);
 
 export function parseFrontmatter(content: string): Frontmatter {
-  const match = stripBom(content).match(/^---\r?\n([\s\S]*?)\r?\n---/);
-  if (!match) return {};
-  const data = parse(match[1]) as Record<string, unknown> | null;
+  const yaml = extractFrontmatterYaml(content);
+  if (yaml === undefined) return {};
+  const data = parse(yaml) as Record<string, unknown> | null;
   if (!data || typeof data !== "object") return {};
   const result: Frontmatter = {
     title: asString(data.title),

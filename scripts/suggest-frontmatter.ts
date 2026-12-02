@@ -11,8 +11,7 @@ import path from "node:path";
 import { query } from "@anthropic-ai/claude-agent-sdk";
 import { parse, stringify } from "yaml";
 import { BLOG_CATEGORIES } from "../src/lib/content-schema.ts";
-import { extractBody } from "./lib/extract-body.ts";
-import { stripBom } from "./lib/strip-bom.ts";
+import { extractBody, extractFrontmatterYaml } from "./lib/extract-body.ts";
 import { MAX_DESCRIPTION_LENGTH } from "./lint-description-length.ts";
 
 type Frontmatter = {
@@ -24,9 +23,9 @@ type Frontmatter = {
 };
 
 export function parseFrontmatter(content: string): Frontmatter {
-  const match = stripBom(content).match(/^---\r?\n([\s\S]*?)\r?\n---/);
-  if (!match) return {};
-  const data = parse(match[1]) as Record<string, unknown> | null;
+  const yaml = extractFrontmatterYaml(content);
+  if (yaml === undefined) return {};
+  const data = parse(yaml) as Record<string, unknown> | null;
   if (!data || typeof data !== "object") return {};
   const result: Frontmatter = {};
   if (typeof data.title === "string") result.title = data.title;
