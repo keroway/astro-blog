@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { type MdastNode, markdownToMdast } from "satteri";
 
 const CONTENT_DIRS = [
   path.resolve(import.meta.dirname, "../src/content/blog"),
@@ -274,6 +275,26 @@ function findFencedCodeLines(lines: string[]): boolean[] {
   return inCode;
 }
 
+// .md は Astro の Markdown レンダラー (satteri) がインデント付きコードを pre にする。
+// 段落の継続行・リストの字下げとの区別はブロック構造に依存するため、同じパーサーの
+// code ノードが占める行を返す（.mdoc は同じ字下げでも画像になるので呼ばない）。
+function findMarkdownCodeLines(body: string): Set<number> {
+  const codeLines = new Set<number>();
+  const visit = (node: MdastNode) => {
+    if (node.type === "code" && node.position) {
+      const { start, end } = node.position;
+      for (let line = start.line; line <= end.line; line++) {
+        codeLines.add(line - 1);
+      }
+    }
+    if ("children" in node) {
+      for (const child of node.children) visit(child as MdastNode);
+    }
+  };
+  visit(markdownToMdast(body) as MdastNode);
+  return codeLines;
+}
+
 function normalizeLabel(label: string): string {
   return label.trim().replace(/\s+/g, " ").toLowerCase();
 }
@@ -392,9 +413,15 @@ export function findAltIssues(filePath: string): Issue[] {
     const end = lines.findIndex((l, i) => i > 0 && l.trimEnd() === "---");
     if (end > 0) bodyStart = end + 1;
   }
+  const bodyLines = lines.slice(bodyStart);
+  const markdownCodeLines = filePath.endsWith(".md")
+    ? findMarkdownCodeLines(bodyLines.join("\n"))
+    : new Set<number>();
   const inCode = [
     ...Array<boolean>(bodyStart).fill(true),
-    ...findFencedCodeLines(lines.slice(bodyStart)),
+    ...findFencedCodeLines(bodyLines).map(
+      (fenced, i) => fenced || markdownCodeLines.has(i)
+    ),
   ];
   const refs = collectReferenceDefinitions(lines, inCode);
   const issues: Issue[] = [];
