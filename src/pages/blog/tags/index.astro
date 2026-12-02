@@ -25,7 +25,7 @@ const tagItems = tags.map((tag) => ({
   canonicalUrl={new URL("/blog/tags/", Astro.site).toString()}
   mainClass="tags-index"
 >
-  <SectionHead jp="タグ一覧" en="all tags" />
+  <SectionHead jp="タグ一覧" en="all tags" level={1} />
 
   <p class="tags-lead no-indent">
     記事につけているタグをまとめています。興味のあるキーワードから関連記事をたどれます。

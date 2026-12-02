@@ -133,6 +133,21 @@ test.describe("SEO: canonical URL", () => {
 });
 
 test.describe("Tag pages", () => {
+  for (const { path, title } of [
+    { path: "/blog/tags/", title: "タグ一覧" },
+    { path: "/blog/tags/%E8%AA%AD%E6%9B%B8/", title: "# 読書" },
+    { path: "/blog/category/dev/", title: "開発・プログラミング" },
+  ]) {
+    test(`${path} uses the page title as the only h1`, async ({ page }) => {
+      await page.goto(path);
+
+      const h1 = page.locator("main h1");
+      await expect(h1).toHaveCount(1);
+      await expect(h1).toHaveClass(/kw-section-head__jp/);
+      await expect(h1).toHaveText(title);
+    });
+  }
+
   test("tag page renders post listing and breadcrumb to blog", async ({
     page,
   }) => {
