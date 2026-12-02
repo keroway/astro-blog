@@ -21,7 +21,8 @@ export const normalizeDates = (value: unknown): unknown => {
   return value;
 };
 
-const OPENING = /^---\r?\n/;
+// Astro の parseFrontmatter と同じく、開始区切りの前の空行を許す
+const OPENING = /^(?:\s*\n)?---\r?\n/;
 const CLOSING = /(^|\r?\n)---[ \t]*(?:\r?\n|$)/;
 
 /** frontmatter と本文を分離する。LF / CRLF / BOM 付きの入力を扱う。 */
