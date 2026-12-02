@@ -8,3 +8,22 @@ export function normalizeLlmsDescription(
   const normalized = description?.replace(/\s+/g, " ").trim();
   return normalized || undefined;
 }
+
+/**
+ * タイトルを Markdown のリンクラベルとして安全にする。
+ * 片側だけの角括弧はリンクを壊すため、バックスラッシュと角括弧をエスケープする (#1119)。
+ */
+export function escapeLlmsLinkLabel(title: string): string {
+  return title.replace(/[\\[\]]/g, "\\$&");
+}
+
+/** llms.txt の箇条書き 1 行 (`- [title](url): description`) を組み立てる。 */
+export function formatLlmsEntry(
+  title: string,
+  url: string,
+  description: string | undefined
+): string {
+  const link = `- [${escapeLlmsLinkLabel(title)}](${url})`;
+  const normalized = normalizeLlmsDescription(description);
+  return normalized ? `${link}: ${normalized}` : link;
+}
