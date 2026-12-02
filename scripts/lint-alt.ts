@@ -284,6 +284,19 @@ function extractDestination(text: string): string {
   return angle ? angle[0] : text.split(/\s+/)[0];
 }
 
+// 宛先の後ろが空、または同じ行で完結するタイトルだけなら宛先を返す (CommonMark 4.7)。
+// それ以外の語が続く行は参照定義ではなく段落なので null。
+const DEFINITION_TITLE_PATTERN =
+  /^(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\((?:[^()\\]|\\.)*\))$/;
+
+function parseDefinitionTarget(text: string): string | null {
+  const dest = extractDestination(text);
+  const rest = text.slice(dest.length);
+  if (rest.trim() === "") return dest;
+  if (!/^\s/.test(rest)) return null;
+  return DEFINITION_TITLE_PATTERN.test(rest.trim()) ? dest : null;
+}
+
 // 引用・リスト項目内の参照定義も Markdoc は解決するため、
 // 行頭の引用 / リストマーカー（入れ子含む）を除く。
 function stripQuoteMarkers(line: string): string {
@@ -338,9 +351,13 @@ function collectReferenceDefinitions(
     let label: string;
     let src: string;
     const match = line.match(REFERENCE_DEFINITION_PATTERN);
-    if (match && (!inParagraph || startsContainer)) {
+    const target =
+      match && (!inParagraph || startsContainer)
+        ? parseDefinitionTarget(line.slice(match[0].length - match[2].length))
+        : null;
+    if (match && target !== null) {
       label = normalizeLabel(match[1]);
-      src = extractDestination(line.slice(match[0].length - match[2].length));
+      src = target;
     } else {
       const labelOnly = line.match(REFERENCE_LABEL_ONLY_PATTERN);
       const next = stripQuoteMarkers(lines[i + 1] ?? "").trim();
