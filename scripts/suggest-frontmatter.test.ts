@@ -24,6 +24,17 @@ describe("suggest-frontmatter parseFrontmatter tags", () => {
     expect(fm.tags).toEqual(["読書", "プログラミング"]);
   });
 
+  it.each(["\n", "\r\n", "﻿\n", "  \n\n"])(
+    "開始区切りの前に %j があっても既存値が変わらない",
+    (prefix) => {
+      const source =
+        "---\ntitle: T\ndescription: D\ncategory: dev\ntags: [Astro]\npubDate: 2024-01-01\n---\n本文";
+      const expected = parseFrontmatter(source);
+      expect(expected.description).toBe("D");
+      expect(parseFrontmatter(prefix + source)).toEqual(expected);
+    }
+  );
+
   it("タグ未設定なら tags は undefined", () => {
     const fm = parseFrontmatter("---\ntitle: T\ncategory: dev\n---\n");
     expect(fm.tags).toBeUndefined();

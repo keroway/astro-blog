@@ -27,6 +27,18 @@ describe("parseFrontmatter", () => {
     expect(assess(fm)).toBe("公開維持");
   });
 
+  it.each(["\n", "\r\n", "﻿\n", "  \n\n"])(
+    "開始区切りの前に %j があっても結果が変わらない",
+    (prefix) => {
+      const source = doc(
+        "title: Example\ndescription: Example\ncategory: dev\ntags: [Astro]\npubDate: 2024-01-01\ndraft: true"
+      );
+      const fm = parseFrontmatter(prefix + source);
+      expect(fm).toEqual(parseFrontmatter(source));
+      expect(assess(fm)).toBe("アーカイブ（draft）");
+    }
+  );
+
   it("frontmatter が無ければ空を返す", () => {
     expect(parseFrontmatter("本文のみ")).toEqual({});
   });
