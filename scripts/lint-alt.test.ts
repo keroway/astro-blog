@@ -1080,6 +1080,38 @@ describe("findAltIssues", () => {
     }
   });
 
+  it(".md のインデント付きコードは無視し、実画像と .mdoc は検査する (#1135)", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "lint-alt-indented-"));
+    const content = [
+      "---",
+      "title: example",
+      "---",
+      "",
+      "    ![x](https://i.imgur.com/a.png)",
+      "",
+      "\t![x](https://i.imgur.com/b.png)",
+      "",
+      "![x](/real.png)",
+      "段落の継続行",
+      "    ![x](/continuation.png)",
+      "",
+      "- 項目",
+      "",
+      "    ![x](/in-list.png)",
+    ].join("\n");
+    const run = (name: string) => {
+      const filePath = path.join(dir, name);
+      fs.writeFileSync(filePath, content, "utf8");
+      return findAltIssues(filePath).map((i) => i.line);
+    };
+    try {
+      expect(run("a.md")).toEqual([9, 11, 15]);
+      expect(run("a.mdoc")).toEqual([5, 7, 9, 11, 15]);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it("alt が複数行にまたがる参照画像の外部ホストを検出する", () => {
     const filePath = path.join(
       os.tmpdir(),
