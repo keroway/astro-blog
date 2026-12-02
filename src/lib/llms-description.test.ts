@@ -27,6 +27,12 @@ describe("formatLlmsEntry", () => {
     );
   });
 
+  it("空行を含むタイトルを 1 行に畳む", () => {
+    expect(formatLlmsEntry("はじめ\r\n\r\nおわり\n", url, undefined)).toBe(
+      `- [はじめ おわり](${url})`
+    );
+  });
+
   it("概要が無ければリンクのみ", () => {
     expect(formatLlmsEntry("配列 ] の可視化", url, undefined)).toBe(
       `- [配列 \\] の可視化](${url})`

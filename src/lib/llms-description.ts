@@ -23,7 +23,9 @@ export function formatLlmsEntry(
   url: string,
   description: string | undefined
 ): string {
-  const link = `- [${escapeLlmsLinkLabel(title)}](${url})`;
+  // 空行を含むタイトルはリンクラベルを分断するため 1 行に畳む (#1140)。
+  const label = escapeLlmsLinkLabel(title.replace(/\s+/g, " ").trim());
+  const link = `- [${label}](${url})`;
   const normalized = normalizeLlmsDescription(description);
   return normalized ? `${link}: ${normalized}` : link;
 }
