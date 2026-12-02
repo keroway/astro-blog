@@ -408,10 +408,12 @@ export function findAltIssues(filePath: string): Issue[] {
   const lines = content.split("\n");
   // frontmatter は本文として描画されないため、画像・参照定義の解析対象から外す。
   // frontmatter 内のフェンス状態が本文へ持ち越されないよう、フェンス解析の前に除外する。
+  // Astro の parseFrontmatter と同じく、開始区切りの前の空行を許す。
   let bodyStart = 0;
-  if (lines[0]?.trimEnd() === "---") {
-    const end = lines.findIndex((l, i) => i > 0 && l.trimEnd() === "---");
-    if (end > 0) bodyStart = end + 1;
+  const start = lines.findIndex((l) => l.trim() !== "");
+  if (lines[start]?.trimEnd() === "---") {
+    const end = lines.findIndex((l, i) => i > start && l.trimEnd() === "---");
+    if (end > start) bodyStart = end + 1;
   }
   const bodyLines = lines.slice(bodyStart);
   const markdownCodeLines = filePath.endsWith(".md")

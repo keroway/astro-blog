@@ -230,6 +230,32 @@ describe("findAltIssues", () => {
     }
   });
 
+  it.each([
+    ["空行 1 行", [""]],
+    ["空行 2 行", ["", ""]],
+    ["空白だけの行 (CRLF)", ["  \r"]],
+    ["BOM と空行", ["﻿"]],
+  ])("開始区切りの前の %s があっても frontmatter を除外する", (_name, head) => {
+    const filePath = path.join(os.tmpdir(), "fixture-lint-alt-fm-blank.mdoc");
+    const content = [
+      ...head,
+      "---",
+      "title: Test",
+      "description: Snippet ![](example.png)",
+      "pubDate: 2026-01-01",
+      "---",
+      "![img](/a.png)",
+    ].join("\n");
+    fs.writeFileSync(filePath, content, "utf8");
+    try {
+      const issues = findAltIssues(filePath);
+      expect(issues).toHaveLength(1);
+      expect(issues[0]).toMatchObject({ line: head.length + 6, alt: "img" });
+    } finally {
+      fs.unlinkSync(filePath);
+    }
+  });
+
   it("frontmatter 内のフェンス開始行が本文の画像検査に影響しない", () => {
     const filePath = path.join(os.tmpdir(), "fixture-lint-alt-fm-fence.md");
     const content = [
