@@ -1,11 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { query } from "@anthropic-ai/claude-agent-sdk";
-import { parse as parseYaml } from "yaml";
 import { assertDescriptionLength } from "./lib/assert-description-length.ts";
 import { extractBody } from "./lib/extract-body.ts";
+import { parseTitleDescription } from "./lib/parse-title-description.ts";
 import { replaceDescription } from "./lib/replace-description.ts";
-import { stripBom } from "./lib/strip-bom.ts";
 import { MAX_DESCRIPTION_LENGTH } from "./lint-description-length.ts";
 
 const BLOG_DIR = path.resolve(import.meta.dirname, "../src/content/blog");
@@ -22,26 +21,9 @@ const SCHEMA = {
   required: ["description"],
 };
 
-type Frontmatter = {
-  title?: string;
-  description?: string;
-};
-
-function parseFrontmatter(content: string): Frontmatter {
-  const match = stripBom(content).match(/^---\r?\n([\s\S]*?)\r?\n---/);
-  if (!match) return {};
-  const data = parseYaml(match[1]) as Record<string, unknown> | null;
-  const result: Frontmatter = {};
-  if (typeof data?.title === "string") result.title = data.title;
-  if (typeof data?.description === "string") {
-    result.description = data.description;
-  }
-  return result;
-}
-
 async function suggestDescription(filePath: string): Promise<string> {
   const content = fs.readFileSync(filePath, "utf8");
-  const fm = parseFrontmatter(content);
+  const fm = parseTitleDescription(content);
   const body = extractBody(content);
   const bodyPreview =
     body.length > 4000 ? `${body.slice(0, 4000)}\n（以下省略）` : body;
@@ -117,7 +99,7 @@ async function main() {
 
   const targets = files.filter((filePath) => {
     const content = fs.readFileSync(filePath, "utf8");
-    return parseFrontmatter(content).description === "";
+    return parseTitleDescription(content).description === "";
   });
 
   if (targets.length === 0) {
