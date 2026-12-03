@@ -1,3 +1,4 @@
+import Markdoc from "@markdoc/markdoc";
 import { describe, expect, it } from "vitest";
 import {
   escapeLlmsLinkLabel,
@@ -31,6 +32,19 @@ describe("formatLlmsEntry", () => {
     expect(formatLlmsEntry("はじめ\r\n\r\nおわり\n", url, undefined)).toBe(
       `- [はじめ おわり](${url})`
     );
+  });
+
+  it.each([
+    ["タイトルと概要にまたがる", "` の説明", "例として ` を使う"],
+    ["タイトル内で閉じない", "` の説明 `", undefined],
+    ["バックスラッシュが直前にある", "\\` の説明", "例として \\` を使う"],
+  ])("バッククォートがあってもリンクが残る: %s", (_, title, description) => {
+    const ast = Markdoc.parse(formatLlmsEntry(title, url, description));
+    const hrefs = [...ast.walk()]
+      .filter((node) => node.type === "link")
+      .map((node) => node.attributes.href);
+    expect(hrefs).toEqual([url]);
+    expect([...ast.walk()].some((node) => node.type === "code")).toBe(false);
   });
 
   it("概要が無ければリンクのみ", () => {

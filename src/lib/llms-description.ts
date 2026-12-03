@@ -12,9 +12,10 @@ export function normalizeLlmsDescription(
 /**
  * タイトルを Markdown のリンクラベルとして安全にする。
  * 片側だけの角括弧はリンクを壊すため、バックスラッシュと角括弧をエスケープする (#1119)。
+ * バッククォートはコードスパンがリンク記法をまたぐためリテラルにする (#1158)。
  */
 export function escapeLlmsLinkLabel(title: string): string {
-  return title.replace(/[\\[\]]/g, "\\$&");
+  return title.replace(/[\\[\]`]/g, "\\$&");
 }
 
 /** llms.txt の箇条書き 1 行 (`- [title](url): description`) を組み立てる。 */
@@ -27,5 +28,7 @@ export function formatLlmsEntry(
   const label = escapeLlmsLinkLabel(title.replace(/\s+/g, " ").trim());
   const link = `- [${label}](${url})`;
   const normalized = normalizeLlmsDescription(description);
-  return normalized ? `${link}: ${normalized}` : link;
+  if (!normalized) return link;
+  // 直前のバックスラッシュが打ち消されないよう、あわせてエスケープする (#1158)。
+  return `${link}: ${normalized.replace(/[\\`]/g, "\\$&")}`;
 }
