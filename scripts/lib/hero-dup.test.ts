@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseHeroArticle } from "./hero-dup.ts";
+import { checkHeroDup, parseHeroArticle } from "./hero-dup.ts";
 
 const article =
   '---\ntitle: t\nheroImage: "/hero.jpg"\n---\n\n![a](/a.jpg)\n\n次の段落\n';
@@ -31,5 +31,15 @@ describe("parseHeroArticle", () => {
       heroImage: null,
       body: "本文",
     });
+  });
+});
+
+describe("checkHeroDup", () => {
+  const image = "/src/assets/content/blog/9OnF3a4.jpg";
+
+  it("同じファイルを参照していれば確定重複にする", async () => {
+    await expect(
+      checkHeroDup("a.mdoc", image, `![a](${image})`)
+    ).resolves.toMatchObject({ file: "a.mdoc", confirmed: true });
   });
 });
