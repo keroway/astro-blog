@@ -353,8 +353,18 @@ function parseFollowingTarget(
   head = ""
 ): { target: string; end: number } | null {
   let text = head;
+  const { quoteDepth } = containerInfo(lines[start - 1]);
   for (let end = start; end < lines.length && !inCode[end]; end++) {
-    const line = stripQuoteMarkers(lines[end]).trim();
+    // 見出し・水平線、リスト項目やより深い引用の開始は定義を終わらせる
+    const stripped = stripQuoteMarkers(lines[end]);
+    const info = containerInfo(lines[end]);
+    if (
+      BLOCK_BOUNDARY_LINE_PATTERN.test(stripped) ||
+      info.list ||
+      info.quoteDepth > quoteDepth
+    )
+      break;
+    const line = stripped.trim();
     if (line === "") break;
     text = text === "" ? line : `${text}\n${line}`;
     const target = parseDefinitionTarget(text);

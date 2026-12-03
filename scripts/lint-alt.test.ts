@@ -258,6 +258,9 @@ describe("findAltIssues", () => {
   it.each([
     ["空行をまたぐ", ['[img]: /first.png "first', "", 'second"']],
     ["閉じの後に余分な語がある", ['[img]: /first.png "first', 'second" stray']],
+    ["見出しをまたぐ", ['[img]: /first.png "first', '# second"']],
+    ["リスト項目の開始をまたぐ", ['[img]: /first.png "first', '- second"']],
+    ["引用の開始をまたぐ", ['[img]: /first.png "first', '> second"']],
   ])("同一行の宛先でタイトルが%s定義は無効", (_name, definition) => {
     const filePath = path.join(
       os.tmpdir(),
