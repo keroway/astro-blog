@@ -37,7 +37,9 @@ export function parseHeroArticle(content: string): {
  * 画像記法を候補にしない。
  */
 export function firstBodyImage(body: string): string | null {
-  for (const node of Markdoc.parse(body).walk()) {
+  // frontmatter は除去済み。先頭の改行で、本文冒頭の水平線 `---` が
+  // frontmatter の開始と解釈されるのを防ぐ。
+  for (const node of Markdoc.parse(`\n${body}`).walk()) {
     if (node.type !== "image") continue;
     const src: unknown = node.attributes.src;
     if (typeof src === "string" && src) return decodeImageSrc(src);

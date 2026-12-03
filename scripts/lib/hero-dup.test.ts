@@ -58,6 +58,7 @@ describe("firstBodyImage", () => {
     ["引用内のフェンス", "> ```\n> ![x](/x.png)\n> ```\n\n![a](/a.jpg)"],
     ["インラインコード", "`![x](/x.png)` の説明\n\n![a](/a.jpg)"],
     ["タイトル付き画像", '![a](/a.jpg "title")'],
+    ["冒頭の水平線", "---\n\n![a](/a.jpg)\n\n---\n\n![x](/x.png)"],
   ])("%s があっても表示される1枚目を返す", (_name, body) => {
     expect(firstBodyImage(body)).toBe("/a.jpg");
   });
