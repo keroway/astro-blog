@@ -10,10 +10,6 @@ const works = await getSortedWorks();
 ---
 
 <SiteLayout title={`Works | ${SITE_TITLE}`} description={SITE_DESCRIPTION} mainClass="works-index">
-  <Fragment slot="head">
-    <link rel="alternate" type="application/rss+xml" title="Works RSS" href="/works/rss.xml" />
-  </Fragment>
-
   <!-- Hero -->
   <section class="works-hero" aria-labelledby="works-hero-heading" data-reveal>
     <div class="works-hero__copy">
