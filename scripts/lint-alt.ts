@@ -345,12 +345,14 @@ function containerInfo(line: string): { quoteDepth: number; list: boolean } {
 
 // start 行から始まる宛先を返す。タイトルは複数行にわたれるが空行はまたげないため、
 // 閉じるまで後続行を連結して検証する。end は定義が終わる行。
+// head は定義行の `[label]:` より後ろ（宛先が次行なら空）。
 function parseFollowingTarget(
   lines: string[],
   inCode: boolean[],
-  start: number
+  start: number,
+  head = ""
 ): { target: string; end: number } | null {
-  let text = "";
+  let text = head;
   for (let end = start; end < lines.length && !inCode[end]; end++) {
     const line = stripQuoteMarkers(lines[end]).trim();
     if (line === "") break;
@@ -390,13 +392,20 @@ function collectReferenceDefinitions(
     let label: string;
     let src: string;
     const match = line.match(REFERENCE_DEFINITION_PATTERN);
-    const target =
-      match && (!inParagraph || startsContainer)
-        ? parseDefinitionTarget(line.slice(match[0].length - match[2].length))
-        : null;
-    if (match && target !== null) {
+    // 同一行の宛先。タイトルが次行以降で閉じる場合は後続行まで検証する
+    let sameLine: { target: string; end: number } | null = null;
+    if (match && (!inParagraph || startsContainer)) {
+      const head = line.slice(match[0].length - match[2].length).trim();
+      const target = parseDefinitionTarget(head);
+      sameLine =
+        target !== null
+          ? { target, end: i }
+          : parseFollowingTarget(lines, inCode, i + 1, head);
+    }
+    if (match && sameLine !== null) {
       label = normalizeLabel(match[1]);
-      src = target;
+      src = sameLine.target;
+      i = sameLine.end;
     } else {
       const labelOnly = line.match(REFERENCE_LABEL_ONLY_PATTERN);
       // 次行の宛先も同一行と同じく検証し、不正なら定義として扱わない
