@@ -207,6 +207,30 @@ describe("findAltIssues", () => {
     }
   });
 
+  it("次行の宛先に複数行のタイトルが付く参照定義は有効", () => {
+    const filePath = path.join(
+      os.tmpdir(),
+      "fixture-lint-alt-ref-nextline-multiline-title.mdoc"
+    );
+    const content = [
+      "![A clear diagram][img]",
+      "",
+      "[img]:",
+      'https://i.imgur.com/a.png "first',
+      'second"',
+      "",
+      "[img]: /ok.png",
+    ].join("\n");
+    fs.writeFileSync(filePath, content, "utf8");
+    try {
+      const issues = findAltIssues(filePath);
+      expect(issues).toHaveLength(1);
+      expect(issues[0]).toMatchObject({ src: "https://i.imgur.com/a.png" });
+    } finally {
+      fs.unlinkSync(filePath);
+    }
+  });
+
   it("タイトル付きの参照定義は有効で、有効な定義同士では最初が採用される", () => {
     const filePath = path.join(os.tmpdir(), "fixture-lint-alt-ref-title.md");
     const content = [

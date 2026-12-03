@@ -343,6 +343,24 @@ function containerInfo(line: string): { quoteDepth: number; list: boolean } {
   }
 }
 
+// start 行から始まる宛先を返す。タイトルは複数行にわたれるが空行はまたげないため、
+// 閉じるまで後続行を連結して検証する。end は定義が終わる行。
+function parseFollowingTarget(
+  lines: string[],
+  inCode: boolean[],
+  start: number
+): { target: string; end: number } | null {
+  let text = "";
+  for (let end = start; end < lines.length && !inCode[end]; end++) {
+    const line = stripQuoteMarkers(lines[end]).trim();
+    if (line === "") break;
+    text = text === "" ? line : `${text}\n${line}`;
+    const target = parseDefinitionTarget(text);
+    if (target !== null) return { target, end };
+  }
+  return null;
+}
+
 function collectReferenceDefinitions(
   lines: string[],
   inCode: boolean[]
@@ -381,19 +399,18 @@ function collectReferenceDefinitions(
       src = target;
     } else {
       const labelOnly = line.match(REFERENCE_LABEL_ONLY_PATTERN);
-      const next = stripQuoteMarkers(lines[i + 1] ?? "").trim();
       // 次行の宛先も同一行と同じく検証し、不正なら定義として扱わない
-      const nextTarget =
-        labelOnly && next && !inCode[i + 1] && (!inParagraph || startsContainer)
-          ? parseDefinitionTarget(next)
+      const following =
+        labelOnly && (!inParagraph || startsContainer)
+          ? parseFollowingTarget(lines, inCode, i + 1)
           : null;
-      if (!labelOnly || nextTarget === null) {
+      if (!labelOnly || following === null) {
         inParagraph = true;
         continue;
       }
       label = normalizeLabel(labelOnly[1]);
-      src = nextTarget;
-      i++;
+      src = following.target;
+      i = following.end;
     }
     inParagraph = false;
     // Markdoc の描画は同じラベルの最初の定義を採用する
