@@ -13,7 +13,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
-import { stripBom } from "./lib/strip-bom.ts";
+import { parseHeroArticle } from "./lib/hero-dup.ts";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
 const BLOG_DIR = path.join(REPO_ROOT, "src/content/blog");
@@ -33,15 +33,6 @@ type BareUrlResult = {
   blockIndex: number;
   url: string;
 };
-
-function parseHeroImage(frontmatter: string): string | null {
-  const m = frontmatter.match(/^heroImage:\s*['"]?([^'"\n]+)['"]?\s*$/m);
-  return m ? m[1].trim() : null;
-}
-
-function extractBody(content: string): string {
-  return content.replace(/^---[\s\S]*?---\r?\n/, "").replace(/\r\n/g, "\n");
-}
 
 function firstBodyImage(body: string): string | null {
   const m = body.match(/!\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/);
@@ -73,10 +64,9 @@ function resolveImagePath(imgPath: string): string | null {
 
 async function checkHeroDup(
   file: string,
-  frontmatter: string,
+  heroRaw: string | null,
   body: string
 ): Promise<HeroDupResult | null> {
-  const heroRaw = parseHeroImage(frontmatter);
   const bodyImgRaw = firstBodyImage(body);
   if (!heroRaw || !bodyImgRaw) return null;
 
@@ -144,12 +134,9 @@ async function main() {
 
   for (const file of files) {
     const full = path.join(BLOG_DIR, file);
-    const content = stripBom(fs.readFileSync(full, "utf8"));
-    const fmMatch = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
-    const frontmatter = fmMatch ? fmMatch[1] : "";
-    const body = extractBody(content);
+    const { heroImage, body } = parseHeroArticle(fs.readFileSync(full, "utf8"));
 
-    const dup = await checkHeroDup(file, frontmatter, body);
+    const dup = await checkHeroDup(file, heroImage, body);
     if (dup) heroDups.push(dup);
 
     bareUrls.push(...checkBareUrls(file, body));
