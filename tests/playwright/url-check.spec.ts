@@ -136,6 +136,24 @@ test.describe("URL compatibility check", () => {
     expect(res.status(), "/works/rss.xml should return 200").toBe(200);
   });
 
+  // #1166: 同じフィードの自動検出タグを重複して出力しない。
+  // BaseHead は本番オリジンの絶対 URL を出すため、pathname で比較する。
+  for (const path of ["/", "/blog/", "/works/"]) {
+    test(`${path} lists each RSS auto-discovery feed once`, async ({
+      page,
+    }) => {
+      await page.goto(path);
+
+      const feeds = await page
+        .locator('head > link[rel="alternate"][type="application/rss+xml"]')
+        .evaluateAll((els) =>
+          els.map((el) => new URL((el as HTMLLinkElement).href).pathname)
+        );
+
+      expect(feeds.sort()).toEqual(["/feed.xml", "/rss.xml", "/works/rss.xml"]);
+    });
+  }
+
   test("OG image endpoint returns a valid PNG for a known post", async ({
     request,
   }) => {
