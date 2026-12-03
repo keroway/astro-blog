@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import Markdoc from "@markdoc/markdoc";
 import sharp from "sharp";
 import { parse } from "yaml";
 import { extractBody, extractFrontmatterYaml } from "./extract-body.ts";
@@ -30,9 +31,29 @@ export function parseHeroArticle(content: string): {
   };
 }
 
-function firstBodyImage(body: string): string | null {
-  const m = body.match(/!\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/);
-  return m ? m[1].trim() : null;
+/**
+ * 本文で最初に表示される画像の参照先を返す。
+ * 正規表現ではなく Markdoc の構文木を使い、コードフェンスやインラインコード内の
+ * 画像記法を候補にしない。
+ */
+export function firstBodyImage(body: string): string | null {
+  // frontmatter は除去済み。先頭の改行で、本文冒頭の水平線 `---` が
+  // frontmatter の開始と解釈されるのを防ぐ。
+  for (const node of Markdoc.parse(`\n${body}`).walk()) {
+    if (node.type !== "image") continue;
+    const src: unknown = node.attributes.src;
+    if (typeof src === "string" && src) return decodeImageSrc(src);
+  }
+  return null;
+}
+
+/** Markdoc のパーサーは非 ASCII 文字をパーセントエンコードするので、ファイル名へ戻す。 */
+function decodeImageSrc(src: string): string {
+  try {
+    return decodeURI(src);
+  } catch {
+    return src;
+  }
 }
 
 /** 解決したパスが baseDir の外を指していないか確認する (`../` によるディレクトリ脱出対策)。 */

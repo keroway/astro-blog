@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkHeroDup, parseHeroArticle } from "./hero-dup.ts";
+import { checkHeroDup, firstBodyImage, parseHeroArticle } from "./hero-dup.ts";
 
 const article =
   '---\ntitle: t\nheroImage: "/hero.jpg"\n---\n\n![a](/a.jpg)\n\n次の段落\n';
@@ -41,5 +41,33 @@ describe("checkHeroDup", () => {
     await expect(
       checkHeroDup("a.mdoc", image, `![a](${image})`)
     ).resolves.toMatchObject({ file: "a.mdoc", confirmed: true });
+  });
+
+  it("コードフェンス内の画像記法を飛ばし、フェンス後の最初の画像で判定する", async () => {
+    const body = `\`\`\`md\n![例](/not-a-file.png)\n\`\`\`\n\n![a](${image})`;
+    await expect(checkHeroDup("a.mdoc", image, body)).resolves.toMatchObject({
+      bodyImagePath: image,
+      confirmed: true,
+    });
+  });
+});
+
+describe("firstBodyImage", () => {
+  it.each([
+    ["チルダのフェンス", "~~~\n![x](/x.png)\n~~~\n\n![a](/a.jpg)"],
+    ["引用内のフェンス", "> ```\n> ![x](/x.png)\n> ```\n\n![a](/a.jpg)"],
+    ["インラインコード", "`![x](/x.png)` の説明\n\n![a](/a.jpg)"],
+    ["タイトル付き画像", '![a](/a.jpg "title")'],
+    ["冒頭の水平線", "---\n\n![a](/a.jpg)\n\n---\n\n![x](/x.png)"],
+  ])("%s があっても表示される1枚目を返す", (_name, body) => {
+    expect(firstBodyImage(body)).toBe("/a.jpg");
+  });
+
+  it("日本語のファイル名はエンコードせずに返す", () => {
+    expect(firstBodyImage("![a](/写真.jpg)")).toBe("/写真.jpg");
+  });
+
+  it("画像がフェンス内にしか無ければ null", () => {
+    expect(firstBodyImage("```\n![x](/x.png)\n```")).toBeNull();
   });
 });
