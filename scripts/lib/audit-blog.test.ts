@@ -1,5 +1,6 @@
+import Markdoc from "@markdoc/markdoc";
 import { describe, expect, it } from "vitest";
-import { assess, parseFrontmatter } from "./audit-blog";
+import { assess, parseFrontmatter, tableRow } from "./audit-blog";
 
 const doc = (fm: string) => `---\n${fm}\n---\n本文\n`;
 
@@ -41,5 +42,28 @@ describe("parseFrontmatter", () => {
 
   it("frontmatter が無ければ空を返す", () => {
     expect(parseFrontmatter("本文のみ")).toEqual({});
+  });
+});
+
+describe("tableRow", () => {
+  const render = (cells: string[]) => {
+    const source = [
+      tableRow(["a", "b", "c"]),
+      "|---|---|---|",
+      tableRow(cells),
+    ].join("\n");
+    return Markdoc.renderers.html(Markdoc.transform(Markdoc.parse(source)));
+  };
+
+  it.each([
+    ["Python | Bash", "Python | Bash"],
+    ["a||b", "a||b"],
+    ["a\\|b", "a\\|b"],
+    ["複数行の\nタイトル", "複数行の タイトル"],
+  ])("%j を含んでも後続の列がずれない", (title, shown) => {
+    const html = render([title, "2024-01-01", "公開維持"]);
+    expect(html).toContain(
+      `<tr><td>${shown}</td><td>2024-01-01</td><td>公開維持</td></tr>`
+    );
   });
 });
