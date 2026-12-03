@@ -17,6 +17,15 @@ describe("parseHeroArticle", () => {
     });
   });
 
+  it.each([
+    ["二重引用符", '"/hero.jpg" # comment'],
+    ["単一引用符", "'/hero.jpg' # comment"],
+    ["引用符なし", "/hero.jpg # comment"],
+  ])("%s の値の後ろに行末コメントがあっても読める", (_name, value) => {
+    const content = `---\nheroImage: ${value}\n---\n本文\n`;
+    expect(parseHeroArticle(content).heroImage).toBe("/hero.jpg");
+  });
+
   it("frontmatter が無ければ heroImage は null", () => {
     expect(parseHeroArticle("本文\n")).toEqual({
       heroImage: null,
