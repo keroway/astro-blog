@@ -231,6 +231,60 @@ describe("findAltIssues", () => {
     }
   });
 
+  it.each([".md", ".mdoc"])(
+    "同一行の宛先に複数行のタイトルが付く参照定義は有効 (%s)",
+    (ext) => {
+      const filePath = path.join(
+        os.tmpdir(),
+        `fixture-lint-alt-ref-sameline-multiline-title${ext}`
+      );
+      const content = [
+        "![][diagram]",
+        "",
+        '[diagram]: /diagram.png "first line',
+        'second line"',
+      ].join("\n");
+      fs.writeFileSync(filePath, content, "utf8");
+      try {
+        const issues = findAltIssues(filePath);
+        expect(issues).toHaveLength(1);
+        expect(issues[0]).toMatchObject({ line: 1, src: "/diagram.png" });
+      } finally {
+        fs.unlinkSync(filePath);
+      }
+    }
+  );
+
+  it.each([
+    ["空行をまたぐ", ['[img]: /first.png "first', "", 'second"']],
+    ["閉じの後に余分な語がある", ['[img]: /first.png "first', 'second" stray']],
+    ["見出しをまたぐ", ['[img]: /first.png "first', '# second"']],
+    ["リスト項目の開始をまたぐ", ['[img]: /first.png "first', '- second"']],
+    ["引用の開始をまたぐ", ['[img]: /first.png "first', '> second"']],
+  ])("同一行の宛先でタイトルが%s定義は無効", (_name, definition) => {
+    const filePath = path.join(
+      os.tmpdir(),
+      "fixture-lint-alt-ref-sameline-invalid-title.mdoc"
+    );
+    const content = [
+      "![A clear diagram][img]",
+      "",
+      ...definition,
+      "",
+      "[img]: https://i.imgur.com/second.png",
+    ].join("\n");
+    fs.writeFileSync(filePath, content, "utf8");
+    try {
+      const issues = findAltIssues(filePath);
+      expect(issues).toHaveLength(1);
+      expect(issues[0]).toMatchObject({
+        src: "https://i.imgur.com/second.png",
+      });
+    } finally {
+      fs.unlinkSync(filePath);
+    }
+  });
+
   it("タイトル付きの参照定義は有効で、有効な定義同士では最初が採用される", () => {
     const filePath = path.join(os.tmpdir(), "fixture-lint-alt-ref-title.md");
     const content = [
