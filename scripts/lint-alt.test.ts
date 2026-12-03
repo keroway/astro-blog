@@ -155,6 +155,58 @@ describe("findAltIssues", () => {
     }
   });
 
+  it.each([".md", ".mdoc"])(
+    "次行の宛先に余分な語がある定義は無効で、後続の有効な定義が採用される (%s)",
+    (ext) => {
+      const filePath = path.join(
+        os.tmpdir(),
+        `fixture-lint-alt-ref-nextline-trailing${ext}`
+      );
+      const content = [
+        "![A clear diagram][img]",
+        "",
+        "[img]:",
+        "https://example.org/first.png stray",
+        "",
+        "[img]: https://i.imgur.com/second.png",
+      ].join("\n");
+      fs.writeFileSync(filePath, content, "utf8");
+      try {
+        const issues = findAltIssues(filePath);
+        expect(issues).toHaveLength(1);
+        expect(issues[0]).toMatchObject({
+          line: 1,
+          src: "https://i.imgur.com/second.png",
+        });
+      } finally {
+        fs.unlinkSync(filePath);
+      }
+    }
+  );
+
+  it("次行の宛先にタイトルが付く参照定義は有効", () => {
+    const filePath = path.join(
+      os.tmpdir(),
+      "fixture-lint-alt-ref-nextline-title.mdoc"
+    );
+    const content = [
+      "[shot]:",
+      '  https://i.imgur.com/a.png "タイトル"',
+      "",
+      "[shot]: /ok.png",
+      "",
+      "![Screenshot][shot]",
+    ].join("\n");
+    fs.writeFileSync(filePath, content, "utf8");
+    try {
+      const issues = findAltIssues(filePath);
+      expect(issues).toHaveLength(1);
+      expect(issues[0]).toMatchObject({ src: "https://i.imgur.com/a.png" });
+    } finally {
+      fs.unlinkSync(filePath);
+    }
+  });
+
   it("タイトル付きの参照定義は有効で、有効な定義同士では最初が採用される", () => {
     const filePath = path.join(os.tmpdir(), "fixture-lint-alt-ref-title.md");
     const content = [

@@ -382,17 +382,17 @@ function collectReferenceDefinitions(
     } else {
       const labelOnly = line.match(REFERENCE_LABEL_ONLY_PATTERN);
       const next = stripQuoteMarkers(lines[i + 1] ?? "").trim();
-      if (
-        !labelOnly ||
-        !next ||
-        inCode[i + 1] ||
-        (inParagraph && !startsContainer)
-      ) {
+      // 次行の宛先も同一行と同じく検証し、不正なら定義として扱わない
+      const nextTarget =
+        labelOnly && next && !inCode[i + 1] && (!inParagraph || startsContainer)
+          ? parseDefinitionTarget(next)
+          : null;
+      if (!labelOnly || nextTarget === null) {
         inParagraph = true;
         continue;
       }
       label = normalizeLabel(labelOnly[1]);
-      src = extractDestination(next);
+      src = nextTarget;
       i++;
     }
     inParagraph = false;
