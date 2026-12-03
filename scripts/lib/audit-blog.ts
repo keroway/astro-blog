@@ -31,6 +31,15 @@ export function parseFrontmatter(content: string): Frontmatter {
   return result;
 }
 
+// セル内の改行は行を割り、縦棒はセルを増やすため潰してから埋め込む。
+// 縦棒の直前にバックスラッシュがある場合は、それも二重化して表示に残す
+export function tableRow(cells: string[]): string {
+  const escaped = cells.map((cell) =>
+    cell.replace(/\s*\r?\n\s*/g, " ").replace(/(\\*)\|/g, "$1$1\\|")
+  );
+  return `| ${escaped.join(" | ")} |`;
+}
+
 export function assess(fm: Frontmatter): string {
   if (fm.draft) return "アーカイブ（draft）";
   const year = fm.pubDate ? Number(fm.pubDate.slice(0, 4)) : 0;

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { BLOG_CATEGORIES } from "../src/lib/content-schema.ts";
-import { assess, parseFrontmatter } from "./lib/audit-blog.ts";
+import { assess, parseFrontmatter, tableRow } from "./lib/audit-blog.ts";
 
 const BLOG_DIR = path.resolve(import.meta.dirname, "../src/content/blog");
 const OUTPUT_FILE = path.resolve(
@@ -29,8 +29,7 @@ for (const file of files) {
   const slug = file.replace(/\.(md|mdoc)$/, "");
   rows.push({
     slug,
-    // YAML 解析後のタイトルは改行を含みうる。表の行が割れないよう単一行にする
-    title: (fm.title ?? "（タイトル未設定）").replace(/\s*\r?\n\s*/g, " "),
+    title: fm.title ?? "（タイトル未設定）",
     pubDate: fm.pubDate ?? "不明",
     category: fm.category ?? "（未設定）",
     hasHero: fm.heroImage ? "あり" : "なし",
@@ -77,9 +76,8 @@ const lines: string[] = [
   "",
   "| slug | タイトル | 公開日 | カテゴリ | ヒーロー画像 | 判定 |",
   "|------|---------|--------|---------|------------|------|",
-  ...rows.map(
-    (r) =>
-      `| ${r.slug} | ${r.title} | ${r.pubDate} | ${r.category} | ${r.hasHero} | ${r.assessment} |`
+  ...rows.map((r) =>
+    tableRow([r.slug, r.title, r.pubDate, r.category, r.hasHero, r.assessment])
   ),
 ];
 
