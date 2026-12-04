@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { checkHeroDup, firstBodyImage, parseHeroArticle } from "./hero-dup.ts";
+import {
+  checkBareUrls,
+  checkHeroDup,
+  firstBodyImage,
+  parseHeroArticle,
+} from "./hero-dup.ts";
 
 const article =
   '---\ntitle: t\nheroImage: "/hero.jpg"\n---\n\n![a](/a.jpg)\n\n次の段落\n';
@@ -49,6 +54,34 @@ describe("checkHeroDup", () => {
       bodyImagePath: image,
       confirmed: true,
     });
+  });
+});
+
+describe("checkBareUrls", () => {
+  const code = "https://example.test/in-code";
+  const prose = "https://example.test/in-prose";
+
+  it.each([
+    ["チルダのフェンス", `~~~text\n${code}\n~~~`],
+    ["バッククォートのフェンス", `\`\`\`\n${code}\n\`\`\``],
+    ["リスト内のフェンス", `- 例\n  \`\`\`\n  ${code}\n  \`\`\``],
+  ])("%s 内の URL を除き、本文の URL だけ報告する", (_name, fence) => {
+    expect(checkBareUrls("a.mdoc", `${fence}\n\n${prose}`)).toEqual([
+      { file: "a.mdoc", blockIndex: 2, url: prose },
+    ]);
+  });
+
+  it("フェンス内の空行は従来どおりブロックの区切りに数える", () => {
+    const body = `~~~\n${code}\n\n${code}\n~~~\n\n${prose}`;
+    expect(checkBareUrls("a.mdoc", body)).toEqual([
+      { file: "a.mdoc", blockIndex: 3, url: prose },
+    ]);
+  });
+
+  it("フェンス直後の行の URL は報告する", () => {
+    expect(checkBareUrls("a.mdoc", `\`\`\`\nx\n\`\`\`\n${prose}`)).toEqual([
+      { file: "a.mdoc", blockIndex: 1, url: prose },
+    ]);
   });
 });
 
