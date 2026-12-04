@@ -3,6 +3,7 @@ import path from "node:path";
 import { query } from "@anthropic-ai/claude-agent-sdk";
 import { assertDescriptionLength } from "./lib/assert-description-length.ts";
 import { extractBody } from "./lib/extract-body.ts";
+import { listContentFiles } from "./lib/list-content-files.ts";
 import { parseTitleDescription } from "./lib/parse-title-description.ts";
 import { replaceDescription } from "./lib/replace-description.ts";
 import { MAX_DESCRIPTION_LENGTH } from "./lint-description-length.ts";
@@ -91,11 +92,7 @@ async function main() {
 
   const files = target
     ? [path.resolve(target)]
-    : fs
-        .readdirSync(BLOG_DIR)
-        .filter((file) => file.endsWith(".md") || file.endsWith(".mdoc"))
-        .map((file) => path.join(BLOG_DIR, file))
-        .sort();
+    : listContentFiles(BLOG_DIR).map((file) => path.join(BLOG_DIR, file));
 
   const targets = files.filter((filePath) => {
     const content = fs.readFileSync(filePath, "utf8");
