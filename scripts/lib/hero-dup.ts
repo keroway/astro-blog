@@ -47,6 +47,42 @@ export function firstBodyImage(body: string): string | null {
   return null;
 }
 
+export type BareUrlResult = {
+  file: string;
+  blockIndex: number;
+  url: string;
+};
+
+/**
+ * 本文の先頭 3 ブロック (空行区切り) の中で、行全体が裸 URL の行を列挙する。
+ * コードフェンス内の行は対象にしない。
+ */
+export function checkBareUrls(file: string, body: string): BareUrlResult[] {
+  const text = body.trim();
+  const lines = text.split("\n");
+  // firstBodyImage と同じく先頭に改行を足すので、行番号は 1 つ後ろにずれる。
+  for (const node of Markdoc.parse(`\n${text}`).walk()) {
+    if (node.type !== "fence") continue;
+    const [start, end] = node.lines;
+    for (let i = start - 1; i < end - 1; i++) {
+      // 空行は残し、ブロックの区切り位置を変えない。
+      if (lines[i]) lines[i] = "`";
+    }
+  }
+
+  return lines
+    .join("\n")
+    .split(/\n{2,}/)
+    .slice(0, 3)
+    .flatMap((block, i) =>
+      block
+        .split("\n")
+        .map((line) => line.trim())
+        .filter((line) => /^https?:\/\/\S+$/.test(line))
+        .map((url) => ({ file, blockIndex: i + 1, url }))
+    );
+}
+
 /** Markdoc のパーサーは非 ASCII 文字をパーセントエンコードするので、ファイル名へ戻す。 */
 function decodeImageSrc(src: string): string {
   try {

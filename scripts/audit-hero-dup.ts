@@ -12,6 +12,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import {
+  type BareUrlResult,
+  checkBareUrls,
   checkHeroDup,
   type HeroDupResult,
   parseHeroArticle,
@@ -19,30 +21,6 @@ import {
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
 const BLOG_DIR = path.join(REPO_ROOT, "src/content/blog");
-
-type BareUrlResult = {
-  file: string;
-  blockIndex: number;
-  url: string;
-};
-
-/** 本文の先頭 3 ブロック (空行区切り) の中の各行を見て、行全体が裸 URL の行があれば列挙する。 */
-function checkBareUrls(file: string, body: string): BareUrlResult[] {
-  const blocks = body
-    .trim()
-    .split(/\n{2,}/)
-    .slice(0, 3);
-  const results: BareUrlResult[] = [];
-  blocks.forEach((block, i) => {
-    for (const line of block.split("\n")) {
-      const trimmed = line.trim();
-      if (/^https?:\/\/\S+$/.test(trimmed)) {
-        results.push({ file, blockIndex: i + 1, url: trimmed });
-      }
-    }
-  });
-  return results;
-}
 
 async function main() {
   const files = fs
