@@ -54,7 +54,7 @@ export type BareUrlResult = {
 };
 
 /**
- * 本文の先頭 3 ブロック (空行区切り) の中で、行全体が裸 URL の行を列挙する。
+ * 本文の先頭 3 ブロック (空行区切り。空白・タブだけの行も空行) の中で、行全体が裸 URL の行を列挙する。
  * コードフェンス内の行は対象にしない。
  */
 export function checkBareUrls(file: string, body: string): BareUrlResult[] {
@@ -65,14 +65,14 @@ export function checkBareUrls(file: string, body: string): BareUrlResult[] {
     if (node.type !== "fence") continue;
     const [start, end] = node.lines;
     for (let i = start - 1; i < end - 1; i++) {
-      // 空行は残し、ブロックの区切り位置を変えない。
-      if (lines[i]) lines[i] = "`";
+      // 空行 (空白・タブだけの行を含む) は残し、ブロックの区切り位置を変えない。
+      if (/[^ \t]/.test(lines[i] ?? "")) lines[i] = "`";
     }
   }
 
   return lines
     .join("\n")
-    .split(/\n{2,}/)
+    .split(/\n(?:[ \t]*\n)+/)
     .slice(0, 3)
     .flatMap((block, i) =>
       block
