@@ -13,9 +13,10 @@ export function normalizeLlmsDescription(
  * タイトルを Markdown のリンクラベルとして安全にする。
  * 片側だけの角括弧はリンクを壊すため、バックスラッシュと角括弧をエスケープする (#1119)。
  * バッククォートはコードスパンがリンク記法をまたぐためリテラルにする (#1158)。
+ * 山括弧付き URL・メールは autolink としてリンクが入れ子になるためリテラルにする (#1172)。
  */
 export function escapeLlmsLinkLabel(title: string): string {
-  return title.replace(/[\\[\]`]/g, "\\$&");
+  return title.replace(/[\\[\]`<>]/g, "\\$&");
 }
 
 /** llms.txt の箇条書き 1 行 (`- [title](url): description`) を組み立てる。 */

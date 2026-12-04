@@ -1,4 +1,5 @@
 import Markdoc from "@markdoc/markdoc";
+import { type MdastNode, markdownToMdast } from "satteri";
 import { describe, expect, it } from "vitest";
 import {
   escapeLlmsLinkLabel,
@@ -45,6 +46,35 @@ describe("formatLlmsEntry", () => {
       .map((node) => node.attributes.href);
     expect(hrefs).toEqual([url]);
     expect([...ast.walk()].some((node) => node.type === "code")).toBe(false);
+  });
+
+  it.each([
+    ["URL", "URL の例 <https://example.test/>"],
+    ["メール", "連絡先 <name@example.test>"],
+  ])("山括弧付き %s を含んでもリンクが入れ子にならない", (_, title) => {
+    const entry = formatLlmsEntry(title, url, "説明");
+
+    const ast = Markdoc.parse(entry);
+    const hrefs = [...ast.walk()]
+      .filter((node) => node.type === "link")
+      .map((node) => node.attributes.href);
+    expect(hrefs).toEqual([url]);
+
+    const links: { url: string; label: string }[] = [];
+    const textOf = (node: MdastNode): string =>
+      "children" in node
+        ? node.children.map(textOf).join("")
+        : "value" in node
+          ? String(node.value)
+          : "";
+    const visit = (node: MdastNode) => {
+      if (node.type === "link") {
+        links.push({ url: node.url, label: textOf(node) });
+      }
+      if ("children" in node) node.children.forEach(visit);
+    };
+    visit(markdownToMdast(entry));
+    expect(links).toEqual([{ url, label: title }]);
   });
 
   it("概要が無ければリンクのみ", () => {
