@@ -20,7 +20,10 @@ const PUBLIC_DIR = path.resolve(import.meta.dirname, "../public");
 
 const TARGET_HOSTS = ["imgur.com", "googleusercontent.com"];
 
-const IMAGE_PATTERN = /!\[([^\]]*)\]\((https?:\/\/[^\s)]+)(?:\s+"([^"]*)")?\)/g;
+// URL 内の丸括弧は、対応が取れていれば Markdown / Markdoc とも URL の一部になる
+// (例: figure(1).png)。最初の `)` で URL を切らないよう、1段の括弧の組を許す。
+const IMAGE_PATTERN =
+  /!\[([^\]]*)\]\((https?:\/\/(?:[^\s()]|\([^\s()]*\))+)(?:\s+"([^"]*)")?\)/g;
 
 const EXT_FROM_CONTENT_TYPE: Record<string, string> = {
   "image/jpeg": ".jpg",
@@ -46,7 +49,7 @@ function isTargetHost(url: string): boolean {
   }
 }
 
-function collectRefs(content: string, filePath: string): ImageRef[] {
+export function collectRefs(content: string, filePath: string): ImageRef[] {
   return matchBodyImages(content, IMAGE_PATTERN, filePath)
     .filter((match) => isTargetHost(match[2]))
     .map((match) => {
@@ -98,7 +101,7 @@ function uniqueFileName(buffer: Buffer, ext: string): string {
   return `${hash}${ext}`;
 }
 
-async function migrateFile(
+export async function migrateFile(
   filePath: string,
   write: boolean
 ): Promise<{
@@ -193,7 +196,9 @@ async function main() {
   }
 }
 
-main().catch((error) => {
-  console.error(error instanceof Error ? error.message : error);
-  process.exit(1);
-});
+if (import.meta.main) {
+  main().catch((error) => {
+    console.error(error instanceof Error ? error.message : error);
+    process.exit(1);
+  });
+}
