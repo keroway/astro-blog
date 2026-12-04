@@ -199,7 +199,7 @@ export function maskInlineCodeSpans(text: string): string {
 }
 
 // `\!` のようにバックスラッシュ奇数個でエスケープされた `!` は画像記法にならない。
-function isEscaped(text: string, position: number): boolean {
+export function isEscaped(text: string, position: number): boolean {
   let count = 0;
   for (let i = position - 1; i >= 0 && text[i] === "\\"; i--) count++;
   return count % 2 === 1;

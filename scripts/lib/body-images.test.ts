@@ -40,6 +40,25 @@ describe("matchBodyImages / applyReplacements", () => {
     expect(matchBodyImages(content, PATTERN, "a.md")).toHaveLength(0);
   });
 
+  it.each([1, 3])("`!` の前のバックスラッシュが %i 個なら残す", (count) => {
+    const example = `${"\\".repeat(count)}${IMAGE}`;
+    expect(rewrite(`${example}\n`)).toBe(`${example}\n`);
+  });
+
+  it.each([0, 2])(
+    "`!` の前のバックスラッシュが %i 個なら置き換える",
+    (count) => {
+      const head = "\\".repeat(count);
+      expect(rewrite(`${head}${IMAGE}\n`)).toBe(
+        `${head}![説明](/icon-192.png)\n`
+      );
+    }
+  );
+
+  it("エスケープした記法の内側から始まる画像は置き換える", () => {
+    expect(rewrite(`\\![例 ${IMAGE}`)).toBe("\\![例 ![説明](/icon-192.png)");
+  });
+
   it("同じ行の複数の画像をすべて置き換える", () => {
     expect(rewrite(`${IMAGE} ${IMAGE}`)).toBe(
       "![説明](/icon-192.png) ![説明](/icon-192.png)"
