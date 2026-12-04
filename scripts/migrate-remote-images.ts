@@ -8,6 +8,11 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import {
+  applyReplacements,
+  matchBodyImages,
+  type Replacement,
+} from "./lib/body-images.ts";
 import { listContentFiles } from "./lib/list-content-files.ts";
 
 const BLOG_DIR = path.resolve(import.meta.dirname, "../src/content/blog");
@@ -25,7 +30,8 @@ const EXT_FROM_CONTENT_TYPE: Record<string, string> = {
 };
 
 type ImageRef = {
-  raw: string;
+  start: number;
+  end: number;
   alt: string;
   url: string;
   title?: string;
@@ -40,18 +46,14 @@ function isTargetHost(url: string): boolean {
   }
 }
 
-function collectRefs(content: string): ImageRef[] {
-  const refs: ImageRef[] = [];
-  IMAGE_PATTERN.lastIndex = 0;
-  let match = IMAGE_PATTERN.exec(content);
-  while (match !== null) {
-    const [raw, alt, url, title] = match;
-    if (isTargetHost(url)) {
-      refs.push({ raw, alt, url, title });
-    }
-    match = IMAGE_PATTERN.exec(content);
-  }
-  return refs;
+function collectRefs(content: string, filePath: string): ImageRef[] {
+  return matchBodyImages(content, IMAGE_PATTERN, filePath)
+    .filter((match) => isTargetHost(match[2]))
+    .map((match) => {
+      const [raw, alt, url, title] = match;
+      const start = match.index ?? 0;
+      return { start, end: start + raw.length, alt, url, title };
+    });
 }
 
 function extFromUrl(url: string): string | null {
@@ -106,7 +108,7 @@ async function migrateFile(
   failed: number;
 }> {
   const content = fs.readFileSync(filePath, "utf8");
-  const refs = collectRefs(content);
+  const refs = collectRefs(content, filePath);
 
   if (refs.length === 0) {
     return { file: filePath, candidates: 0, migrated: 0, failed: 0 };
@@ -115,7 +117,7 @@ async function migrateFile(
   const relPath = path.relative(process.cwd(), filePath);
   console.log(`\n# ${relPath} (${refs.length} 件)`);
 
-  let updated = content;
+  const replacements: Replacement[] = [];
   let migrated = 0;
   let failed = 0;
 
@@ -141,13 +143,17 @@ async function migrateFile(
     }
 
     const newRef = `![${ref.alt}](/${fileName}${ref.title ? ` "${ref.title}"` : ""})`;
-    updated = updated.replace(ref.raw, newRef);
+    replacements.push({ start: ref.start, end: ref.end, text: newRef });
     migrated++;
     console.log(`    → /${fileName}`);
   }
 
   if (write && migrated > 0) {
-    fs.writeFileSync(filePath, updated, "utf8");
+    fs.writeFileSync(
+      filePath,
+      applyReplacements(content, replacements),
+      "utf8"
+    );
   }
 
   return { file: filePath, candidates: refs.length, migrated, failed };
