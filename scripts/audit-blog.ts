@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { BLOG_CATEGORIES } from "../src/lib/content-schema.ts";
 import { assess, parseFrontmatter, tableRow } from "./lib/audit-blog.ts";
+import { listContentFiles } from "./lib/list-content-files.ts";
 
 const BLOG_DIR = path.resolve(import.meta.dirname, "../src/content/blog");
 const OUTPUT_FILE = path.resolve(
@@ -9,10 +10,7 @@ const OUTPUT_FILE = path.resolve(
   "../docs/content-audit.md"
 );
 
-const files = fs
-  .readdirSync(BLOG_DIR)
-  .filter((f) => f.endsWith(".md") || f.endsWith(".mdoc"))
-  .sort();
+const files = listContentFiles(BLOG_DIR);
 
 const rows: Array<{
   slug: string;

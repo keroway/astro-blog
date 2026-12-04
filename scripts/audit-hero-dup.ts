@@ -18,15 +18,13 @@ import {
   type HeroDupResult,
   parseHeroArticle,
 } from "./lib/hero-dup.ts";
+import { listContentFiles } from "./lib/list-content-files.ts";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
 const BLOG_DIR = path.join(REPO_ROOT, "src/content/blog");
 
 async function main() {
-  const files = fs
-    .readdirSync(BLOG_DIR)
-    .filter((f) => f.endsWith(".mdoc") || f.endsWith(".md"))
-    .sort();
+  const files = listContentFiles(BLOG_DIR);
 
   const heroDups: HeroDupResult[] = [];
   const bareUrls: BareUrlResult[] = [];
