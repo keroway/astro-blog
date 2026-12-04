@@ -295,6 +295,25 @@ function findMarkdownCodeLines(body: string): Set<number> {
   return codeLines;
 }
 
+// .md の alt は satteri が文字参照・強調・エスケープを解釈した文字列として描画される
+// （例: `![**猫**](src)` の alt は「猫」）。原文ではなく同じパーサーの画像ノードの
+// alt で判定する。.mdoc は Markdoc が alt を原文のまま出すので呼ばない。
+function renderedMarkdownAlt(rawAlt: string): string {
+  const findImage = (node: MdastNode): MdastNode | undefined => {
+    if (node.type === "image") return node;
+    if (!("children" in node)) return undefined;
+    for (const child of node.children) {
+      const image = findImage(child as MdastNode);
+      if (image) return image;
+    }
+    return undefined;
+  };
+  const image = findImage(markdownToMdast(`![${rawAlt}](/x)`) as MdastNode) as
+    | { alt?: string | null }
+    | undefined;
+  return image?.alt ?? rawAlt;
+}
+
 function normalizeLabel(label: string): string {
   return label.trim().replace(/\s+/g, " ").toLowerCase();
 }
@@ -481,7 +500,8 @@ export function findAltIssues(filePath: string): Issue[] {
   // 先頭の BOM は frontmatter 開始区切りの判定を妨げるため除く（行番号は変わらない）。
   const content = fs.readFileSync(filePath, "utf8").replace(/^﻿/, "");
   const lines = content.split("\n");
-  const inCode = findNonBodyLines(lines, filePath.endsWith(".md"));
+  const isMarkdown = filePath.endsWith(".md");
+  const inCode = findNonBodyLines(lines, isMarkdown);
   const refs = collectReferenceDefinitions(lines, inCode);
   const issues: Issue[] = [];
 
@@ -491,12 +511,13 @@ export function findAltIssues(filePath: string): Issue[] {
     src: string,
     markdown: string
   ) => {
-    const reason = altIssueReason(alt, src);
+    const renderedAlt = isMarkdown ? renderedMarkdownAlt(alt) : alt;
+    const reason = altIssueReason(renderedAlt, src);
     if (reason) {
       issues.push({
         file: filePath,
         line: lineNumber,
-        alt,
+        alt: renderedAlt,
         src,
         reason,
         markdown: markdown.slice(0, 120),

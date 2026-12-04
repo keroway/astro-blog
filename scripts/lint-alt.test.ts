@@ -155,6 +155,44 @@ describe("findAltIssues", () => {
     }
   });
 
+  describe("描画後の alt で文字数を判定する (#1186)", () => {
+    const cases: [string, string][] = [
+      ["名前付き文字参照", "![&amp;](/cat.png)"],
+      ["数値文字参照", "![&#x732b;](/cat.png)"],
+      ["強調", "![**猫**](/cat.png)"],
+      ["参照形式の強調", "![**猫**][cat]\n\n[cat]: /cat.png"],
+    ];
+    const check = (ext: string, content: string) => {
+      const filePath = path.join(
+        os.tmpdir(),
+        `fixture-lint-alt-rendered${ext}`
+      );
+      fs.writeFileSync(filePath, content, "utf8");
+      try {
+        return findAltIssues(filePath);
+      } finally {
+        fs.unlinkSync(filePath);
+      }
+    };
+
+    it.each(cases)(
+      ".md では 1 文字に描画される alt を検出する: %s",
+      (_n, c) => {
+        const issues = check(".md", c);
+        expect(issues).toHaveLength(1);
+        expect(issues[0].reason).toBe("alt が 4 文字未満");
+      }
+    );
+
+    it.each(cases)(".mdoc は alt を原文のまま描画するので通す: %s", (_n, c) => {
+      expect(check(".mdoc", c)).toHaveLength(0);
+    });
+
+    it(".md でも描画後に 4 文字以上なら通す", () => {
+      expect(check(".md", "![**黒い猫の写真**](/cat.png)")).toHaveLength(0);
+    });
+  });
+
   it.each([".md", ".mdoc"])(
     "次行の宛先に余分な語がある定義は無効で、後続の有効な定義が採用される (%s)",
     (ext) => {
