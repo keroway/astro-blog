@@ -78,6 +78,26 @@ describe("checkBareUrls", () => {
     ]);
   });
 
+  it.each([
+    ["半角スペース", " "],
+    ["タブ", "\t"],
+  ])("%sだけの行も区切りとし、4ブロック目は対象外にする", (_name, blank) => {
+    const sep = `\n${blank}\n`;
+    const third = ["one", "two", prose].join(sep);
+    expect(checkBareUrls("a.mdoc", third)).toEqual([
+      { file: "a.mdoc", blockIndex: 3, url: prose },
+    ]);
+    const fourth = ["one", "two", "three", prose].join(sep);
+    expect(checkBareUrls("a.mdoc", fourth)).toEqual([]);
+  });
+
+  it("フェンス内の空白だけの行も空行と同じく区切りに数える", () => {
+    const body = `~~~\n${code}\n \t\n${code}\n~~~\n\n${prose}`;
+    expect(checkBareUrls("a.mdoc", body)).toEqual([
+      { file: "a.mdoc", blockIndex: 3, url: prose },
+    ]);
+  });
+
   it("フェンス直後の行の URL は報告する", () => {
     expect(checkBareUrls("a.mdoc", `\`\`\`\nx\n\`\`\`\n${prose}`)).toEqual([
       { file: "a.mdoc", blockIndex: 1, url: prose },
