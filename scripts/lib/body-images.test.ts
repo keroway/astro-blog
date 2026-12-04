@@ -1,0 +1,48 @@
+import { describe, expect, it } from "vitest";
+import { applyReplacements, matchBodyImages } from "./body-images.ts";
+
+const PATTERN = /!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)/g;
+const IMAGE = "![](/icon-192.png)";
+
+function rewrite(content: string, filePath = "a.mdoc"): string {
+  return applyReplacements(
+    content,
+    matchBodyImages(content, PATTERN, filePath).map((m) => ({
+      start: m.index ?? 0,
+      end: (m.index ?? 0) + m[0].length,
+      text: "![説明](/icon-192.png)",
+    }))
+  );
+}
+
+describe("matchBodyImages / applyReplacements", () => {
+  it.each([
+    ["バッククォートフェンス", `\`\`\`markdown\n${IMAGE}\n\`\`\``],
+    ["チルダフェンス", `~~~markdown\n${IMAGE}\n~~~`],
+    ["引用内のフェンス", `> ~~~\n> ${IMAGE}\n> ~~~`],
+    ["インラインコード", `例: \`${IMAGE}\``],
+    ["frontmatter", `---\ndescription: "${IMAGE}"\n---`],
+  ])("%s 内の例は残し、本文の画像だけ置き換える", (_name, code) => {
+    expect(rewrite(`${code}\n\n${IMAGE}\n`)).toBe(
+      `${code}\n\n![説明](/icon-192.png)\n`
+    );
+  });
+
+  it("BOM と CRLF があっても位置がずれない", () => {
+    const head = `﻿---\r\ntitle: a\r\n---\r\n~~~\r\n${IMAGE}\r\n~~~\r\n`;
+    expect(rewrite(`${head}${IMAGE}\r\n`)).toBe(
+      `${head}![説明](/icon-192.png)\r\n`
+    );
+  });
+
+  it(".md のインデントコードは対象にしない", () => {
+    const content = `本文\n\n    ${IMAGE}\n`;
+    expect(matchBodyImages(content, PATTERN, "a.md")).toHaveLength(0);
+  });
+
+  it("同じ行の複数の画像をすべて置き換える", () => {
+    expect(rewrite(`${IMAGE} ${IMAGE}`)).toBe(
+      "![説明](/icon-192.png) ![説明](/icon-192.png)"
+    );
+  });
+});

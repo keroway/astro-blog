@@ -11,6 +11,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { query } from "@anthropic-ai/claude-agent-sdk";
+import {
+  applyReplacements,
+  matchBodyImages,
+  type Replacement,
+} from "./lib/body-images.ts";
 import { extractBody } from "./lib/extract-body.ts";
 import { listContentFiles } from "./lib/list-content-files.ts";
 import { stripBom } from "./lib/strip-bom.ts";
@@ -54,7 +59,8 @@ type ImageRef = {
   alt: string;
   src: string;
   title?: string;
-  raw: string;
+  start: number;
+  end: number;
 };
 
 function isBadAlt(alt: string): boolean {
@@ -73,25 +79,18 @@ function parseFrontmatterTitle(content: string): string {
   return match ? match[1].trim() : "";
 }
 
-function collectImageRefs(content: string): ImageRef[] {
-  const lines = content.split("\n");
-  const refs: ImageRef[] = [];
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    IMAGE_PATTERN.lastIndex = 0;
-    let match = IMAGE_PATTERN.exec(line);
-    while (match !== null) {
-      refs.push({
-        line: i + 1,
-        alt: match[1].trim(),
-        src: match[2].trim(),
-        title: match[3],
-        raw: match[0],
-      });
-      match = IMAGE_PATTERN.exec(line);
-    }
-  }
-  return refs;
+function collectImageRefs(content: string, filePath: string): ImageRef[] {
+  return matchBodyImages(content, IMAGE_PATTERN, filePath).map((match) => {
+    const start = match.index ?? 0;
+    return {
+      line: content.slice(0, start).split("\n").length,
+      alt: match[1].trim(),
+      src: match[2].trim(),
+      title: match[3],
+      start,
+      end: start + match[0].length,
+    };
+  });
 }
 
 function resolveLocalPath(src: string): string | null {
@@ -191,13 +190,15 @@ async function processFile(
     body.length > 2000 ? `${body.slice(0, 2000)}\n（以下省略）` : body;
   const contentLines = content.split("\n");
 
-  const refs = collectImageRefs(content).filter((ref) => isBadAlt(ref.alt));
+  const refs = collectImageRefs(content, filePath).filter((ref) =>
+    isBadAlt(ref.alt)
+  );
   if (refs.length === 0) return { updated: 0, skipped: 0 };
 
   const relPath = path.relative(process.cwd(), filePath);
   console.log(`\n# ${relPath} (${refs.length} 件)`);
 
-  let updated = content;
+  const replacements: Replacement[] = [];
   let updatedCount = 0;
   let skipped = 0;
 
@@ -251,7 +252,7 @@ async function processFile(
 
     if (write) {
       const newRef = `![${alt}](${ref.src}${ref.title ? ` "${ref.title}"` : ""})`;
-      updated = updated.replace(ref.raw, newRef);
+      replacements.push({ start: ref.start, end: ref.end, text: newRef });
       updatedCount++;
     } else {
       updatedCount++;
@@ -259,7 +260,11 @@ async function processFile(
   }
 
   if (write && updatedCount > 0) {
-    fs.writeFileSync(filePath, updated, "utf8");
+    fs.writeFileSync(
+      filePath,
+      applyReplacements(content, replacements),
+      "utf8"
+    );
   }
 
   return { updated: updatedCount, skipped };

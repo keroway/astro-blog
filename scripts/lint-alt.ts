@@ -438,10 +438,8 @@ function collectReferenceDefinitions(
   return refs;
 }
 
-export function findAltIssues(filePath: string): Issue[] {
-  // 先頭の BOM は frontmatter 開始区切りの判定を妨げるため除く（行番号は変わらない）。
-  const content = fs.readFileSync(filePath, "utf8").replace(/^﻿/, "");
-  const lines = content.split("\n");
+// 本文として描画されない行（frontmatter / コードブロック）を true にする。
+function findNonBodyLines(lines: string[], isMarkdown: boolean): boolean[] {
   // frontmatter は本文として描画されないため、画像・参照定義の解析対象から外す。
   // frontmatter 内のフェンス状態が本文へ持ち越されないよう、フェンス解析の前に除外する。
   // Astro の parseFrontmatter と同じく、開始区切りの前の空行を許す。
@@ -453,15 +451,37 @@ export function findAltIssues(filePath: string): Issue[] {
     if (end > start) bodyStart = end + 1;
   }
   const bodyLines = lines.slice(bodyStart);
-  const markdownCodeLines = filePath.endsWith(".md")
+  const markdownCodeLines = isMarkdown
     ? findMarkdownCodeLines(bodyLines.join("\n"))
     : new Set<number>();
-  const inCode = [
+  return [
     ...Array<boolean>(bodyStart).fill(true),
     ...findFencedCodeLines(bodyLines).map(
       (fenced, i) => fenced || markdownCodeLines.has(i)
     ),
   ];
+}
+
+/**
+ * frontmatter・コードブロック・インラインコードを空白化した本文を返す。
+ * 改行と文字位置は保たれるので、一致位置をそのまま元の文字列の置換に使える。
+ */
+export function maskNonBodyText(content: string, isMarkdown: boolean): string {
+  // BOM は 1 文字の空白にして、frontmatter 判定と文字位置の両方を保つ。
+  const lines = content.replace(/^\uFEFF/, " ").split("\n");
+  const inCode = findNonBodyLines(lines, isMarkdown);
+  return maskInlineCodeSpans(
+    lines
+      .map((line, i) => (inCode[i] ? " ".repeat(line.length) : line))
+      .join("\n")
+  );
+}
+
+export function findAltIssues(filePath: string): Issue[] {
+  // 先頭の BOM は frontmatter 開始区切りの判定を妨げるため除く（行番号は変わらない）。
+  const content = fs.readFileSync(filePath, "utf8").replace(/^﻿/, "");
+  const lines = content.split("\n");
+  const inCode = findNonBodyLines(lines, filePath.endsWith(".md"));
   const refs = collectReferenceDefinitions(lines, inCode);
   const issues: Issue[] = [];
 
