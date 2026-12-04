@@ -8,6 +8,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { listContentFiles } from "./lib/list-content-files.ts";
 
 const BLOG_DIR = path.resolve(import.meta.dirname, "../src/content/blog");
 const PUBLIC_DIR = path.resolve(import.meta.dirname, "../public");
@@ -160,10 +161,7 @@ async function main() {
   const files = (
     targets.length > 0
       ? targets.map((t) => path.resolve(t))
-      : fs
-          .readdirSync(BLOG_DIR)
-          .filter((f) => f.endsWith(".md") || f.endsWith(".mdoc"))
-          .map((f) => path.join(BLOG_DIR, f))
+      : listContentFiles(BLOG_DIR).map((f) => path.join(BLOG_DIR, f))
   ).sort();
 
   let totalCandidates = 0;
