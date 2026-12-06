@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { computeProblems } from "./lint-cms-config-sync";
+import {
+  computeProblems,
+  computeSchemaMaxProblems,
+} from "./lint-cms-config-sync";
 
 const DESCRIPTION_FIELD = `
       - name: description
@@ -110,5 +113,25 @@ describe("computeProblems", () => {
     );
     expect(problems.length).toBeGreaterThanOrEqual(1);
     expect(problems.some((p) => p.message.includes("category"))).toBe(true);
+  });
+});
+
+describe("computeSchemaMaxProblems", () => {
+  const field = "description: z.string().max(MAX_DESCRIPTION_LENGTH),";
+
+  it("両コレクションが共有定数を参照していれば指摘なし", () => {
+    expect(computeSchemaMaxProblems(`${field}\n${field}\n`)).toEqual([]);
+  });
+
+  it("コメントアウトした行で一致数を水増ししても検出する", () => {
+    const literal = "description: z.string().max(100),";
+    expect(
+      computeSchemaMaxProblems(`// ${field}\n${literal}\n${field}\n`)
+    ).toHaveLength(1);
+  });
+
+  it("片方が数値リテラルだと検出する", () => {
+    const literal = "description: z.string().max(100),";
+    expect(computeSchemaMaxProblems(`${field}\n${literal}\n`)).toHaveLength(1);
   });
 });

@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parse } from "yaml";
+import { MAX_DESCRIPTION_LENGTH } from "../src/lib/content-schema.ts";
 import { listContentFiles } from "./lib/list-content-files.ts";
 import { stripBom } from "./lib/strip-bom.ts";
 
@@ -9,7 +10,7 @@ const CONTENT_DIRS = [
   path.resolve(import.meta.dirname, "../src/content/works"),
 ];
 
-export const MAX_DESCRIPTION_LENGTH = 120;
+export { MAX_DESCRIPTION_LENGTH };
 
 type Issue = {
   file: string;
