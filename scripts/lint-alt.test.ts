@@ -1341,6 +1341,90 @@ describe("findAltIssues", () => {
     }
   });
 
+  describe(".md 本文の HTML img 要素 (#1194)", () => {
+    const run = (name: string, content: string) => {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), "lint-alt-html-"));
+      const filePath = path.join(dir, name);
+      fs.writeFileSync(filePath, content, "utf8");
+      try {
+        return findAltIssues(filePath);
+      } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+      }
+    };
+
+    it("ブロック・インラインの img の短い alt / alt 無し / 外部ホストを元の行番号で検出する", () => {
+      const issues = run(
+        "a.md",
+        [
+          "---",
+          "title: example",
+          "---",
+          "",
+          '段落 <img src="/a.png" alt="x"> 続き',
+          "",
+          '<img src="/b.png">',
+          "",
+          "<img src=\"https://i.imgur.com/c.png\" alt='十分な説明です' />",
+          "",
+          "<div>",
+          '  <img alt="y" src="/d.png">',
+          "</div>",
+          "",
+          '<img src="/ok.png" alt="十分な説明です">',
+        ].join("\n")
+      );
+      expect(issues.map((i) => [i.line, i.alt, i.reason])).toEqual([
+        [5, "x", "alt が 4 文字未満"],
+        [7, "", "alt が 4 文字未満"],
+        [9, "十分な説明です", "外部ホスト画像（imgur/googleusercontent）"],
+        [12, "y", "alt が 4 文字未満"],
+      ]);
+    });
+
+    it("コード例・インラインコード・HTML コメント内の img は検出しない", () => {
+      const issues = run(
+        "b.md",
+        [
+          '`<img src="/a.png" alt="x">`',
+          "",
+          "```html",
+          '<img src="/b.png" alt="x">',
+          "```",
+          "",
+          '    <img src="/c.png" alt="x">',
+          "",
+          '<!-- <img src="/d.png" alt="x"> -->',
+        ].join("\n")
+      );
+      expect(issues).toEqual([]);
+    });
+
+    it("alt の文字参照を復号し、Markdown 記法は解釈しない", () => {
+      const issues = run(
+        "c.md",
+        [
+          '<img src="/a.png" alt="&#x732b;">',
+          "",
+          '<img src="/b.png" alt="**十分な説明**">',
+        ].join("\n")
+      );
+      expect(issues.map((i) => [i.line, i.alt])).toEqual([[1, "猫"]]);
+    });
+
+    it("Markdown 記法の画像と同じファイルで行番号順に並べる", () => {
+      const issues = run(
+        "d.md",
+        ['<img src="/a.png" alt="x">', "", "![y](/b.png)"].join("\n")
+      );
+      expect(issues.map((i) => i.line)).toEqual([1, 3]);
+    });
+
+    it(".mdoc の img 要素は検査しない", () => {
+      expect(run("e.mdoc", '<img src="/a.png" alt="x">')).toEqual([]);
+    });
+  });
+
   it("alt が複数行にまたがる参照画像の外部ホストを検出する", () => {
     const filePath = path.join(
       os.tmpdir(),
