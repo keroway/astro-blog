@@ -32,7 +32,10 @@ const PLACEHOLDER_ALTS = new Set([
   "update",
 ]);
 
-const IMAGE_PATTERN = /!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)/g;
+// URL 内の丸括弧は、対応が取れていれば URL の一部になる (例: figure(1).png)。
+// 最初の `)` で URL を切らないよう、1段の括弧の組を許す。
+const IMAGE_PATTERN =
+  /!\[([^\]]*)\]\(((?:[^\s()]|\([^\s()]*\))+)(?:\s+"([^"]*)")?\)/g;
 
 const MEDIA_TYPE_MAP: Record<string, string> = {
   ".jpg": "image/jpeg",
@@ -79,7 +82,10 @@ function parseFrontmatterTitle(content: string): string {
   return match ? match[1].trim() : "";
 }
 
-function collectImageRefs(content: string, filePath: string): ImageRef[] {
+export function collectImageRefs(
+  content: string,
+  filePath: string
+): ImageRef[] {
   return matchBodyImages(content, IMAGE_PATTERN, filePath).map((match) => {
     const start = match.index ?? 0;
     return {
@@ -295,7 +301,9 @@ async function main() {
   );
 }
 
-main().catch((error) => {
-  console.error(error instanceof Error ? error.message : error);
-  process.exit(1);
-});
+if (import.meta.main) {
+  main().catch((error) => {
+    console.error(error instanceof Error ? error.message : error);
+    process.exit(1);
+  });
+}
