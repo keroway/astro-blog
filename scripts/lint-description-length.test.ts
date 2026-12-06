@@ -2,7 +2,18 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { readDescriptionLength } from "./lint-description-length";
+import { collectFiles, readDescriptionLength } from "./lint-description-length";
+
+describe("collectFiles", () => {
+  it("ドットで始まるファイルとディレクトリは列挙しない", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "lint-desc-collect-"));
+    fs.mkdirSync(path.join(dir, ".hidden"));
+    fs.writeFileSync(path.join(dir, "post.md"), "");
+    fs.writeFileSync(path.join(dir, ".draft.md"), "");
+    fs.writeFileSync(path.join(dir, ".hidden", "inner.mdoc"), "");
+    expect(collectFiles(dir)).toEqual([path.join(dir, "post.md")]);
+  });
+});
 
 function writeTempFile(content: string): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "lint-description-"));

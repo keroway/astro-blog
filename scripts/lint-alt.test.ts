@@ -2,7 +2,23 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { altIssueReason, findAltIssues, isTargetRemoteHost } from "./lint-alt";
+import {
+  altIssueReason,
+  collectFiles,
+  findAltIssues,
+  isTargetRemoteHost,
+} from "./lint-alt";
+
+describe("collectFiles", () => {
+  it("ドットで始まるファイルとディレクトリは列挙しない", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "lint-alt-collect-"));
+    fs.mkdirSync(path.join(dir, ".hidden"));
+    fs.writeFileSync(path.join(dir, "post.md"), "");
+    fs.writeFileSync(path.join(dir, ".draft.md"), "");
+    fs.writeFileSync(path.join(dir, ".hidden", "inner.mdoc"), "");
+    expect(collectFiles(dir)).toEqual([path.join(dir, "post.md")]);
+  });
+});
 
 describe("isTargetRemoteHost", () => {
   it("imgur.com のホストを検出する", () => {

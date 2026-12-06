@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parse } from "yaml";
+import { listContentFiles } from "./lib/list-content-files.ts";
 import { stripBom } from "./lib/strip-bom.ts";
 
 const CONTENT_DIRS = [
@@ -17,14 +18,7 @@ type Issue = {
 
 export function collectFiles(dir: string): string[] {
   if (!fs.existsSync(dir)) return [];
-  const entries = fs.readdirSync(dir, { recursive: true, withFileTypes: true });
-  return entries
-    .filter(
-      (e) => e.isFile() && (e.name.endsWith(".md") || e.name.endsWith(".mdoc"))
-    )
-    .map((e) =>
-      path.join(e.parentPath ?? (e as { path?: string }).path ?? dir, e.name)
-    );
+  return listContentFiles(dir).map((f) => path.join(dir, f));
 }
 
 export function readDescriptionLength(filePath: string): number | null {
