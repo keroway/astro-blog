@@ -10,6 +10,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { query } from "@anthropic-ai/claude-agent-sdk";
+import { matchBodyImages } from "./lib/body-images.ts";
 import { extractBody } from "./lib/extract-body.ts";
 import { lineAt } from "./lib/line-at.ts";
 import { stripBom } from "./lib/strip-bom.ts";
@@ -56,24 +57,17 @@ function parseFrontmatterTitle(content: string): string {
   return match ? match[1].trim() : "";
 }
 
-function collectImageRefs(content: string): ImageRef[] {
-  const lines = content.split("\n");
-  const refs: ImageRef[] = [];
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    IMAGE_PATTERN.lastIndex = 0;
-    let match = IMAGE_PATTERN.exec(line);
-    while (match !== null) {
-      refs.push({
-        line: i + 1,
-        alt: match[1].trim(),
-        src: match[2].trim(),
-        markdown: match[0].slice(0, 80),
-      });
-      match = IMAGE_PATTERN.exec(line);
-    }
-  }
-  return refs;
+export function collectImageRefs(
+  content: string,
+  filePath: string
+): ImageRef[] {
+  // コードフェンス・インラインコード内の例は描画されないため対象にしない。
+  return matchBodyImages(content, IMAGE_PATTERN, filePath).map((match) => ({
+    line: content.slice(0, match.index).split("\n").length,
+    alt: match[1].trim(),
+    src: match[2].trim(),
+    markdown: match[0].slice(0, 80),
+  }));
 }
 
 function resolveLocalPath(src: string, repoRoot: string): string | null {
@@ -194,7 +188,7 @@ async function main() {
   const bodyPreview =
     body.length > 2000 ? `${body.slice(0, 2000)}\n（以下省略）` : body;
 
-  const refs = collectImageRefs(content);
+  const refs = collectImageRefs(content, absPath);
 
   if (refs.length === 0) {
     console.log("画像参照が見つかりませんでした。");

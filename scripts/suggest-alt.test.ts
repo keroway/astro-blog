@@ -1,7 +1,7 @@
 import path from "node:path";
 import type { query } from "@anthropic-ai/claude-agent-sdk";
 import { describe, expect, it } from "vitest";
-import { decideExitCode, suggestAlt } from "./suggest-alt.ts";
+import { collectImageRefs, decideExitCode, suggestAlt } from "./suggest-alt.ts";
 
 const IMG = path.resolve(import.meta.dirname, "../public/og-default.png");
 
@@ -11,6 +11,24 @@ function stub(message: unknown): typeof query {
       yield message;
     })()) as unknown as typeof query;
 }
+
+describe("collectImageRefs", () => {
+  it("コードフェンス内の画像例は対象にせず、本文の画像だけ返す", () => {
+    const content = [
+      "---",
+      "title: t",
+      "---",
+      "```md",
+      "![](/og-default.png)",
+      "```",
+      "",
+      "![](/og-default.png)",
+    ].join("\n");
+    const refs = collectImageRefs(content, "post.md");
+    expect(refs).toHaveLength(1);
+    expect(refs[0].line).toBe(8);
+  });
+});
 
 describe("decideExitCode", () => {
   it("生成対象があり候補が 0 件なら 1", () => {
