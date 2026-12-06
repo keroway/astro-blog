@@ -30,6 +30,22 @@ function findCollectionField(
   ) as { options: Array<{ value: string }> } | undefined;
 }
 
+const CONTENT_CONFIG_PATH = path.join(ROOT, "src/content.config.ts");
+const CONTENT_CONFIG_REL = path.relative(ROOT, CONTENT_CONFIG_PATH);
+
+/** content.config.ts の description が両コレクションで共有定数を参照しているか */
+export function computeSchemaMaxProblems(contentConfigText: string): Problem[] {
+  const matches = contentConfigText.match(
+    /description:\s*z\.string\(\)\.max\(MAX_DESCRIPTION_LENGTH\)/g
+  );
+  if (matches?.length === 2) return [];
+  return [
+    {
+      message: `${CONTENT_CONFIG_REL} の blog / works の description が z.string().max(MAX_DESCRIPTION_LENGTH) になっていません（${SCHEMA_REL} の共有定数と不一致になりえます）`,
+    },
+  ];
+}
+
 export function computeProblems(
   configText: string,
   blogCategories: readonly string[] = BLOG_CATEGORIES,
@@ -130,7 +146,10 @@ function computeDescriptionProblems(config: unknown): Problem[] {
 
 function main() {
   const configText = fs.readFileSync(CONFIG_PATH, "utf8");
-  const problems = computeProblems(configText);
+  const problems = [
+    ...computeProblems(configText),
+    ...computeSchemaMaxProblems(fs.readFileSync(CONTENT_CONFIG_PATH, "utf8")),
+  ];
 
   if (problems.length === 0) {
     console.log(

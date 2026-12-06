@@ -1,14 +1,18 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
-import { BLOG_CATEGORIES, WORKS_STATUSES } from "./lib/content-schema";
+import {
+  BLOG_CATEGORIES,
+  MAX_DESCRIPTION_LENGTH,
+  WORKS_STATUSES,
+} from "./lib/content-schema";
 
 const blog = defineCollection({
   loader: glob({ pattern: "**/*.{md,mdoc}", base: "./src/content/blog" }),
   schema: ({ image }) =>
     z.object({
       title: z.string(),
-      description: z.string().max(120),
+      description: z.string().max(MAX_DESCRIPTION_LENGTH),
       pubDate: z.coerce.date(),
       updatedDate: z.coerce.date().optional(),
       heroImage: image().optional(),
@@ -27,7 +31,7 @@ const works = defineCollection({
   schema: ({ image }) =>
     z.object({
       title: z.string(),
-      description: z.string().max(120),
+      description: z.string().max(MAX_DESCRIPTION_LENGTH),
       status: z.enum(WORKS_STATUSES),
       heroImage: image().optional(),
       repoUrl: z.url().optional(),

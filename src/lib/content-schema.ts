@@ -10,6 +10,12 @@
  *    `astro:content` / `astro/zod` などのフレームワーク専用 API を import しないこと。
  */
 
+/**
+ * blog / works の description 文字数上限。Astro schema・CMS の pattern・
+ * lint スクリプトが同じ値を参照する (SEO の meta description / OGP 用)。
+ */
+export const MAX_DESCRIPTION_LENGTH = 120;
+
 // ──────────────────────────────────────────────────────────────────
 // Blog カテゴリ
 // ──────────────────────────────────────────────────────────────────
