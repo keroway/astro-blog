@@ -71,6 +71,19 @@ describe("replaceDescription", () => {
     );
   });
 
+  it("全キーを2文字インデントした frontmatter の空 description を更新し他を保持する", () => {
+    const content =
+      '---\n  title: Test\n  description: ""\n  tags: [a]\n---\n本文\n';
+    expect(replaceDescription(content, "概要です")).toBe(
+      '---\n  title: Test\n  description: "概要です"\n  tags: [a]\n---\n本文\n'
+    );
+  });
+
+  it("ネストした description は書き換えずエラーにする", () => {
+    const content = '---\ntitle: Test\nseo:\n  description: ""\n---\n';
+    expect(() => replaceDescription(content, "x")).toThrow();
+  });
+
   it("description 行が無ければエラーにする", () => {
     expect(() => replaceDescription("---\ntitle: Test\n---\n", "x")).toThrow();
   });
