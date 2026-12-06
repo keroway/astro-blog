@@ -86,12 +86,21 @@ type SuggestResult = {
   note?: string;
 };
 
-async function suggestAlt(
+/** 生成対象があったのに候補が 1 件も得られなければ非 0（#1193） */
+export function decideExitCode(counts: {
+  generated: number;
+  failed: number;
+}): number {
+  return counts.failed > 0 && counts.generated === 0 ? 1 : 0;
+}
+
+export async function suggestAlt(
   imgPath: string,
   mediaType: string,
   title: string,
   bodyPreview: string,
-  contextLine: string
+  contextLine: string,
+  queryFn: typeof query = query
 ): Promise<SuggestResult | null> {
   const imgBase64 = fs.readFileSync(imgPath, "base64");
 
@@ -138,7 +147,7 @@ ${bodyPreview}
 
   let result: SuggestResult | null = null;
 
-  for await (const message of query({
+  for await (const message of queryFn({
     prompt: makePrompt(),
     options: {
       outputFormat: {
@@ -198,6 +207,8 @@ async function main() {
   let localCount = 0;
   let remoteCount = 0;
   let violationCount = 0;
+  let generatedCount = 0;
+  let failedCount = 0;
 
   for (const ref of refs) {
     const isViolation = ref.alt.length < MIN_ALT_LENGTH;
@@ -259,12 +270,14 @@ async function main() {
     );
 
     if (!result) {
+      failedCount++;
       console.log(
         "  → 生成失敗。`claude` コマンドでログイン済みか確認してください。\n"
       );
       continue;
     }
 
+    generatedCount++;
     console.log(`  提案 alt   : "${result.alt}"`);
     if (result.note) {
       console.log(`  補足       : ${result.note}`);
@@ -273,11 +286,18 @@ async function main() {
   }
 
   console.log(
-    `=== サマリ: ローカル ${localCount} 件処理 / リモート ${remoteCount} 件スキップ / lint:alt 違反 ${violationCount} 件 ===`
+    `=== サマリ: ローカル ${localCount} 件処理（生成成功 ${generatedCount} / 生成失敗 ${failedCount}） / リモート ${remoteCount} 件スキップ / lint:alt 違反 ${violationCount} 件 ===`
   );
+
+  process.exitCode = decideExitCode({
+    generated: generatedCount,
+    failed: failedCount,
+  });
 }
 
-main().catch((err: unknown) => {
-  console.error("エラー:", err instanceof Error ? err.message : err);
-  process.exit(1);
-});
+if (import.meta.main) {
+  main().catch((err: unknown) => {
+    console.error("エラー:", err instanceof Error ? err.message : err);
+    process.exit(1);
+  });
+}
