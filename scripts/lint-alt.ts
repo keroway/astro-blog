@@ -308,6 +308,54 @@ function renderedMarkdownAlt(rawAlt: string): string {
   return image?.alt ?? rawAlt;
 }
 
+const HTML_IMG_TAG_PATTERN = /<img(?=[\s/>])(?:"[^"]*"|'[^']*'|[^>"'])*>/gi;
+const HTML_ATTR_PATTERN =
+  /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+
+// img タグの属性を小文字名で返す。値のない属性は空文字列。
+function parseHtmlAttributes(tag: string): Map<string, string> {
+  const attrs = new Map<string, string>();
+  const inner = tag.replace(/^<img/i, "").replace(/\/?>$/, "");
+  for (const m of inner.matchAll(HTML_ATTR_PATTERN)) {
+    const name = m[1].toLowerCase();
+    if (!attrs.has(name)) {
+      attrs.set(name, decodeCharRefs(m[2] ?? m[3] ?? m[4] ?? ""));
+    }
+  }
+  return attrs;
+}
+
+type HtmlImage = { line: number; alt: string; src: string; tag: string };
+
+// .md 本文に直接書かれた HTML の img 要素を返す（line は body 内の 0 始まりの行）。
+// Markdown の AST の html ノードだけを見るので、コードブロック・インラインコード・
+// HTML コメント内のタグは含まれない。alt 属性が無い img は空 alt として扱う。
+function findMarkdownHtmlImages(body: string): HtmlImage[] {
+  const images: HtmlImage[] = [];
+  const visit = (node: MdastNode) => {
+    if (node.type === "html" && node.position) {
+      const value = (node as { value: string }).value;
+      if (!value.startsWith("<!--")) {
+        for (const m of value.matchAll(HTML_IMG_TAG_PATTERN)) {
+          const attrs = parseHtmlAttributes(m[0]);
+          const before = value.slice(0, m.index);
+          images.push({
+            line: node.position.start.line - 1 + before.split("\n").length - 1,
+            alt: attrs.get("alt") ?? "",
+            src: attrs.get("src") ?? "",
+            tag: m[0].replace(/\s*\n\s*/g, " "),
+          });
+        }
+      }
+    }
+    if ("children" in node) {
+      for (const child of node.children) visit(child as MdastNode);
+    }
+  };
+  visit(markdownToMdast(body) as MdastNode);
+  return images;
+}
+
 function normalizeLabel(label: string): string {
   return label.trim().replace(/\s+/g, " ").toLowerCase();
 }
@@ -451,18 +499,22 @@ function collectReferenceDefinitions(
   return refs;
 }
 
-// 本文として描画されない行（frontmatter / コードブロック）を true にする。
-function findNonBodyLines(lines: string[], isMarkdown: boolean): boolean[] {
-  // frontmatter は本文として描画されないため、画像・参照定義の解析対象から外す。
-  // frontmatter 内のフェンス状態が本文へ持ち越されないよう、フェンス解析の前に除外する。
-  // Astro の parseFrontmatter と同じく、開始区切りの前の空行を許す。
-  let bodyStart = 0;
+// frontmatter は本文として描画されないため、画像・参照定義の解析対象から外す。
+// frontmatter 内のフェンス状態が本文へ持ち越されないよう、フェンス解析の前に除外する。
+// Astro の parseFrontmatter と同じく、開始区切りの前の空行を許す。
+function findBodyStart(lines: string[]): number {
   const start = lines.findIndex((l) => l.trim() !== "");
   if (lines[start]?.trimEnd() === "---") {
     // 終了区切りは行頭の `---` だけで判定し、後ろの文字は問わない。
     const end = lines.findIndex((l, i) => i > start && l.startsWith("---"));
-    if (end > start) bodyStart = end + 1;
+    if (end > start) return end + 1;
   }
+  return 0;
+}
+
+// 本文として描画されない行（frontmatter / コードブロック）を true にする。
+function findNonBodyLines(lines: string[], isMarkdown: boolean): boolean[] {
+  const bodyStart = findBodyStart(lines);
   const bodyLines = lines.slice(bodyStart);
   const markdownCodeLines = isMarkdown
     ? findMarkdownCodeLines(bodyLines.join("\n"))
@@ -503,9 +555,11 @@ export function findAltIssues(filePath: string): Issue[] {
     lineNumber: number,
     alt: string,
     src: string,
-    markdown: string
+    markdown: string,
+    isHtml = false
   ) => {
-    const renderedAlt = isMarkdown ? renderedMarkdownAlt(alt) : alt;
+    // HTML の alt 属性は Markdown 記法として解釈されないので、そのまま使う。
+    const renderedAlt = isMarkdown && !isHtml ? renderedMarkdownAlt(alt) : alt;
     const reason = altIssueReason(renderedAlt, src);
     if (reason) {
       issues.push({
@@ -582,6 +636,23 @@ export function findAltIssues(filePath: string): Issue[] {
     const alt = m[1].trim();
     return { alt, src: refs.get(normalizeLabel(alt)) };
   });
+
+  // .md は HTML の img 要素も画像として描画される。.mdoc の Markdoc は HTML を
+  // 描画しないため対象外。
+  if (isMarkdown) {
+    const bodyStart = findBodyStart(lines);
+    const body = lines.slice(bodyStart).join("\n");
+    for (const image of findMarkdownHtmlImages(body)) {
+      pushIssue(
+        bodyStart + image.line + 1,
+        image.alt,
+        image.src,
+        image.tag,
+        true
+      );
+    }
+    issues.sort((a, b) => a.line - b.line);
+  }
 
   return issues;
 }
