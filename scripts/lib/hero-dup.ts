@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import Markdoc from "@markdoc/markdoc";
+import { type MdastNode, markdownToMdast } from "satteri";
 import sharp from "sharp";
 import { parse } from "yaml";
 import { extractBody, extractFrontmatterYaml } from "./extract-body.ts";
@@ -31,12 +32,38 @@ export function parseHeroArticle(content: string): {
   };
 }
 
+/** .md は Astro の Markdown レンダラー (satteri)、.mdoc は Markdoc で解析する。 */
+export type ArticleFormat = "md" | "mdoc";
+
+export function articleFormat(file: string): ArticleFormat {
+  return file.endsWith(".md") ? "md" : "mdoc";
+}
+
+function walkMdast(node: MdastNode, visit: (n: MdastNode) => void): void {
+  visit(node);
+  if ("children" in node) {
+    for (const child of node.children) walkMdast(child as MdastNode, visit);
+  }
+}
+
 /**
  * 本文で最初に表示される画像の参照先を返す。
- * 正規表現ではなく Markdoc の構文木を使い、コードフェンスやインラインコード内の
- * 画像記法を候補にしない。
+ * 正規表現ではなく構文木を使い、コードブロックやインラインコード内の
+ * 画像記法を候補にしない。.md はインデント付きコードもコードとして扱う。
  */
-export function firstBodyImage(body: string): string | null {
+export function firstBodyImage(
+  body: string,
+  format: ArticleFormat = "mdoc"
+): string | null {
+  if (format === "md") {
+    let found: string | null = null;
+    walkMdast(markdownToMdast(body) as MdastNode, (node) => {
+      if (found !== null || node.type !== "image") return;
+      const url = (node as { url?: string }).url;
+      if (url) found = decodeImageSrc(url);
+    });
+    return found;
+  }
   // frontmatter は除去済み。先頭の改行で、本文冒頭の水平線 `---` が
   // frontmatter の開始と解釈されるのを防ぐ。
   for (const node of Markdoc.parse(`\n${body}`).walk()) {
@@ -53,18 +80,43 @@ export type BareUrlResult = {
   url: string;
 };
 
-/**
- * 本文の先頭 3 ブロック (空行区切り。空白・タブだけの行も空行) の中で、行全体が裸 URL の行を列挙する。
- * コードフェンス内の行は対象にしない。
- */
-export function checkBareUrls(file: string, body: string): BareUrlResult[] {
-  const text = body.trim();
-  const lines = text.split("\n");
+/** コードブロックが占める行 (0 始まり、text 内の行番号) を返す。 */
+function codeLineRanges(
+  text: string,
+  format: ArticleFormat
+): Array<[number, number]> {
+  const ranges: Array<[number, number]> = [];
+  if (format === "md") {
+    walkMdast(markdownToMdast(text) as MdastNode, (node) => {
+      if (node.type === "code" && node.position) {
+        ranges.push([node.position.start.line - 1, node.position.end.line]);
+      }
+    });
+    return ranges;
+  }
   // firstBodyImage と同じく先頭に改行を足すので、行番号は 1 つ後ろにずれる。
   for (const node of Markdoc.parse(`\n${text}`).walk()) {
     if (node.type !== "fence") continue;
     const [start, end] = node.lines;
-    for (let i = start - 1; i < end - 1; i++) {
+    ranges.push([start - 1, end - 1]);
+  }
+  return ranges;
+}
+
+/**
+ * 本文の先頭 3 ブロック (空行区切り。空白・タブだけの行も空行) の中で、行全体が裸 URL の行を列挙する。
+ * コードブロック内の行は対象にしない。
+ */
+export function checkBareUrls(
+  file: string,
+  body: string,
+  format: ArticleFormat = articleFormat(file)
+): BareUrlResult[] {
+  // 先頭の字下げはインデント付きコードの判定に効くので、先頭は空行だけ落とす。
+  const text = body.replace(/^(?:[ \t]*\n)+/, "").trimEnd();
+  const lines = text.split("\n");
+  for (const [from, to] of codeLineRanges(text, format)) {
+    for (let i = from; i < to; i++) {
       // 空行 (空白・タブだけの行を含む) は残し、ブロックの区切り位置を変えない。
       if (/[^ \t]/.test(lines[i] ?? "")) lines[i] = "`";
     }
@@ -122,9 +174,10 @@ function resolveImagePath(imgPath: string): string | null {
 export async function checkHeroDup(
   file: string,
   heroRaw: string | null,
-  body: string
+  body: string,
+  format: ArticleFormat = articleFormat(file)
 ): Promise<HeroDupResult | null> {
-  const bodyImgRaw = firstBodyImage(body);
+  const bodyImgRaw = firstBodyImage(body, format);
   if (!heroRaw || !bodyImgRaw) return null;
 
   const heroPath = resolveImagePath(heroRaw);

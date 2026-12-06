@@ -57,6 +57,39 @@ describe("checkHeroDup", () => {
   });
 });
 
+describe(".md のインデント付きコード", () => {
+  const image = "/src/assets/content/blog/9OnF3a4.jpg";
+  const indented = "    ![sample](/example.png)\n    https://example.test/code";
+  const body = `説明\n\n${indented}\n\n![a](${image})\nhttps://example.test/article`;
+
+  it("画像の候補にせず、コードの後の画像で確定重複を検出する", async () => {
+    await expect(checkHeroDup("a.md", image, body)).resolves.toMatchObject({
+      bodyImagePath: image,
+      confirmed: true,
+    });
+  });
+
+  it("裸 URL の候補にせず、本文の URL だけ報告する", () => {
+    expect(checkBareUrls("a.md", body)).toEqual([
+      { file: "a.md", blockIndex: 3, url: "https://example.test/article" },
+    ]);
+  });
+
+  it("本文の先頭がインデント付きコードでも URL を拾わない", () => {
+    expect(
+      checkBareUrls("a.md", `${indented}\n\nhttps://example.test/p`)
+    ).toEqual([{ file: "a.md", blockIndex: 2, url: "https://example.test/p" }]);
+  });
+
+  it("段落の継続行の字下げはコードにしない", () => {
+    expect(firstBodyImage("説明\n    ![a](/a.jpg)", "md")).toBe("/a.jpg");
+  });
+
+  it(".mdoc では同じ字下げでも画像として扱う", () => {
+    expect(firstBodyImage(`説明\n\n${indented}`, "mdoc")).toBe("/example.png");
+  });
+});
+
 describe("checkBareUrls", () => {
   const code = "https://example.test/in-code";
   const prose = "https://example.test/in-prose";
