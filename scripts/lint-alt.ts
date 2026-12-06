@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { type MdastNode, markdownToMdast } from "satteri";
+import { listContentFiles } from "./lib/list-content-files.ts";
 
 const CONTENT_DIRS = [
   path.resolve(import.meta.dirname, "../src/content/blog"),
@@ -72,14 +73,7 @@ type Issue = {
 
 export function collectFiles(dir: string): string[] {
   if (!fs.existsSync(dir)) return [];
-  const entries = fs.readdirSync(dir, { recursive: true, withFileTypes: true });
-  return entries
-    .filter(
-      (e) => e.isFile() && (e.name.endsWith(".md") || e.name.endsWith(".mdoc"))
-    )
-    .map((e) =>
-      path.join(e.parentPath ?? (e as { path?: string }).path ?? dir, e.name)
-    );
+  return listContentFiles(dir).map((f) => path.join(dir, f));
 }
 
 // URL 内の文字参照は Markdoc の描画時に復号される。ホスト判定に関わる記号の
