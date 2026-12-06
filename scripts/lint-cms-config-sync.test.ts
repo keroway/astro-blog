@@ -123,6 +123,13 @@ describe("computeSchemaMaxProblems", () => {
     expect(computeSchemaMaxProblems(`${field}\n${field}\n`)).toEqual([]);
   });
 
+  it("コメントアウトした行で一致数を水増ししても検出する", () => {
+    const literal = "description: z.string().max(100),";
+    expect(
+      computeSchemaMaxProblems(`// ${field}\n${literal}\n${field}\n`)
+    ).toHaveLength(1);
+  });
+
   it("片方が数値リテラルだと検出する", () => {
     const literal = "description: z.string().max(100),";
     expect(computeSchemaMaxProblems(`${field}\n${literal}\n`)).toHaveLength(1);

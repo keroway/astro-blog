@@ -35,10 +35,16 @@ const CONTENT_CONFIG_REL = path.relative(ROOT, CONTENT_CONFIG_PATH);
 
 /** content.config.ts の description が両コレクションで共有定数を参照しているか */
 export function computeSchemaMaxProblems(contentConfigText: string): Problem[] {
-  const matches = contentConfigText.match(
-    /description:\s*z\.string\(\)\.max\(MAX_DESCRIPTION_LENGTH\)/g
-  );
-  if (matches?.length === 2) return [];
+  // コメント内の記述で一致数を水増しできないよう、コメントを除去してから検査する
+  const code = contentConfigText
+    .replace(/^\s*\/\*[\s\S]*?\*\//gm, "")
+    .replace(/(^|\s)\/\/.*$/gm, "$1");
+  const definitions = code.match(/\bdescription\s*:/g) ?? [];
+  const shared =
+    code.match(
+      /\bdescription\s*:\s*z\.string\(\)\.max\(MAX_DESCRIPTION_LENGTH\)/g
+    ) ?? [];
+  if (definitions.length === 2 && shared.length === 2) return [];
   return [
     {
       message: `${CONTENT_CONFIG_REL} の blog / works の description が z.string().max(MAX_DESCRIPTION_LENGTH) になっていません（${SCHEMA_REL} の共有定数と不一致になりえます）`,
