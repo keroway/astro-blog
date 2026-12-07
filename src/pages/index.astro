@@ -1,8 +1,7 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { SITE_TITLE, SITE_DESCRIPTION, SITE_VOLUME, categoryLabel } from '../consts';
-import Monogram from '../components/Monogram.astro';
-import HeroBackdrop from '../components/HeroBackdrop.astro';
+import HeroPrint from '../components/HeroPrint.astro';
 import KSeal from '../components/KSeal.astro';
 import SectionHead from '../components/SectionHead.astro';
 import FocusCard from '../components/FocusCard.astro';
@@ -27,9 +26,12 @@ const focusAreas = getFocusAreas(['cloud_devops', 'web_frontend', 'ai_engineerin
 <SiteLayout title={SITE_TITLE} description={SITE_DESCRIPTION}>
   <!-- Hero -->
   <section class="hero" aria-labelledby="hero-heading" data-reveal>
-    <HeroBackdrop />
+    <HeroPrint />
     <div class="hero__copy">
-      <p class="kw-eyebrow hero__eyebrow">vol. {SITE_VOLUME.toLowerCase()} · software · yokohama</p>
+      <div class="hero__mark">
+        <KSeal size="sm" />
+        <p class="kw-eyebrow hero__eyebrow">vol. {SITE_VOLUME.toLowerCase()} · software · yokohama</p>
+      </div>
       <h1 id="hero-heading" class="hero__title">
         手を動かし、<br /><span class="hero__title-alt">書きとめる</span>。
       </h1>
@@ -40,12 +42,6 @@ const focusAreas = getFocusAreas(['cloud_devops', 'web_frontend', 'ai_engineerin
       <div class="hero__actions">
         <a class="kw-button" href="/blog">記事一覧へ <span class="kw-button-arrow">→</span></a>
         <a class="kw-button kw-button--ghost" href="/about">about_keroway</a>
-      </div>
-    </div>
-    <div class="hero__artifact" aria-hidden="true">
-      <KSeal size="lg" />
-      <div class="hero__monogram">
-        <Monogram />
       </div>
     </div>
   </section>
@@ -118,22 +114,38 @@ const focusAreas = getFocusAreas(['cloud_devops', 'web_frontend', 'ai_engineerin
 
 <style>
   /* Hero */
+  /* 絵とコピーを同じセルに重ねる。絵は右寄せ、コピーは左で前面 (ADR 0022) */
   .hero {
     position: relative;
-    isolation: isolate;
+    /* isolation を付けない: 絵の multiply はページの紙色 (body) と合成する必要がある */
     display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(220px, 0.55fr);
-    gap: clamp(var(--kw-space-8), 7vw, var(--kw-space-20));
-    align-items: stretch;
-    min-height: clamp(420px, 48vh, 520px);
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
     margin-bottom: var(--kw-space-10);
-    padding: clamp(var(--kw-space-6), 5vw, var(--kw-space-16)) 0 var(--kw-space-8);
+    padding: clamp(var(--kw-space-6), 4vw, var(--kw-space-12)) 0 var(--kw-space-8);
+  }
+  .hero > :global(*) {
+    grid-area: 1 / 1;
+  }
+  .hero :global(.hero-print) {
+    justify-self: end;
+    width: min(63%, 640px);
+    /* 朱印と eyebrow の行を絵の上に逃がす */
+    margin-top: var(--kw-space-12);
   }
   .hero__copy {
-    align-self: center;
+    position: relative;
+    z-index: 1;
+    max-width: 58%;
+  }
+  .hero__mark {
+    display: flex;
+    align-items: center;
+    gap: var(--kw-space-4);
+    margin-bottom: var(--kw-space-5);
   }
   .hero__eyebrow {
-    margin-bottom: var(--kw-space-4);
+    margin: 0;
   }
   .hero__title {
     font-family: var(--kw-font-display);
@@ -150,7 +162,7 @@ const focusAreas = getFocusAreas(['cloud_devops', 'web_frontend', 'ai_engineerin
     font-size: var(--kw-fs-body-lg);
     color: var(--kw-fg-muted);
     margin: 0 0 var(--kw-space-8);
-    max-width: 48ch;
+    max-width: min(27em, 86%);
     line-height: var(--kw-lh-prose);
   }
   .hero__actions {
@@ -159,19 +171,6 @@ const focusAreas = getFocusAreas(['cloud_devops', 'web_frontend', 'ai_engineerin
     gap: var(--kw-space-5);
     flex-wrap: wrap;
   }
-  .hero__artifact {
-    position: relative;
-    display: grid;
-    align-content: space-between;
-    justify-items: end;
-    min-height: 100%;
-    padding: var(--kw-space-6);
-    border-inline-start: 1px solid var(--kw-rule-soft);
-  }
-  .hero__monogram {
-    align-self: end;
-  }
-
   /* Sections */
   .section {
     margin-bottom: var(--kw-space-20);
@@ -217,15 +216,22 @@ const focusAreas = getFocusAreas(['cloud_devops', 'web_frontend', 'ai_engineerin
   }
 
   @media (max-width: 900px) {
-    .hero {
-      grid-template-columns: 1fr;
-      min-height: auto;
+    .hero > :global(*) {
+      grid-area: auto;
+    }
+    .hero :global(.hero-print) {
+      width: 100%;
+      margin-top: 0;
+      margin-bottom: var(--kw-space-6);
+    }
+    .hero__copy {
+      max-width: none;
+    }
+    .hero__lead {
+      max-width: 48ch;
     }
     .hero__title {
       font-size: var(--kw-fs-display-sm);
-    }
-    .hero__artifact {
-      display: none;
     }
     .recent-layout {
       grid-template-columns: 1fr;
