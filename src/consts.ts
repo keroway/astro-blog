@@ -5,12 +5,15 @@ import { BLOG_CATEGORY_LABELS } from "./lib/content-schema";
 
 export const SITE_TITLE = "keroway.com";
 export const SITE_DESCRIPTION =
-  "横浜のソフトウェアエンジニア keroway の個人サイト。組み込みからクラウド、フロントエンドまで横断的に手を動かしてきた記録と、プロダクト・ツール・技術メモを置いています。最近は AI を活用した個人開発が中心です。";
+  "横浜のソフトウェアエンジニア keroway の個人サイト。組み込みからクラウド、フロントエンドまで、作って試したことを書きとめています。自作のツールやゲームの紹介もあります。最近は AI を使った個人開発が中心です。";
+// サイト名に添える和文の副題。ホームの <title> で使う。
+export const SITE_TAGLINE = "横浜の技術手控え";
 export const SITE_AUTHOR = "keroway";
 
 // サイトのメジャー改修世代を示す通巻番号。年では繰り上がらない。
 // レイアウトやテーマの大規模刷新の節目で更新する。
-export const SITE_VOLUME = "III";
+// 表示は和文の巻数表記（巻之三 = 第 3 世代）。
+export const SITE_VOLUME = "巻之三";
 
 /** category 値を表示用ラベルへ変換する。未知の値はそのまま返す。 */
 export function categoryLabel(value?: string): string | undefined {

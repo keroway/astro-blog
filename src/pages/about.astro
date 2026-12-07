@@ -38,7 +38,7 @@ const strata = [
   <!-- Masthead -->
   <section class="masthead" aria-labelledby="profile-heading" data-reveal>
     <div class="masthead__copy">
-      <p class="kw-eyebrow masthead__eyebrow">colophon · author</p>
+      <p class="kw-eyebrow-ja masthead__eyebrow">著者</p>
       <h1 id="profile-heading" class="masthead__title">keroway</h1>
       <p class="masthead__sub">software engineer · yokohama</p>
       <p class="masthead__lead no-indent">
@@ -47,7 +47,7 @@ const strata = [
       </p>
     </div>
     <div class="masthead__monogram">
-      <Monogram tag={`Vol. ${SITE_VOLUME} · 著者`} />
+      <Monogram tag={`${SITE_VOLUME} · 著者`} />
     </div>
   </section>
 
@@ -67,7 +67,7 @@ const strata = [
 
   <!-- Focus areas -->
   <section class="section" aria-labelledby="focus-areas-heading" data-reveal>
-    <SectionHead jp="得意分野" en="focus areas" id="focus-areas-heading" />
+    <SectionHead jp="手がけてきた分野" en="focus areas" id="focus-areas-heading" />
     <div class="focus-grid">
       {focusAreas.map((area, i) => (
         <FocusCard index={i} key={area.key} title={area.title} description={area.description} />
@@ -77,7 +77,7 @@ const strata = [
 
   <!-- Stack -->
   <section class="section" aria-labelledby="stack-heading" data-reveal>
-    <SectionHead jp="スタック" en="stack" id="stack-heading" />
+    <SectionHead jp="使ってきた道具" en="stack" id="stack-heading" />
     <div class="stack-groups">
       {Object.entries({ '言語': skills.languages, '領域': skills.domains, 'ツール・インフラ': skills.tools }).map(([label, items]) => (
         <div class="stack-group">

@@ -15,7 +15,7 @@ const works = await getSortedWorks();
     <div class="works-hero__copy">
       <p class="kw-eyebrow works-hero__eyebrow">Works / Tools</p>
       <h1 id="works-hero-heading" class="works-hero__title">
-        作ったものを、<br />まとめています。
+        作ったものと、<br />その覚え書き。
       </h1>
       <p class="works-hero__lead no-indent">
         自分で作っているツールやゲームを紹介しています。
@@ -25,14 +25,14 @@ const works = await getSortedWorks();
     <div class="works-hero__aside">
       <p class="works-hero__count kw-numeral kw-tabular">{works.length.toString().padStart(2, "0")}</p>
       <p class="kw-eyebrow no-indent">published entries</p>
-      <Monogram tag="Works Index" />
+      <Monogram tag="作ったもの · 目録" />
     </div>
   </section>
 
   <!-- Works list -->
   <section aria-labelledby="works-list-heading" data-reveal>
     <SectionHead
-      jp="Project Index"
+      jp="目録"
       en="all works"
       id="works-list-heading"
       action="RSS →"

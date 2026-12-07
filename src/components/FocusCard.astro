@@ -16,7 +16,7 @@ const num = (index + 1).toString().padStart(2, '0');
   <MotifPanel visualKey={visualKey} label={key} />
   <div class="focus-card__eyebrow kw-eyebrow">
     <span class="focus-card__num kw-tabular">{num}<span class="focus-card__slash">/</span></span>
-    <span>{key}</span>
+    <span>{key.replaceAll('_', ' · ')}</span>
   </div>
   <h3 class="focus-card__title">{title}</h3>
   <p class="focus-card__desc">{description}</p>
