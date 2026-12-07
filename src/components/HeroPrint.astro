@@ -74,7 +74,7 @@ const SOURCE_URL = 'https://www.metmuseum.org/art/collection/search/55458';
   }
 
   /* 2 カラム帯: 左端を紙へ溶かし、見出しの背後に松並木が入り込むようにする */
-  @media (min-width: 901px) {
+  @media (width > 900px) {
     .hero-print :global(.hero-print__image) {
       -webkit-mask-image: linear-gradient(to right, transparent 0, #000 42%);
       mask-image: linear-gradient(to right, transparent 0, #000 42%);

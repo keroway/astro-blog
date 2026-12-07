@@ -117,7 +117,7 @@ const focusAreas = getFocusAreas(['cloud_devops', 'web_frontend', 'ai_engineerin
   /* 絵とコピーを同じセルに重ねる。絵は右寄せ、コピーは左で前面 (ADR 0022) */
   .hero {
     position: relative;
-    isolation: isolate;
+    /* isolation を付けない: 絵の multiply はページの紙色 (body) と合成する必要がある */
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-items: center;
