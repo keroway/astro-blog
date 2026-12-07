@@ -210,7 +210,7 @@ test.describe("Basic site functionality", () => {
 
     await expect(page).toHaveTitle(/keroway\.com/);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      "手を動かし"
+      "道すがら"
     );
   });
 
@@ -264,7 +264,7 @@ test.describe("Basic site functionality", () => {
     await page.goto("/works");
 
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      "作ったものを、"
+      "作ったものと、"
     );
 
     const worksCards = page.locator("ul.works-grid > li");
@@ -283,7 +283,7 @@ test.describe("Basic site functionality", () => {
     const timelineCard = worksCards.filter({
       has: page.getByRole("heading", { name: "timeline-dsl" }),
     });
-    await timelineCard.getByRole("link", { name: "Overview" }).click();
+    await timelineCard.getByRole("link", { name: "詳しく" }).click();
 
     await expect(page).toHaveURL(/\/works\/timeline-dsl\/$/);
     await expect(
