@@ -210,7 +210,7 @@ test.describe("Basic site functionality", () => {
 
     await expect(page).toHaveTitle(/keroway\.com/);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      "作っては"
+      "道すがら"
     );
   });
 
