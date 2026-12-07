@@ -1,0 +1,83 @@
+---
+/**
+ * HeroPrint — ホーム HERO の浮世絵（ADR 0022）
+ *
+ * 葛飾北斎「富嶽三十六景 東海道程ヶ谷」の実物（メトロポリタン美術館蔵、CC0）を置く。
+ * 松並木・富士の遠景・道筋というモチーフ語彙（design-system.md §9）の出典そのもの。
+ *
+ * - 絵は加工しない（余白の切り落としと縮小のみ）。左端だけ紙へ溶かして見出しと重ねる
+ * - ライトは multiply で版画の地色をページの紙色になじませる。ダークは乗算すると沈むので通常合成
+ * - 出典は絵の直下に常時表示する。詳細は /colophon と src/assets/hero/README.md
+ */
+import { Picture } from 'astro:assets';
+import print from '../assets/hero/hokusai-tokaido-hodogaya.jpg';
+
+const SOURCE_URL = 'https://www.metmuseum.org/art/collection/search/55458';
+---
+
+<figure class="hero-print">
+  <Picture
+    class="hero-print__image"
+    src={print}
+    alt="葛飾北斎「富嶽三十六景 東海道程ヶ谷」。松並木の向こうに富士を望む東海道を、駕籠かきや馬に乗った旅人が行き交っている。"
+    formats={['avif', 'webp']}
+    widths={[480, 720, 960, 1360, 2000]}
+    sizes="(max-width: 900px) 100vw, 640px"
+    loading="eager"
+    fetchpriority="high"
+    decoding="async"
+  />
+  <figcaption class="hero-print__caption">
+    <a href={SOURCE_URL} target="_blank" rel="noopener noreferrer">葛飾北斎「富嶽三十六景 東海道程ヶ谷」</a>
+    <span>メトロポリタン美術館蔵・パブリックドメイン</span>
+  </figcaption>
+</figure>
+
+<style>
+  .hero-print {
+    margin: 0;
+    min-width: 0;
+  }
+  .hero-print :global(picture) {
+    display: block;
+  }
+  .hero-print :global(.hero-print__image) {
+    display: block;
+    width: 100%;
+    height: auto;
+    mix-blend-mode: multiply;
+  }
+  :global([data-theme='dark']) .hero-print :global(.hero-print__image) {
+    mix-blend-mode: normal;
+    filter: brightness(0.84);
+  }
+  .hero-print__caption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0 var(--kw-space-3);
+    margin-top: var(--kw-space-2);
+    font-family: var(--kw-font-display);
+    font-size: var(--kw-fs-mono-sm);
+    line-height: var(--kw-lh-relaxed);
+    color: var(--kw-fg-muted);
+  }
+  .hero-print__caption a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--kw-rule-strong);
+    text-underline-offset: 0.25em;
+  }
+  .hero-print__caption a:hover {
+    color: var(--kw-fg-link);
+    text-decoration-color: var(--kw-accent-strong);
+  }
+
+  /* 2 カラム帯: 左端を紙へ溶かし、見出しの背後に松並木が入り込むようにする */
+  @media (min-width: 901px) {
+    .hero-print :global(.hero-print__image) {
+      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 42%);
+      mask-image: linear-gradient(to right, transparent 0, #000 42%);
+    }
+  }
+</style>
