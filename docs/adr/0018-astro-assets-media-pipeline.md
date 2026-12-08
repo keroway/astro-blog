@@ -95,14 +95,17 @@
 
 `public/admin/config.yml` の image field を `src/assets/content` 系へ更新する。
 
-- blog hero / og / body media:
+- blog hero / og:
   - `media_folder: /src/assets/content/blog`
   - `public_folder: /src/assets/content/blog`
-- works hero / body media:
+- works hero:
   - `media_folder: /src/assets/content/works`
   - `public_folder: /src/assets/content/works`
+- 本文（body）の画像:
+  - `media_folder: /public/images/{blog,works}`
+  - `public_folder: /images/{blog,works}`
 
-Sveltia の `media_folder` はリポジトリ内保存先、`public_folder` は frontmatter に書かれる値である。Astro `image()` が `/src/assets/...` を解決できるため、この形式で CMS と Astro を一致させる。
+Sveltia の `media_folder` はリポジトリ内保存先、`public_folder` はコンテンツに書かれる値である。Astro `image()` が `/src/assets/...` を解決できるのは frontmatter だけで、Markdoc 本文の `/` 始まりのパスは `public/` 配下の URL としてそのまま出力される。そのため本文画像は `public/` に置く（下の #427 の決定と同じ。2026-12-08 に #1218 で訂正）。
 
 ### 実施手順
 

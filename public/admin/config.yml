@@ -115,8 +115,9 @@ collections:
       - label: 本文
         name: body
         widget: markdown
-        media_folder: /src/assets/content/blog
-        public_folder: /src/assets/content/blog
+        # 本文の画像は image() で解決されないため public/ に置く (ADR 0018 #427)
+        media_folder: /public/images/blog
+        public_folder: /images/blog
 
       # --- 分類・メタデータ（任意） ---
       - label: カテゴリ（任意）
@@ -233,8 +234,9 @@ collections:
       - label: 本文
         name: body
         widget: markdown
-        media_folder: /src/assets/content/works
-        public_folder: /src/assets/content/works
+        # 本文の画像は image() で解決されないため public/ に置く (ADR 0018 #427)
+        media_folder: /public/images/works
+        public_folder: /images/works
 
       # --- 詳細情報 ---
       - label: タグ
