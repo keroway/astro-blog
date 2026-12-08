@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 
@@ -241,28 +241,46 @@ test.describe("URL compatibility check", () => {
     expect(twAlt, "twitter:image:alt should be non-empty").toBeTruthy();
   });
 
-  test("works og:image width/height match the SVG hero's real size", async ({
+  // #1225: SNS カードは SVG を扱えないので、SVG ヒーローの制作物は PNG を指定する
+  test("works with an SVG hero use a PNG og:image with its real size", async ({
     page,
     request,
   }) => {
     await page.goto("/works/obsidian-clipper/");
 
-    const ogImage = await page
-      .locator('head > meta[property="og:image"]')
-      .getAttribute("content");
-    const ogWidth = await page
-      .locator('head > meta[property="og:image:width"]')
-      .getAttribute("content");
-    const ogHeight = await page
-      .locator('head > meta[property="og:image:height"]')
-      .getAttribute("content");
+    const meta = (property: string) =>
+      page
+        .locator(`head > meta[property="${property}"]`)
+        .getAttribute("content");
+    const ogImage = await meta("og:image");
     expect(ogImage, "og:image should be present").toBeTruthy();
+    expect(ogImage).toMatch(/\.png$/);
+    expect(await meta("twitter:image")).toBe(ogImage);
 
     const res = await request.get(new URL(ogImage as string).pathname);
     expect(res.ok(), "og:image should be fetchable").toBeTruthy();
-    const svg = await res.text();
-    expect(svg.match(/<svg[^>]*\swidth="(\d+)"/)?.[1]).toBe(ogWidth);
-    expect(svg.match(/<svg[^>]*\sheight="(\d+)"/)?.[1]).toBe(ogHeight);
+    // PNG の IHDR: 幅は 16 byte 目、高さは 20 byte 目 (big endian)
+    const png = await res.body();
+    expect(String(png.readUInt32BE(16))).toBe(await meta("og:image:width"));
+    expect(String(png.readUInt32BE(20))).toBe(await meta("og:image:height"));
+  });
+
+  test("built works pages never point og:image/twitter:image at SVG", () => {
+    const worksDir = join(process.cwd(), "dist", "client", "works");
+    const pages = readdirSync(worksDir, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => join(worksDir, entry.name, "index.html"));
+    expect(pages.length).toBeGreaterThan(0);
+
+    for (const file of pages) {
+      const images = [
+        ...readFileSync(file, "utf8").matchAll(
+          /<meta property="(?:og|twitter):image" content="([^"]+)"/g
+        ),
+      ].map((m) => m[1]);
+      expect(images, file).toHaveLength(2);
+      for (const url of images) expect(url, file).not.toMatch(/\.svg(\?|$)/);
+    }
   });
 
   test("works detail page has JSON-LD with SoftwareApplication schema", async ({

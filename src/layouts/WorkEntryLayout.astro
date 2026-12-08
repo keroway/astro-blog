@@ -41,19 +41,18 @@ const workSchema: Record<string, unknown> = {
 if (updatedAt) {
   workSchema.dateModified = updatedAt.toISOString();
 }
-// og:image の寸法は実ファイルに合わせる (#889)。SVG は元寸法、ラスターは変換後の寸法。
-const heroOg = !heroImage
-  ? undefined
-  : heroImage.format === "svg"
-    ? { src: heroImage.src, width: heroImage.width, height: heroImage.height }
-    : await getImage({ src: heroImage, width: 1200, format: "png" }).then((img) => ({
+// og:image の寸法は実ファイルに合わせる (#889)。SNS カードは SVG を扱えないので、
+// SVG ヒーローは og:image に使わず BaseHead の既定画像 (/og-default.png 1200x630) に任せる (#1225)。
+const heroOg =
+  heroImage && heroImage.format !== "svg"
+    ? await getImage({ src: heroImage, width: 1200, format: "png" }).then((img) => ({
         src: img.src,
         width: Number(img.attributes.width),
         height: Number(img.attributes.height),
-      }));
-const heroImageSrc = heroOg?.src;
-const heroImageWidth = heroOg?.width;
-const heroImageHeight = heroOg?.height;
+      }))
+    : undefined;
+// JSON-LD の image は SVG でも可。
+const heroImageSrc = heroOg?.src ?? heroImage?.src;
 const heroImageAbsolute = heroImageSrc
   ? (Astro.site ? new URL(heroImageSrc, Astro.site).toString() : heroImageSrc)
   : undefined;
@@ -79,9 +78,9 @@ const breadcrumbSchema = {
 <SiteLayout
   title={`${title} | Works`}
   description={description}
-  image={heroImageSrc}
-  imageWidth={heroImageWidth}
-  imageHeight={heroImageHeight}
+  image={heroOg?.src}
+  imageWidth={heroOg?.width}
+  imageHeight={heroOg?.height}
   mainClass="work-layout"
   articleSchema={workSchema}
   breadcrumbSchema={breadcrumbSchema}
