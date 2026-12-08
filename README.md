@@ -159,7 +159,7 @@ Sveltia CMS は Editorial Workflow 未対応のため、PR レビュー・CI・m
 |------------|-------------|------|
 | frontmatter 補完提案 | `pnpm run suggest-frontmatter src/content/blog/<file>.mdoc` | `description` / `tags` / `category` の候補を提示（ファイルは書き換えない） |
 | description 一括 backfill | `pnpm run backfill-descriptions` (提案のみ) / `pnpm run backfill-descriptions -- --write` (書き込み) | `description: ""` の記事を一括検出し、120文字以内の description を提案・反映（`--write` は上書きのため必ず差分を確認） |
-| alt テキスト lint | `pnpm run lint:alt` | `src/content/{blog,works}` の markdown 画像で alt が空/短すぎる/プレースホルダ/数値のみ、または `imgur` / `googleusercontent` の外部画像参照を検出（CI の lint ジョブでも実行） |
+| alt テキスト lint | `pnpm run lint:alt` | `src/content/{blog,works}` の markdown 画像で alt が空/短すぎる/プレースホルダ/数値のみ、または `imgur` / `googleusercontent` の外部画像参照、本番で表示できない `/src/` 参照を検出（CI の lint ジョブでも実行） |
 | 外部画像移設 | `pnpm run migrate-remote-images -- --write` | `imgur` / `googleusercontent` の本文画像を `public/` 配下へダウンロードし、Markdown の参照先を書き換える（デフォルトはドライラン） |
 | alt テキスト一括補完 | `pnpm run backfill-alt-text -- --write` | ローカル画像のプレースホルダ alt を Claude Agent SDK で一括補完する（デフォルトは提案のみ） |
 | ブログ監査 | `node --experimental-strip-types scripts/audit-blog.ts` | 記事の frontmatter を集計し `docs/content-audit.md` を生成 |

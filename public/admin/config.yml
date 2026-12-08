@@ -59,6 +59,11 @@ collections:
     label_singular: 記事
     icon: article
     folder: src/content/blog
+    # 本文に挿入する画像の保存先。本文の画像は image() で解決されないため public/ に置く
+    # (ADR 0018 #427)。markdown フィールド側の media_folder は Sveltia が読まないので、
+    # コレクション単位で指定する。heroImage / ogImage はフィールド側の指定が優先される。
+    media_folder: /public/images/blog
+    public_folder: /images/blog
     format: yaml-frontmatter
     create: true
     identifier_field: title
@@ -115,8 +120,6 @@ collections:
       - label: 本文
         name: body
         widget: markdown
-        media_folder: /src/assets/content/blog
-        public_folder: /src/assets/content/blog
 
       # --- 分類・メタデータ（任意） ---
       - label: カテゴリ（任意）
@@ -188,6 +191,9 @@ collections:
     label_singular: 制作物
     icon: widgets
     folder: src/content/works
+    # 本文画像の保存先 (blog と同じ理由)
+    media_folder: /public/images/works
+    public_folder: /images/works
     format: yaml-frontmatter
     create: true
     identifier_field: title
@@ -233,8 +239,6 @@ collections:
       - label: 本文
         name: body
         widget: markdown
-        media_folder: /src/assets/content/works
-        public_folder: /src/assets/content/works
 
       # --- 詳細情報 ---
       - label: タグ

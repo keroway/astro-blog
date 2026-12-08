@@ -113,7 +113,18 @@ export function isTargetRemoteHost(src: string): boolean {
   }
 }
 
+// 本文の `/` 始まりのパスは public/ 配下の URL としてそのまま出力されるため、
+// `/src/...` はビルドが通っても本番で 404 になる (#1218)。
+function isSourceTreePath(src: string): boolean {
+  // バックスラッシュエスケープ (`\/src/`) も描画時に外れる (CommonMark 2.4)。
+  const unescaped = src
+    .replace(/^<(.*)>$/, "$1")
+    .replace(/\\([!-/:-@[-`{-~])/g, "$1");
+  return decodeCharRefs(unescaped).startsWith("/src/");
+}
+
 export function altIssueReason(alt: string, src: string): string | null {
+  if (isSourceTreePath(src)) return "本番で表示できない /src/ 参照の画像";
   const trimmed = alt.trim();
   if (trimmed.length < MIN_ALT_LENGTH)
     return `alt が ${MIN_ALT_LENGTH} 文字未満`;
@@ -699,7 +710,8 @@ function main() {
 修正方法:
 - 各画像の ![...] に具体的な alt テキストを記入してください
 - "/enter image description here/" や数値だけの alt は不可です
-- imgur / googleusercontent の画像は public/ など自サイト管理下へ移設してください`);
+- imgur / googleusercontent の画像は public/ など自サイト管理下へ移設してください
+- /src/ で始まる画像は public/images/ へ移し、/images/... で参照してください`);
   process.exit(1);
 }
 

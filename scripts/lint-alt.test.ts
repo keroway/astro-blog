@@ -108,6 +108,20 @@ describe("altIssueReason", () => {
     ).toBe("外部ホスト画像（imgur/googleusercontent）");
   });
 
+  it("本番で表示できない /src/ 参照を検出する", () => {
+    const reason = "本番で表示できない /src/ 参照の画像";
+    expect(
+      altIssueReason("十分に長い説明文", "\\/src/assets/content/blog/a.png")
+    ).toBe(reason);
+    expect(
+      altIssueReason("十分に長い説明文", "/src/assets/content/blog/a.png")
+    ).toBe(reason);
+    expect(
+      altIssueReason("十分に長い説明文", "</src/assets/content/works/a b.png>")
+    ).toBe(reason);
+    expect(altIssueReason("十分に長い説明文", "/images/blog/a.png")).toBeNull();
+  });
+
   it("問題のない alt は null を返す", () => {
     expect(altIssueReason("十分に長い説明文", src)).toBeNull();
   });
