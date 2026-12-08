@@ -116,7 +116,11 @@ export function isTargetRemoteHost(src: string): boolean {
 // 本文の `/` 始まりのパスは public/ 配下の URL としてそのまま出力されるため、
 // `/src/...` はビルドが通っても本番で 404 になる (#1218)。
 function isSourceTreePath(src: string): boolean {
-  return decodeCharRefs(src.replace(/^<(.*)>$/, "$1")).startsWith("/src/");
+  // バックスラッシュエスケープ (`\/src/`) も描画時に外れる (CommonMark 2.4)。
+  const unescaped = src
+    .replace(/^<(.*)>$/, "$1")
+    .replace(/\\([!-/:-@[-`{-~])/g, "$1");
+  return decodeCharRefs(unescaped).startsWith("/src/");
 }
 
 export function altIssueReason(alt: string, src: string): string | null {

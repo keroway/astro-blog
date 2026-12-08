@@ -111,6 +111,9 @@ describe("altIssueReason", () => {
   it("本番で表示できない /src/ 参照を検出する", () => {
     const reason = "本番で表示できない /src/ 参照の画像";
     expect(
+      altIssueReason("十分に長い説明文", "\\/src/assets/content/blog/a.png")
+    ).toBe(reason);
+    expect(
       altIssueReason("十分に長い説明文", "/src/assets/content/blog/a.png")
     ).toBe(reason);
     expect(

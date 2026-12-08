@@ -101,7 +101,7 @@
 - works hero:
   - `media_folder: /src/assets/content/works`
   - `public_folder: /src/assets/content/works`
-- 本文（body）の画像:
+- 本文（body）の画像（コレクション単位で指定する。Sveltia は markdown フィールドの `media_folder` を読まない）:
   - `media_folder: /public/images/{blog,works}`
   - `public_folder: /images/{blog,works}`
 
