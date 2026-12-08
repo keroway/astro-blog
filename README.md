@@ -238,8 +238,8 @@ Lighthouse CI の閾値（`lighthouserc.cjs`）は accessibility / best-practice
 - `astro` と `typescript` の **major は `enabled: false`** で自動更新しない（手動で上げる）
 
 更新 PR には `dependencies` ラベルが自動付与されるため、PR 一覧でフィルタできます。
-ただし Renovate は現在 **silent mode** で動いており、PR も Dependency Dashboard も
-作られません。PR が見当たらないことは設定の不備を意味しないので注意してください。
+更新の状況は [Dependency Dashboard (issue 726)](https://github.com/keroway/astro-blog/issues/726)
+で一覧できます。
 
 **脆弱性由来の更新は Renovate ではなく Dependabot security updates が出します。**
 これはリポジトリ設定側の機能で、`.github/dependabot.yml` は不要です
@@ -255,7 +255,9 @@ pnpm audit --registry=https://registry.npmjs.org/
 
 #### 現在の監査ステータス
 
-直近の監査では HIGH 以上の脆弱性は **0 件** です (2026-06-29 時点)。Astro が transitive 依存に持つ `picomatch` `yaml` `postcss` `esbuild` `path-to-regexp` `tar` は `pnpm-workspace.yaml` の `overrides` でパッチ済みバージョンへ強制解決しています（pnpm 11 で `package.json#pnpm` から移設）。upstream で対応版がリリースされたら overrides を順次削除してください。
+最新の結果は [`osv-scan` ワークフロー](https://github.com/keroway/astro-blog/actions/workflows/osv-scan.yml)の実行履歴を参照してください（`main` への push 時と週次で実行します）。
+
+transitive 依存の脆弱性は、`pnpm-workspace.yaml` の `overrides` でパッチ済みバージョンへ強制解決しています（pnpm 11 で `package.json#pnpm` から移設）。対象と理由は同ファイルのコメントに記録しています。upstream で対応版がリリースされたら overrides を順次削除してください。
 
 ## テンプレートについて
 
