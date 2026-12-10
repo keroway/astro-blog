@@ -9,7 +9,7 @@
 ## 概要
 
 keroway.com は **Sveltia CMS（Git ベース CMS）+ Vercel SSG** の構成を採用しています。  
-Sveltia は CDN 配信の静的 SPA（`src/pages/admin.astro` + `public/admin/config.yml`）で、**Astro バージョンに依存しません**。  
+Sveltia は npm パッケージ（`@sveltia/cms`）からバンドルする静的 SPA（`src/pages/admin.astro` + `public/admin/config.yml`）で、**Astro バージョンに依存しません**。  
 コンテンツの正本は `src/content/{blog,works}/*.mdoc` に Git で管理され、CMS はそのファイルを UI 上で読み書きするレイヤーです。
 
 ---

@@ -59,7 +59,7 @@ function pagefindIntegration() {
   };
 }
 
-// CMS は Sveltia CMS (public/admin/) — CDN 配信の静的 SPA で Astro に依存しない (ADR 0016)。
+// CMS は Sveltia CMS (src/pages/admin.astro) — npm パッケージからバンドルする静的 SPA で、Astro integration に依存しない (ADR 0016)。
 export default defineConfig({
   site: siteUrl,
   output: "static",
