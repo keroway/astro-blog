@@ -110,6 +110,54 @@ describe("calculateReadingTime", () => {
 });
 
 // ──────────────────────────────────────────────────────────────────
+// 文字数に含めないマークアップ (#1233)
+// ──────────────────────────────────────────────────────────────────
+describe("文字数に含めるマークアップの扱い (#1233)", () => {
+  async function countChars(body: string): Promise<number> {
+    setMockCollection("blog", [
+      makeBlogEntry("a", { pubDate: new Date("2024-01-01") }, body),
+    ]);
+    return getTotalWritingChars(new Date("2024-06-15"));
+  }
+
+  const longUrl = `https://web.archive.org/web/2018/${"x".repeat(500)}`;
+
+  it("link-card と画像だけを足しても読了時間は増えない", () => {
+    const body = [
+      "あ".repeat(390),
+      `{% link-card href="${longUrl}" title="題" /%}`,
+      `![${"説".repeat(40)}](/0123456789ab.png "title")`,
+      `[![alt text](https://img.youtube.com/vi/x/0.jpg)](${longUrl})`,
+    ].join("\n\n");
+    expect(calculateReadingTime(body)).toBe(1);
+  });
+
+  it("画像と裸 URL は数えず、前後の空行も増やさない", async () => {
+    const body = `前\n\n![代替](/a.png)\n\n${longUrl}\n\n後`;
+    expect(await countChars(body)).toBe("前\n\n後".length);
+  });
+
+  it("リンクは表示テキストだけを数える", async () => {
+    const body = "[資料](https://example.com/LCD_(B))を参照";
+    expect(await countChars(body)).toBe("資料を参照".length);
+  });
+
+  it("URL の直後の地の文は残す", async () => {
+    expect(await countChars("https://example.com/の話")).toBe("の話".length);
+  });
+
+  it("Markdoc タグは title / description と中身を数える", async () => {
+    const body = `{% callout type="info" title="見出し" %}\n本文\n{% /callout %}\n\n{% link-card href="${longUrl}" title="題" description="説明" /%}`;
+    expect(await countChars(body)).toBe("見出し\n本文\n\n題説明".length);
+  });
+
+  it("コードフェンスとインラインコードはそのまま数える", async () => {
+    const body = `\`\`\`sh\ncurl https://example.com\n\n\n\n![a](/b.png)\n\`\`\`\n\n\`https://example.com\``;
+    expect(await countChars(body)).toBe(body.length);
+  });
+});
+
+// ──────────────────────────────────────────────────────────────────
 // getRelatedPosts
 // ──────────────────────────────────────────────────────────────────
 describe("getRelatedPosts", () => {
