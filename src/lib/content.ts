@@ -4,12 +4,50 @@ import { BLOG_CATEGORIES } from "./content-schema";
 
 const READING_SPEED_CHARS_PER_MIN = 400;
 
+// 画面に表示されるのでそのまま数える範囲 (コードフェンスとインラインコード)。
+const CODE_PATTERN =
+  /(^[ \t>]*(`{3,}|~{3,})[^\n]*$[\s\S]*?(?:^[ \t>]*\2[`~]*[ \t]*$|(?![\s\S]))|(`+)[^\n]*?\3)/gm;
+const MARKDOC_TAG_PATTERN = /\{%(?:"(?:\\.|[^"\\])*"|[^"])*?%\}/g;
+const VISIBLE_ATTR_PATTERN = /\b(?:title|description)="((?:\\.|[^"\\])*)"/g;
+// リンク先は 1 段までの括弧を許す (例: .../LCD_(B))。
+const IMAGE_PATTERN =
+  /!\[(?:[^[\]]|\[[^[\]]*\])*\]\((?:[^()\n]|\([^()\n]*\))*\)/g;
+const LINK_PATTERN =
+  /\[((?:[^[\]]|\[[^[\]]*\])*)\]\((?:[^()\n]|\([^()\n]*\))*\)/g;
+// ASCII の URL 文字に限り、直後に続く日本語の地の文は残す。
+const BARE_URL_PATTERN = /<?https?:\/\/[\w\-.~:/?#@!$&*+,;=%()]+>?/g;
+
+function stripProseMarkup(prose: string): string {
+  return prose
+    .replace(MARKDOC_TAG_PATTERN, (tag) =>
+      Array.from(tag.matchAll(VISIBLE_ATTR_PATTERN), (m) => m[1]).join("")
+    )
+    .replace(IMAGE_PATTERN, "")
+    .replace(LINK_PATTERN, "$1")
+    .replace(BARE_URL_PATTERN, "")
+    .replace(/\n{3,}/g, "\n\n");
+}
+
+/**
+ * 文字数を数える前に、画面に表示されないマークアップと URL を取り除く (#1233)。
+ * link-card / callout の title と description は数え、画像の alt は数えない。
+ */
+function toCountableText(body: string): string {
+  let result = "";
+  let last = 0;
+  for (const match of body.matchAll(CODE_PATTERN)) {
+    result += stripProseMarkup(body.slice(last, match.index)) + match[0];
+    last = match.index + match[0].length;
+  }
+  return (result + stripProseMarkup(body.slice(last))).trim();
+}
+
 /**
  * 本文の文字数から読了時間 (分) を概算する（400 文字/分・最小 1 分）。
  * readingTime は frontmatter では持たず、ビルド時に本文から常に算出する (#361)。
  */
 export function calculateReadingTime(body: string): number {
-  const text = body.trim();
+  const text = toCountableText(body);
   return Math.max(1, Math.ceil(text.length / READING_SPEED_CHARS_PER_MIN));
 }
 
@@ -41,7 +79,7 @@ export async function getTotalWritingChars(
 ): Promise<number> {
   const posts = await getPublishedPosts(now);
   return posts.reduce((total, post) => {
-    return total + (post.body ?? "").trim().length;
+    return total + toCountableText(post.body ?? "").length;
   }, 0);
 }
 
