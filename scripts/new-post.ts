@@ -13,6 +13,10 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import {
+  isReservedBlogSlug,
+  isValidSlugFormat,
+} from "../src/lib/content-slug.ts";
 
 const BLOG_DIR = path.join(process.cwd(), "src/content/blog");
 
@@ -112,15 +116,14 @@ function main(): void {
     process.exit(1);
   }
 
-  if (!/^[a-z0-9][a-z0-9-]*[a-z0-9]$|^[a-z0-9]$/.test(slug)) {
+  if (!isValidSlugFormat(slug)) {
     console.error(
       `Error: slug "${slug}" は ADR 0010 の命名規則 ([a-z0-9-]、先頭末尾はハイフン不可) に違反します`
     );
     process.exit(1);
   }
 
-  // /blog/tags/ (タグ一覧) と /blog/2/ (ページ送り) は記事ルートより先に使われている
-  if (slug === "tags" || /^[0-9]+$/.test(slug)) {
+  if (isReservedBlogSlug(slug)) {
     console.error(
       `Error: slug "${slug}" はタグ一覧またはページ送りの URL と重なります。--slug で別の slug を指定してください`
     );

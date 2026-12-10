@@ -81,10 +81,10 @@ describe("new-post --suggest の終了コード (統合テスト)", () => {
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "new-post-test-"));
     fs.mkdirSync(path.join(tmpDir, "scripts"), { recursive: true });
     fs.mkdirSync(path.join(tmpDir, "src/content/blog"), { recursive: true });
-    fs.copyFileSync(
-      path.join(process.cwd(), "scripts/new-post.ts"),
-      path.join(tmpDir, "scripts/new-post.ts")
-    );
+    fs.mkdirSync(path.join(tmpDir, "src/lib"), { recursive: true });
+    for (const file of ["scripts/new-post.ts", "src/lib/content-slug.ts"]) {
+      fs.copyFileSync(path.join(process.cwd(), file), path.join(tmpDir, file));
+    }
   });
 
   afterEach(() => {
