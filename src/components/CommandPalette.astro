@@ -80,6 +80,7 @@
   const renderItems = (items: CommandItem[]) => {
     const { results } = getEls();
     if (!results) return;
+    renderedGeneration = searchGeneration;
     // 全削除でフォーカス対象が切断されると activeElement が BODY になるため、再描画前に結果内のフォーカスを記録する (#886)。
     const active = document.activeElement;
     const focusedHref = active && results.contains(active) ? active.getAttribute('href') : null;
@@ -106,6 +107,8 @@
 
   // 入力ごとに進める世代番号。古い検索が後から完了しても結果を上書きさせない (#830)。
   let searchGeneration = 0;
+  // 表示中の候補が対応する世代。searchGeneration と違う間は候補が古いので Enter で開かない (#1234)。
+  let renderedGeneration = 0;
 
   const searchPagefind = async (query: string, generation: number): Promise<CommandItem[] | null> => {
     if (!query.trim()) {
@@ -192,6 +195,15 @@
       searchGeneration += 1;
       const items = await searchPagefind(input.value, searchGeneration);
       if (items) renderItems(items);
+    });
+
+    // type=search は form 外だと Enter に既定動作がないため、先頭候補を開く (#1234)。
+    input.addEventListener('keydown', (event) => {
+      // IME の変換確定 Enter では移動しない。Safari は確定時に isComposing が false になるため keyCode 229 も見る。
+      if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229) return;
+      event.preventDefault();
+      if (renderedGeneration !== searchGeneration) return;
+      getEls().results?.querySelector('a')?.click();
     });
 
     root.addEventListener('keydown', (event) => {
