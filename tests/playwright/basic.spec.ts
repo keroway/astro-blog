@@ -91,6 +91,39 @@ test.describe("SEO: JSON-LD structured data", () => {
       .locator('meta[property="og:image"]')
       .getAttribute("content");
     expect(ogImage).toMatch(/^https?:\/\//);
+
+    await expect(page.locator('meta[property="og:type"]')).toHaveAttribute(
+      "content",
+      "article"
+    );
+    await expect(
+      page.locator('meta[property="article:published_time"]')
+    ).toHaveAttribute("content", String(post.datePublished));
+  });
+
+  for (const path of ["/", "/blog", "/works"]) {
+    test(`${path} keeps og:type website`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.locator('meta[property="og:type"]')).toHaveAttribute(
+        "content",
+        "website"
+      );
+      await expect(page.locator('meta[property^="article:"]')).toHaveCount(0);
+    });
+  }
+
+  test("work entry keeps og:type website", async ({ page }) => {
+    await page.goto("/works");
+    const href = await page
+      .locator('a[href^="/works/"]:not([href$=".xml"])')
+      .first()
+      .getAttribute("href");
+    if (!href) throw new Error("work href not found");
+    await page.goto(href);
+    await expect(page.locator('meta[property="og:type"]')).toHaveAttribute(
+      "content",
+      "website"
+    );
   });
 });
 
