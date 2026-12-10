@@ -110,7 +110,7 @@ const breadcrumbSchema = {
 };
 ---
 
-<SiteLayout title={title} description={description} image={ogImage ?? heroImageSrc} imageWidth={ogImageWidth} imageHeight={ogImageHeight} mainClass="post-layout" canonicalUrl={canonicalUrl} articleSchema={articleSchema} breadcrumbSchema={breadcrumbSchema}>
+<SiteLayout title={title} description={description} image={ogImage ?? heroImageSrc} imageWidth={ogImageWidth} imageHeight={ogImageHeight} mainClass="post-layout" canonicalUrl={canonicalUrl} articleSchema={articleSchema} breadcrumbSchema={breadcrumbSchema} article={{ publishedTime: pubDate, modifiedTime: updatedDate }}>
   <ReadingProgress />
   <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Blog", href: "/blog/" }, { label: title }]} />
   <div class="post-wrap">
