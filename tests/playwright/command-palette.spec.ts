@@ -53,6 +53,51 @@ test.describe("#689 command palette search", () => {
   });
 });
 
+test.describe("#1234 command palette Enter key", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    await page.keyboard.press("Control+k");
+    await expect(page.locator("#command-palette-input")).toBeFocused();
+  });
+
+  test("opens the first candidate", async ({ page }) => {
+    const input = page.locator("#command-palette-input");
+    await input.fill("blog");
+    await expect(
+      page.locator("#command-palette-results a").first()
+    ).toHaveAttribute("href", "/blog/");
+
+    await input.press("Enter");
+    await expect(page).toHaveURL(/\/blog\/?$/);
+    await expect(page.locator("#command-palette")).toBeHidden();
+  });
+
+  test("does not navigate on the Enter that confirms IME composition", async ({
+    page,
+  }) => {
+    const input = page.locator("#command-palette-input");
+    await input.fill("blog");
+    await expect(
+      page.locator("#command-palette-results a").first()
+    ).toHaveAttribute("href", "/blog/");
+
+    const prevented = await input.evaluate((el) => {
+      const event = new KeyboardEvent("keydown", {
+        key: "Enter",
+        isComposing: true,
+        bubbles: true,
+        cancelable: true,
+      });
+      el.dispatchEvent(event);
+      return event.defaultPrevented;
+    });
+    expect(prevented).toBe(false);
+    await expect(page.locator("#command-palette")).toBeVisible();
+    await expect(page).toHaveURL(/\/$/);
+  });
+});
+
 test.describe("#1078 command palette in a short landscape viewport", () => {
   test("keeps the input visible and lets the last item be reached by scrolling", async ({
     page,
