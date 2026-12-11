@@ -10,6 +10,23 @@
  * localStorage のキーは src/scripts/*.ts と一致させること。
  */
 (() => {
+  // theme-color を data-theme に追従させる (#1240)。初回・切替ボタン・遷移後の
+  // いずれも data-theme の書き換えを伴うので、ここで監視すれば一箇所で済む。
+  // <html> は View Transitions の swap をまたいで残るが meta は差し替わるため、
+  // 毎回引き直す。色は BaseHead.astro の meta と一致させること。
+  try {
+    const root = document.documentElement;
+    new MutationObserver(() => {
+      const theme = root.dataset.theme;
+      if (theme !== "light" && theme !== "dark") return;
+      const color = theme === "dark" ? "#0B1B33" : "#F3F1EC";
+      for (const meta of document.querySelectorAll(
+        'meta[name="theme-color"]'
+      )) {
+        meta.setAttribute("content", color);
+      }
+    }).observe(root, { attributeFilter: ["data-theme"] });
+  } catch {}
   let s = null;
   try {
     s = localStorage.getItem("theme");
