@@ -25,9 +25,9 @@ try {
   href={href}
   target="_blank"
   rel="noopener noreferrer"
-  aria-label={`外部リンク: ${title}`}
 >
   <span class="kw-link-card__body">
+    <span class="kw-link-card__hint" data-pagefind-ignore>外部リンク: </span>
     <span class="kw-link-card__title">{title}</span>
     {
       description && (
@@ -80,6 +80,16 @@ try {
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
+  }
+
+  /* 読み上げ専用。aria-label はカード内の説明文を置き換えるので使わない */
+  .kw-link-card__hint {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .kw-link-card__title {
