@@ -108,6 +108,18 @@ ASCII 英数のみで構成され正規化不要なのは `clojure` / `go` / `ng
 
 ### 3. リダイレクト方式: Astro `redirects` config（object 形式・`status: 308`）
 
+> **追記（実装で方式を変更）**: 以下の決定は現行実装では使っていない。旧 URL のリダイレクト設定先は **`vercel.json` の `redirects`**（`permanent: true`）であり、`astro.config.mjs` には設定しない。
+>
+> 変更理由（[PR #230](https://github.com/keroway/astro-blog/pull/230)）: `astro.config.mjs` の `redirects` から生成される Vercel ルートは末尾スラッシュ付きの旧 URL にマッチせず、旧 ID の括弧も正規表現のグループとして扱われて 404 になった。
+>
+> 旧 URL を追加・変更するときは次の順で更新する。
+>
+> 1. [`0010-slug-mapping.tsv`](./0010-slug-mapping.tsv)（と本文の §2 の表）
+> 2. `vercel.json` の `redirects`: `/blog/<encodeURIComponent(old_id)>` の末尾スラッシュあり・なしの 2 件を、`destination: "/blog/<new_slug>/"` と `permanent: true` で定義する
+> 3. `pnpm run test:unit` を実行する。回帰テスト [`tests/blog-redirects.test.ts`](../../tests/blog-redirects.test.ts) が TSV と `vercel.json` を照合する（[#1106](https://github.com/keroway/astro-blog/issues/1106)）
+>
+> 以下は決定当時の記録として残す。
+
 **`astro.config.mjs` の `redirects` に object 形式 `{ status: 308, destination }` でエントリを定義し、`@astrojs/vercel` アダプタにサーバーレベルの実 308 リダイレクトを生成させる。** `vercel.json` への手書きは採らない。
 
 選定理由:
@@ -147,7 +159,7 @@ ADR 0002 は Superseded ではなく Accepted のまま、当該行に本 ADR �
 - `src/pages/blog/[...slug].astro`（`params.slug` は**非エンコード**で渡す。新 slug は ASCII なので従来どおり）
 - `src/pages/blog/index.astro` / `src/pages/index.astro` / `src/pages/rss.xml.js`（いずれも `encodeSlugId(post.id)`。新 slug が ASCII なら encode 後も同値）
 - `src/lib/slug.ts`（`encodeSlugId` の挙動は不変。ASCII 入力では no-op 同然）
-- `astro.config.mjs`（`redirects` 追加 = #223）
+- `astro.config.mjs`（`redirects` 追加 = #223。現行の設定先は `vercel.json`、§3 の追記を参照）
 - `@astrojs/sitemap` 自動生成 sitemap（新 slug ベースに更新される）
 - 外部被リンク・RSS 購読 URL（308 で継承）
 
