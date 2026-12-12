@@ -33,13 +33,15 @@ function stripProseMarkup(prose: string): string {
  * link-card / callout の title と description は数え、画像の alt は数えない。
  */
 function toCountableText(body: string): string {
-  let result = "";
-  let last = 0;
-  for (const match of body.matchAll(CODE_PATTERN)) {
-    result += stripProseMarkup(body.slice(last, match.index)) + match[0];
-    last = match.index + match[0].length;
-  }
-  return (result + stripProseMarkup(body.slice(last))).trim();
+  // コードは退避して本文全体を処理する。本文を分割すると、コードを含むリンクが分断される (#1245)。
+  const codes: string[] = [];
+  const masked = body.replace(
+    CODE_PATTERN,
+    (code) => `${codes.push(code) - 1}`
+  );
+  return stripProseMarkup(masked)
+    .replace(/(\d+)/g, (_, index) => codes[Number(index)])
+    .trim();
 }
 
 /**

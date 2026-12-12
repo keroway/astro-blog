@@ -142,6 +142,14 @@ describe("文字数に含めるマークアップの扱い (#1233)", () => {
     expect(await countChars(body)).toBe("資料を参照".length);
   });
 
+  it("インラインコードを含むリンクは、リンクなしと同じ数え方になる (#1245)", async () => {
+    const prefix = "あ".repeat(395);
+    const plain = `${prefix}\`x\``;
+    const linked = `${prefix}[\`x\`](https://example.com/)`;
+    expect(await countChars(linked)).toBe(await countChars(plain));
+    expect(calculateReadingTime(linked)).toBe(calculateReadingTime(plain));
+  });
+
   it("URL の直後の地の文は残す", async () => {
     expect(await countChars("https://example.com/の話")).toBe("の話".length);
   });
