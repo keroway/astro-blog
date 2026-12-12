@@ -17,13 +17,18 @@ export function isReservedBlogSlug(slug: string): boolean {
   return slug === "tags" || /^[0-9]+$/.test(slug);
 }
 
+/** コレクションからの相対パスから拡張子を除いて slug にする。 */
+export function slugFromFile(file: string): string {
+  return file.replace(/\.(md|mdoc)$/, "");
+}
+
 /** 拡張子を除くと規則に違反するファイルを返す。files はコレクションからの相対パス。 */
 export function findSlugViolations(
   files: string[],
   collection: ContentCollection
 ): string[] {
   return files.filter((file) => {
-    const slug = file.replace(/\.(md|mdoc)$/, "");
+    const slug = slugFromFile(file);
     return (
       !isValidSlugFormat(slug) ||
       (collection === "blog" && isReservedBlogSlug(slug))
