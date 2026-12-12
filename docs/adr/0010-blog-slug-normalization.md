@@ -115,7 +115,7 @@ ASCII 英数のみで構成され正規化不要なのは `clojure` / `go` / `ng
 > 旧 URL を追加・変更するときは次の順で更新する。
 >
 > 1. [`0010-slug-mapping.tsv`](./0010-slug-mapping.tsv)（と本文の §2 の表）
-> 2. `vercel.json` の `redirects`: `/blog/<encodeURIComponent(old_id)>` の末尾スラッシュあり・なしの 2 件を、`destination: "/blog/<new_slug>/"` と `permanent: true` で定義する
+> 2. `vercel.json` の `redirects`: **`old_id` と `new_slug` が異なる行だけ**が対象（同じ行に定義すると自分自身へリダイレクトする）。`/blog/<encodeURIComponent(old_id)>` の末尾スラッシュあり・なしの 2 件を、`destination: "/blog/<new_slug>/"` と `permanent: true` で定義する
 > 3. `pnpm run test:unit` を実行する。回帰テスト [`tests/blog-redirects.test.ts`](../../tests/blog-redirects.test.ts) が TSV と `vercel.json` を照合する（[#1106](https://github.com/keroway/astro-blog/issues/1106)）
 >
 > 以下は決定当時の記録として残す。
