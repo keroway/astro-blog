@@ -150,6 +150,14 @@ describe("文字数に含めるマークアップの扱い (#1233)", () => {
     expect(calculateReadingTime(linked)).toBe(calculateReadingTime(plain));
   });
 
+  it("退避用の区切りと同じ文字や数字が本文にあっても、そのまま数える (#1245)", async () => {
+    const open = String.fromCharCode(0xe000);
+    const close = String.fromCharCode(0xe001);
+    for (const body of [`${open}0${close}`, `2024\`a\`1 ${open}0${close}`]) {
+      expect(await countChars(body)).toBe(body.length);
+    }
+  });
+
   it("URL の直後の地の文は残す", async () => {
     expect(await countChars("https://example.com/の話")).toBe("の話".length);
   });
