@@ -7,6 +7,14 @@ const READING_SPEED_CHARS_PER_MIN = 400;
 // 画面に表示されるのでそのまま数える範囲 (コードフェンスとインラインコード)。
 const CODE_PATTERN =
   /(^[ \t>]*(`{3,}|~{3,})[^\n]*$[\s\S]*?(?:^[ \t>]*\2[`~]*[ \t]*$|(?![\s\S]))|(`+)[^\n]*?\3)/gm;
+// 退避位置の目印 (私用領域の文字)。本文にある同じ文字も退避して、目印と混ざらないようにする。
+const MASK_OPEN = String.fromCharCode(0xe000);
+const MASK_CLOSE = String.fromCharCode(0xe001);
+const MASK_PATTERN = new RegExp(
+  `${CODE_PATTERN.source}|[${MASK_OPEN}${MASK_CLOSE}]`,
+  CODE_PATTERN.flags
+);
+const PLACEHOLDER_PATTERN = new RegExp(`${MASK_OPEN}(\\d+)${MASK_CLOSE}`, "g");
 const MARKDOC_TAG_PATTERN = /\{%(?:"(?:\\.|[^"\\])*"|[^"])*?%\}/g;
 const VISIBLE_ATTR_PATTERN = /\b(?:title|description)="((?:\\.|[^"\\])*)"/g;
 // リンク先は 1 段までの括弧を許す (例: .../LCD_(B))。
@@ -33,13 +41,15 @@ function stripProseMarkup(prose: string): string {
  * link-card / callout の title と description は数え、画像の alt は数えない。
  */
 function toCountableText(body: string): string {
-  let result = "";
-  let last = 0;
-  for (const match of body.matchAll(CODE_PATTERN)) {
-    result += stripProseMarkup(body.slice(last, match.index)) + match[0];
-    last = match.index + match[0].length;
-  }
-  return (result + stripProseMarkup(body.slice(last))).trim();
+  // コードは退避して本文全体を処理する。本文を分割すると、コードを含むリンクが分断される (#1245)。
+  const codes: string[] = [];
+  const masked = body.replace(
+    MASK_PATTERN,
+    (code) => `${MASK_OPEN}${codes.push(code) - 1}${MASK_CLOSE}`
+  );
+  return stripProseMarkup(masked)
+    .replace(PLACEHOLDER_PATTERN, (_, index) => codes[Number(index)])
+    .trim();
 }
 
 /**
