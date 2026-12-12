@@ -6,9 +6,16 @@ import {
   MAX_DESCRIPTION_LENGTH,
   WORKS_STATUSES,
 } from "./lib/content-schema";
+import { slugFromFile } from "./lib/content-slug";
 
 const blog = defineCollection({
-  loader: glob({ pattern: "**/*.{md,mdoc}", base: "./src/content/blog" }),
+  // 既定の ID は frontmatter の slug を優先するため、ファイル名の検査を
+  // すり抜けて予約 URL を指定できる。ADR 0010 に合わせてファイル名だけを使う。
+  loader: glob({
+    pattern: "**/*.{md,mdoc}",
+    base: "./src/content/blog",
+    generateId: ({ entry }) => slugFromFile(entry),
+  }),
   schema: ({ image }) =>
     z.object({
       title: z.string(),
