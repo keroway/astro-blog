@@ -14,6 +14,11 @@ export function dcCreator(name: string): string {
   return `<dc:creator>${escapeXml(name)}</dc:creator>`;
 }
 
+// content:encoded 用の HTML。これを本文として表示するリーダー向けに説明文も含める。
+export function worksContent(description: string, lpUrl: string): string {
+  return `<p>${escapeXml(description)}</p><p><a href="${escapeXml(lpUrl)}">LP を開く</a></p>`;
+}
+
 export function joinCustomData(
   ...parts: Array<string | undefined>
 ): string | undefined {

@@ -118,6 +118,23 @@ describe("著者名は <author> ではなく dc:creator で配信する (#1093)"
     assertNamespacesDeclared(xml);
   });
 
+  it.each([
+    ["works/rss.xml", getWorksRssXml, "w"],
+    ["feed.xml", getFeedXml, "works:w"],
+  ])(
+    "%s: LP URL をリンクとして配信し、guid は変えない (#1250)",
+    async (_name, get, guid) => {
+      setMockCollection("works", [makeWorkEntry("w")]);
+      const xml = await (await get({ site } as never)).text();
+      expect(xml).toContain(
+        "&lt;a href=&quot;https://example.com&quot;&gt;LP を開く&lt;/a&gt;"
+      );
+      expect(xml).toContain(`<guid isPermaLink="false">${guid}</guid>`);
+      expect(xml).toContain("<link>https://keroway.com/works/w/</link>");
+      assertNamespacesDeclared(xml);
+    }
+  );
+
   it("works/rss.xml: xmlns:dc を宣言し dc:creator を出力する", async () => {
     setMockCollection("works", [makeWorkEntry("w")]);
     const xml = await (await getWorksRssXml({ site } as never)).text();
