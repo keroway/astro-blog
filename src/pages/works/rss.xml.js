@@ -1,7 +1,12 @@
 import rss from "@astrojs/rss";
 import { SITE_AUTHOR } from "../../consts";
 import { getSortedWorks, resolveWorksDate } from "../../lib/content";
-import { DC_NAMESPACE, dcCreator, joinCustomData } from "../../lib/rss";
+import {
+  DC_NAMESPACE,
+  dcCreator,
+  joinCustomData,
+  worksContent,
+} from "../../lib/rss";
 import { encodeSlugId } from "../../lib/slug";
 
 export async function GET(context) {
@@ -18,7 +23,8 @@ export async function GET(context) {
       pubDate: resolveWorksDate(work),
       link: `/works/${encodeSlugId(work.id)}/`,
       categories: work.data.tags,
-      // LP へのリンクを enclosure 的に customData で補足
+      // link は作品詳細を指すため、LP へのリンクは本文で配信する
+      content: worksContent(work.data.description, work.data.lpUrl),
       customData: joinCustomData(
         work.data.lpUrl
           ? `<guid isPermaLink="false">${work.id}</guid>`
