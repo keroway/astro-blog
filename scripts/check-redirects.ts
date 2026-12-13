@@ -20,7 +20,7 @@ const get = async (path: string) => {
   const location = res.headers.get("location");
   return {
     status: res.status,
-    location: location ? new URL(location, base).pathname : null,
+    location: location ? new URL(location, base).href : null,
   };
 };
 
@@ -30,11 +30,13 @@ let checked = 0;
 for (const [oldId, newSlug] of changed) {
   const path = `/blog/${encodeURIComponent(oldId)}`;
   const destination = `/blog/${newSlug}/`;
+  // Location は origin・クエリまで含めて比較する
+  const expected = new URL(destination, base).href;
 
   for (const source of [path, `${path}/`]) {
     const { status, location } = await get(source);
     checked++;
-    if (status !== 308 || location !== destination) {
+    if (status !== 308 || location !== expected) {
       failures.push(`${source}: ${status} ${location ?? ""}`);
     }
   }
@@ -46,7 +48,7 @@ for (const [oldId, newSlug] of changed) {
   if (/[()]/.test(path)) {
     const alias = `${path.replace(/[()]/g, "")}/`;
     const { location } = await get(alias);
-    if (location === destination) failures.push(`${alias}: 誤って一致`);
+    if (location === expected) failures.push(`${alias}: 誤って一致`);
   }
 }
 
