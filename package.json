@@ -29,6 +29,7 @@
     "test:lighthouse": "npx --yes @lhci/cli@0.14 autorun",
     "test:links": "lychee --no-progress --include-fragments --root-dir dist/client --fallback-extensions html --index-files index.html --remap \"^https://keroway\\.com/ file://$PWD/dist/client/\" 'dist/client/**/*.html'",
     "test:links:fixtures": "bash scripts/test-link-check.sh",
+    "check:redirects": "node --experimental-strip-types scripts/check-redirects.ts",
     "test:unit": "NODE_OPTIONS=--no-experimental-webstorage vitest run",
     "test:unit:watch": "NODE_OPTIONS=--no-experimental-webstorage vitest"
   },
@@ -48,6 +49,7 @@
     "@shikijs/themes": "4.6.0",
     "@sveltia/cms": "^0.273.0",
     "@unocss/astro": ">=66.7.5 <66.13.1",
+    "@vercel/routing-utils": "6.6.1",
     "astro": "^7.3.1",
     "happy-dom": "^21.0.0",
     "lefthook": "^2.1.10",
