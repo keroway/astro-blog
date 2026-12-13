@@ -1,3 +1,4 @@
+import { z } from "astro/zod";
 import { describe, expect, it, vi } from "vitest";
 import { collections } from "../content.config";
 
@@ -21,4 +22,35 @@ describe("blog の記事 ID", () => {
       expect(generateId?.({ entry: "go.mdoc", data: { slug } })).toBe("go");
     }
   );
+});
+
+describe("blog のタグ", () => {
+  const { schema } = collections.blog as unknown as {
+    schema: (context: { image: () => z.ZodType }) => z.ZodType;
+  };
+  const blogSchema = schema({ image: () => z.string() });
+  const parseTags = (tags: string[]) =>
+    blogSchema.safeParse({
+      title: "t",
+      description: "d",
+      pubDate: "2024-01-01",
+      tags,
+    });
+
+  it.each(["", " ", "　", ".", ".."])(
+    "タグ別一覧にならない値 %j を拒否して値を示す",
+    (tag) => {
+      const result = parseTags(["読書", tag]);
+      expect(result.error?.issues).toEqual([
+        expect.objectContaining({
+          path: ["tags", 1],
+          message: expect.stringContaining(`タグ ${JSON.stringify(tag)}`),
+        }),
+      ]);
+    }
+  );
+
+  it("日本語や . を含むタグは受け付ける", () => {
+    expect(parseTags(["読書", ".NET", "Node.js", "..."]).success).toBe(true);
+  });
 });

@@ -3,6 +3,7 @@ import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 import {
   BLOG_CATEGORIES,
+  isLinkableTag,
   MAX_DESCRIPTION_LENGTH,
   WORKS_STATUSES,
 } from "./lib/content-schema";
@@ -25,7 +26,14 @@ const blog = defineCollection({
       heroImage: image().optional(),
       category: z.enum(BLOG_CATEGORIES).optional(),
       series: z.string().optional(),
-      tags: z.array(z.string()).optional(),
+      tags: z
+        .array(
+          z.string().refine(isLinkableTag, {
+            error: (issue) =>
+              `タグ ${JSON.stringify(issue.input)} は使えません（空文字・空白のみ・"."・".." はタグ別一覧の URL にならない）`,
+          })
+        )
+        .optional(),
       draft: z.boolean().default(false),
       ogImage: z.string().optional(),
       author: z.string().optional(),
