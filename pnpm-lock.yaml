@@ -255,6 +255,9 @@ importers:
       '@unocss/astro':
         specifier: '>=66.7.5 <66.13.1'
         version: 66.12.0(cac@7.1.0)(srvx@1.0.8)(vite@8.4.0(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))
+      '@vercel/routing-utils':
+        specifier: 6.6.1
+        version: 6.6.1
       astro:
         specifier: ^7.3.1
         version: 7.4.14(@types/node@26.6.6)(@vercel/functions@3.11.0(ws@8.22.1))(jiti@2.7.0)(yaml@2.9.1)
