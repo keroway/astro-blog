@@ -28,7 +28,7 @@ https://astro-blog-git-<sanitized-branch>-keroway.vercel.app/
 
 Sveltia CMS は `src/pages/admin.astro` + `public/admin/config.yml` による**完全に静的な SPA** で、Astro 統合や Vercel Function を持たない (ADR 0016)。そのため Keystatic 時代のような「Preview では CMS を mount しない」という環境分岐は存在せず、Preview URL でも `/admin` 自体は配信される。
 
-- 本番編集は `https://keroway.com/admin` の OAuth (Cloudflare Workers の `sveltia-cms-auth`) 経由でのみ行う。Preview URL の `/admin` から編集を始めない (OAuth のリダイレクト先は本番ドメイン前提)。
+- 本番編集は `https://www.keroway.com/admin` の OAuth (Cloudflare Workers の `sveltia-cms-auth`) 経由でのみ行う。Preview URL の `/admin` から編集を始めない (OAuth のリダイレクト先は本番ドメイン前提)。
 - 旧 `/keystatic` パスは `vercel.json` の redirects で `/admin` へ永続リダイレクトされる。
 - `/admin` と `/api` には `X-Robots-Tag: noindex, nofollow` が付与される (`vercel.json` の headers)。
 
@@ -80,7 +80,7 @@ Preview ビルドでは **同じフィルタが走る**。Preview で draft 記�
 
 ### パターン A: Sveltia CMS で書く (推奨)
 
-1. ローカル (`pnpm run dev:astro` → `http://localhost:4321/admin`、File System Access API 対応の Chromium 必須) または本番 Admin UI (`https://keroway.com/admin`) で記事を作成する。
+1. ローカル (`pnpm run dev:astro` → `http://localhost:4321/admin`、File System Access API 対応の Chromium 必須) または本番 Admin UI (`https://www.keroway.com/admin`) で記事を作成する。
 2. Sveltia は main ブランチへ直接 commit する運用のため、Preview で確認したい記事は**先に検証用ブランチを切ってから** commit するか、後述のパターン B に従う (Sveltia は Editorial Workflow 未対応、[cms-flow.md](./cms-flow.md) 参照)。
 3. そのブランチで PR を作成すると Vercel が Preview URL を発行する。URL の `/blog/<slug>/` でドラフトを確認する。
    - **記事に `draft: true` が付いている場合は 404 になる**。Preview でも production と同じフィルタが効くため。
@@ -152,7 +152,7 @@ openssl rand -hex 32
 
 ```bash
 # Production を実際に再ビルドする (要 CRON_SECRET)
-curl -H "Authorization: Bearer $CRON_SECRET" https://keroway.com/api/trigger-build
+curl -H "Authorization: Bearer $CRON_SECRET" https://www.keroway.com/api/trigger-build
 
 # ローカルで動作確認 (CRON_SECRET 未設定なら認証スキップ)
 pnpm run dev:astro

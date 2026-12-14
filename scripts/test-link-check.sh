@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # lychee のリンク検査設定の回帰テスト (#878)。
 #
-# 本番同一ホストの絶対 URL (https://keroway.com/...) を exclude で一律に落とすと、存在しない
+# 本番同一ホストの絶対 URL (https://www.keroway.com/... と apex) を exclude で一律に落とすと、存在しない
 # ページ・アンカーへの絶対 URL が素通りする。lychee の --remap で生成済み dist の
 # file:// に写像して検証する構成を、fixture で固定する:
 #   ok/                   → 成功 (絶対/相対のページ・アンカー、canonical)
@@ -25,7 +25,7 @@ run_lychee() {
     --root-dir "$root" \
     --fallback-extensions html \
     --index-files index.html \
-    --remap "^https://keroway\\.com/ file://$root/" \
+    --remap "^https://(www\\.)?keroway\\.com/ file://$root/" \
     "$root/**/*.html" 2>&1
 }
 

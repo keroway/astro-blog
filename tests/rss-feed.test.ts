@@ -45,7 +45,7 @@ function assertNamespacesDeclared(xml: string) {
 }
 
 describe("rss.xml / feed.xml の Dublin Core 名前空間", () => {
-  const site = new URL("https://keroway.com");
+  const site = new URL("https://www.keroway.com");
 
   it("rss.xml: updatedDate があっても xmlns:dc を宣言する", async () => {
     setMockCollection("blog", [
@@ -77,7 +77,7 @@ describe("rss.xml / feed.xml の Dublin Core 名前空間", () => {
 });
 
 describe("著者名は <author> ではなく dc:creator で配信する (#1093)", () => {
-  const site = new URL("https://keroway.com");
+  const site = new URL("https://www.keroway.com");
 
   function makeWorkEntry(id: string): never {
     return {
@@ -130,7 +130,7 @@ describe("著者名は <author> ではなく dc:creator で配信する (#1093)"
         "&lt;a href=&quot;https://example.com&quot;&gt;LP を開く&lt;/a&gt;"
       );
       expect(xml).toContain(`<guid isPermaLink="false">${guid}</guid>`);
-      expect(xml).toContain("<link>https://keroway.com/works/w/</link>");
+      expect(xml).toContain("<link>https://www.keroway.com/works/w/</link>");
       assertNamespacesDeclared(xml);
     }
   );

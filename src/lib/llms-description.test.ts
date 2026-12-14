@@ -21,7 +21,7 @@ describe("escapeLlmsLinkLabel", () => {
 });
 
 describe("formatLlmsEntry", () => {
-  const url = "https://keroway.com/blog/x/";
+  const url = "https://www.keroway.com/blog/x/";
 
   it("エスケープ済みラベルと概要で 1 行を作る", () => {
     expect(formatLlmsEntry("配列 [ の使い方", url, "説明")).toBe(

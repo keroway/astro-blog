@@ -32,7 +32,7 @@ exclude = [
     # mailto: は SMTP MX を引くだけで実 inbox は分からない。到達確認の意味がない。
     "^mailto:",
 
-    # 本番同一ホスト (`https://keroway.com/...`) の絶対 URL は exclude しない (#878)。
+    # 本番同一ホスト (`https://www.keroway.com/...` と apex) の絶対 URL は exclude しない (#878)。
     # canonical / og:url / twitter:url は Astro.site によりこの形で出力され、PR で新規追加
     # されたページは本番未反映なので外部 HTTP 検査すると 404 になる。そのため CLI の
     # `--remap` で生成済み dist の file:// に写像し、ページ・アンカーの実在をローカルで検証
