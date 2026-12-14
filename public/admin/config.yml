@@ -25,8 +25,8 @@ backend:
   base_url: https://sveltia-cms-auth.kurokawa-y.workers.dev
 
 # Sveltia CMS は Editorial Workflow 未対応。
-# 保存時は Simple Workflow として直接ブランチ/コミットを扱う。
-# main への反映は GitHub のブランチ保護・PR レビュー・CI で担保する。
+# 本番 /admin の保存は main へ直接コミットされ、PR レビューと CI を通らない (ADR 0023)。
+# 誤公開は blog の draft の既定値 (true) で防ぐ。
 
 # メディアファイルのデフォルト保存先 (各フィールドで上書き可)
 media_folder: src/assets/content
@@ -113,8 +113,8 @@ collections:
       - label: 下書きにする
         name: draft
         widget: boolean
-        default: false
-        hint: オンにすると本番公開されません。新規作成中はオンにしておくと安全です。
+        default: true
+        hint: オンの間は本番公開されません。公開するときにオフにして保存してください。
 
       # --- 本文 ---
       - label: 本文

@@ -22,6 +22,7 @@ const cmsConfig = parse(configYml) as {
     fields: Array<{
       name: string;
       required?: boolean;
+      default?: unknown;
       pattern?: [string, string];
       options?: Array<{ label: string; value: string }>;
     }>;
@@ -68,6 +69,16 @@ describe("CMS blog.tags の pattern", () => {
 
   it("複数の通常のタグは受け付ける", () => {
     expect(accepts(["日本語", ".NET", "Node.js"])).toBe(true);
+  });
+});
+
+// ──────────────────────────────────────────────────────────────────
+// Blog draft の既定値 (ADR 0023)
+// ──────────────────────────────────────────────────────────────────
+describe("CMS blog.draft の既定値", () => {
+  // CMS の保存は main へ直接入るため、新規記事は下書きで始める。
+  it("新規記事は下書きになる", () => {
+    expect(getField("blog", "draft").default).toBe(true);
   });
 });
 

@@ -140,16 +140,15 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-    A["編集者"] -->|Sveltia UI で編集・保存| B["GitHub へ commit"]
-    B --> C["必要に応じて PR 作成"]
-    C --> D["Vercel Preview Deployment"]
-    D -->|プレビュー URL で確認| E{"レビュー OK?"}
-    E -->|要修正| A
-    E -->|OK| F["main へマージ"]
-    F --> G["Vercel 本番ビルド（SSG）→ 公開"]
+    A["編集者"] -->|本番 /admin で保存| B["main へ直接 commit"]
+    B --> G["Vercel 本番ビルド（SSG）"]
+    A -->|レビューしたい変更はブランチで| C["PR 作成"]
+    C --> D["CI / Vercel Preview"]
+    D --> F["main へマージ"]
+    F --> G
 ```
 
-Sveltia CMS は Editorial Workflow 未対応のため、PR レビュー・CI・main 保護は GitHub 側のブランチ保護ルールで担保します。
+本番 `/admin` の保存は PR と CI を通らず `main` に入ります（[ADR 0023](./docs/adr/0023-cms-direct-commit-to-main.md)）。新規のブログ記事は下書きで始まり、「下書きにする」をオフにして保存すると公開されます。
 
 ## 運用スクリプト
 
