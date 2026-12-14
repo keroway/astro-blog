@@ -76,7 +76,7 @@ flowchart TD
 
 ### 5. 権限と秘密情報
 
-- Deploy Hook の URL は GitHub の environment `production` のシークレットに置き、environment の利用を `main` に限定する。
+- Deploy Hook の URL は GitHub の environment `scheduled-publish` のシークレットに置き、environment の利用を `main` に限定する（Vercel が記録に使う `Production` environment とは分ける）。
 - ワークフローは `pull_request` 系のイベントで起動しない。`permissions` は `contents: read` のみとする。
 - URL と応答の本文をログに出さない。
 - GitHub 用の Hook は現行とは別に発行し、個別に失効できるようにする（Vercel に登録済みの値は読み出せない）。
