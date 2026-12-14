@@ -12,16 +12,22 @@ type LoaderOptions = {
   }) => string;
 };
 
-describe("blog の記事 ID", () => {
-  const { loader } = collections.blog as unknown as { loader: LoaderOptions };
+describe.each(["blog", "works"] as const)("%s の記事 ID", (collection) => {
+  const { loader } = collections[collection] as unknown as {
+    loader: LoaderOptions;
+  };
   const { generateId } = loader;
 
-  it.each(["tags", "2"])(
+  it.each(["tags", "2", "other"])(
     "frontmatter の slug: %s ではなくファイル名を使う",
     (slug) => {
       expect(generateId?.({ entry: "go.mdoc", data: { slug } })).toBe("go");
     }
   );
+
+  it("slug の指定がなくてもファイル名を使う", () => {
+    expect(generateId?.({ entry: "go.md", data: {} })).toBe("go");
+  });
 });
 
 describe("blog のタグ", () => {
