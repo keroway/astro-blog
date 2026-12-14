@@ -35,3 +35,16 @@ export function findSlugViolations(
     );
   });
 }
+
+/**
+ * 拡張子を除くと同じ slug になるファイルの組を返す。同じ組は同じ記事 ID になり
+ * 片方が読み込まれないので、コレクションごとに呼ぶ。
+ */
+export function findSlugCollisions(files: string[]): string[][] {
+  const bySlug = new Map<string, string[]>();
+  for (const file of files) {
+    const slug = slugFromFile(file);
+    bySlug.set(slug, [...(bySlug.get(slug) ?? []), file]);
+  }
+  return [...bySlug.values()].filter((group) => group.length > 1);
+}
