@@ -14,22 +14,25 @@ Sveltia は npm パッケージ（`@sveltia/cms`）からバンドルする静�
 
 ---
 
-## 通常フロー（記事を書いて本番に反映する）
+## 通常フロー（本番 /admin で書いて公開する）
+
+本番 `/admin` の保存は **`main` へ直接コミット**されます（[ADR 0023](./adr/0023-cms-direct-commit-to-main.md)）。PR レビューと CI は通りません。
 
 ```mermaid
 flowchart TD
-    A([編集者]) -->|Sveltia UI で記事を作成・編集| B[GitHub へコミット]
-    B -->|必要に応じてブランチ/PR を作成| C[GitHub Pull Request]
-    C -->|レビュー/CI| D[main へマージ]
-    D -->|Vercel が main を自動検知| E[Vercel 本番ビルド\nSSG: astro build]
-    E -->|配信開始| F([keroway.com で公開])
+    A([編集者]) -->|下書きのまま作成・保存| B[main へ直接コミット]
+    B -->|Vercel が main を自動検知| C[本番ビルド\n下書きは公開されない]
+    A -->|「下書きにする」をオフにして保存| D[main へ直接コミット]
+    D -->|Vercel が main を自動検知| E([www.keroway.com で公開])
 ```
 
 ### ポイント
 
-- Sveltia CMS は Editorial Workflow 未対応のため、レビュー・CI・main 保護は GitHub 側のブランチ保護ルールで担保する
-- Vercel は GitHub と連携しており、main マージ時に自動で本番ビルドをトリガーする
-- SSG のため、本番反映はマージ後のビルド完了まで数分かかる（通常 1〜3 分）
+- 新規のブログ記事は「下書きにする」がオンで始まる。公開するときにオフにして保存する
+- Works には下書き機能がないため、保存すると公開される
+- スキーマ違反があると Vercel のビルドが失敗し、本番は直前のデプロイのまま残る。保存後はデプロイの結果を確認する
+- レビューや CI を通したいときは、下のローカル編集フローで PR を作る
+- SSG のため、公開はビルド完了後（通常 1〜3 分）
 
 ---
 
