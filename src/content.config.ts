@@ -42,7 +42,12 @@ const blog = defineCollection({
 });
 
 const works = defineCollection({
-  loader: glob({ pattern: "**/*.{md,mdoc}", base: "./src/content/works" }),
+  // blog と同じく、frontmatter の slug で公開 URL が変わらないようにする。
+  loader: glob({
+    pattern: "**/*.{md,mdoc}",
+    base: "./src/content/works",
+    generateId: ({ entry }) => slugFromFile(entry),
+  }),
   schema: ({ image }) =>
     z.object({
       title: z.string(),
