@@ -136,9 +136,9 @@ backend:
 
 | 環境 | URL |
 |------|-----|
-| 本番 CMS | <https://keroway.com/admin> |
+| 本番 CMS | <https://www.keroway.com/admin> |
 | ローカル CMS | <http://localhost:4321/admin> |
-| 旧 Keystatic URL → リダイレクト | <https://keroway.com/keystatic> → /admin |
+| 旧 Keystatic URL → リダイレクト | <https://www.keroway.com/keystatic> → /admin |
 
 ---
 

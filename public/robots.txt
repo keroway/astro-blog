@@ -1,4 +1,4 @@
-# llms.txt: https://keroway.com/llms.txt
+# llms.txt: https://www.keroway.com/llms.txt
 
 # --- Answer engines (検索・引用用途): 明示的に許可 ---
 User-agent: OAI-SearchBot
@@ -47,4 +47,4 @@ Disallow: /admin/
 Disallow: /api/
 Disallow: /_vercel/
 
-Sitemap: https://keroway.com/sitemap-index.xml
+Sitemap: https://www.keroway.com/sitemap-index.xml

@@ -9,7 +9,9 @@ import { encodeSlugId } from "../lib/slug";
 // 本文全文は含めず「タイトル + 抜粋 + 正規 URL」に留める (#554)。
 // llms-full.txt (全文掲載版) は作らない。
 export const GET: APIRoute = async ({ site }) => {
-  const siteUrl = site ? new URL("/", site).toString() : "https://keroway.com/";
+  const siteUrl = site
+    ? new URL("/", site).toString()
+    : "https://www.keroway.com/";
   const base = siteUrl.replace(/\/$/, "");
 
   const [posts, works] = await Promise.all([

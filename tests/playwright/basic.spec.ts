@@ -41,7 +41,7 @@ test.describe("SEO: JSON-LD structured data", () => {
 
     const website = parsed.find((entry) => entry["@type"] === "WebSite");
     if (!website) throw new Error("WebSite JSON-LD not found");
-    expect(website.url).toMatch(/^https:\/\/keroway\.com\/?$/);
+    expect(website.url).toMatch(/^https:\/\/www\.keroway\.com\/?$/);
 
     const person = parsed.find((entry) => entry["@type"] === "Person");
     if (!person) throw new Error("Person JSON-LD not found");
@@ -78,7 +78,7 @@ test.describe("SEO: JSON-LD structured data", () => {
     expect(post.headline).toBeTruthy();
     expect(post.datePublished).toMatch(/^\d{4}-\d{2}-\d{2}/);
     expect((post.author as { name?: string } | undefined)?.name).toBeTruthy();
-    expect(post.url).toMatch(/^https:\/\/keroway\.com\/blog\/.+\/$/);
+    expect(post.url).toMatch(/^https:\/\/www\.keroway\.com\/blog\/.+\/$/);
 
     // OG 画像生成 (gen-og-default.ts / heroImage) のデグレ検知:
     // BlogPosting JSON-LD の image が有効な絶対 URL であること
@@ -133,7 +133,7 @@ test.describe("SEO: canonical URL", () => {
   }) => {
     await page.goto("/");
     const canonical = page.locator('link[rel="canonical"]');
-    await expect(canonical).toHaveAttribute("href", "https://keroway.com/");
+    await expect(canonical).toHaveAttribute("href", "https://www.keroway.com/");
   });
 
   test("blog listing outputs canonical URL for site origin", async ({
@@ -143,7 +143,7 @@ test.describe("SEO: canonical URL", () => {
     const canonical = page.locator('link[rel="canonical"]');
     // dev server may omit trailing slash; production SSG always adds it
     const href = await canonical.getAttribute("href");
-    expect(href).toMatch(/^https:\/\/keroway\.com\/blog\/?$/);
+    expect(href).toMatch(/^https:\/\/www\.keroway\.com\/blog\/?$/);
   });
 
   test("blog post page outputs canonical URL without query strings", async ({
@@ -161,7 +161,7 @@ test.describe("SEO: canonical URL", () => {
     const canonical = page.locator('link[rel="canonical"]');
     const canonicalHref = await canonical.getAttribute("href");
     // Must be an absolute URL starting with site origin, no query string
-    expect(canonicalHref).toMatch(/^https:\/\/keroway\.com\/blog\/.+\/$/);
+    expect(canonicalHref).toMatch(/^https:\/\/www\.keroway\.com\/blog\/.+\/$/);
   });
 });
 

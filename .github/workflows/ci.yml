@@ -308,7 +308,7 @@ jobs:
       # resolve correctly, which `--base-url` would not. Retry/timeout/accept
       # codes and excludes are configured in lychee.toml.
       #
-      # Same-host absolute URLs (https://keroway.com/...) are remapped onto the
+      # Same-host absolute URLs (https://www.keroway.com/... or the apex) are remapped onto the
       # built dist (file://) instead of being excluded, so a link to a missing
       # page or anchor fails here while unpublished pages in a PR still pass
       # (#878). --index-files makes `/blog/foo/#anchor` resolve to index.html;
@@ -329,7 +329,7 @@ jobs:
             --root-dir ${{ github.workspace }}/dist/client
             --fallback-extensions html
             --index-files index.html
-            --remap '^https://keroway\.com/ file://${{ github.workspace }}/dist/client/'
+            --remap '^https://(www\.)?keroway\.com/ file://${{ github.workspace }}/dist/client/'
             'dist/client/**/*.html'
           token: ${{ secrets.GITHUB_TOKEN }}
           fail: true

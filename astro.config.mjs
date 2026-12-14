@@ -10,7 +10,7 @@ import UnoCSS from "unocss/astro";
 import { runPagefindBuild } from "./src/lib/pagefind-build-hook.ts";
 import { isSitemapIncluded } from "./src/lib/sitemap-filter.ts";
 
-const siteUrl = process.env.SITE_URL ?? "https://keroway.com";
+const siteUrl = process.env.SITE_URL ?? "https://www.keroway.com";
 
 /**
  * Pagefind をインライン統合する。

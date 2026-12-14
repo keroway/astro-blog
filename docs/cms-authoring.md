@@ -102,5 +102,5 @@ Sveltia CMS は記事タイトルから slug（ファイル名）を自動生成
 
 ## 本番 CMS へのアクセス
 
-OAuth プロキシのセットアップ後、`https://keroway.com/admin` からアクセスできます。  
+OAuth プロキシのセットアップ後、`https://www.keroway.com/admin` からアクセスできます。  
 詳細なセットアップ手順は [cms-flow.md](./cms-flow.md) を参照してください。
