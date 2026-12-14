@@ -72,8 +72,7 @@ jobs:
         env:
           HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
         run: |
-          # ビルド側との時計のずれを 1 分見込む。
-          echo "since=$(date -u -d '1 minute ago' +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+          echo "started_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
           status=$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 30 --request POST "$HOOK_URL") || status=000
           case "$status" in
             2??) echo "Deploy Hook を受け付けた ($status)" ;;
@@ -83,5 +82,5 @@ jobs:
       - name: Verify production
         if: steps.trigger.outcome == 'success'
         env:
-          SINCE: ${{ steps.trigger.outputs.since }}
-        run: node --experimental-strip-types scripts/scheduled-publish.ts wait "$SITE" "$SINCE" "$GITHUB_SHA"
+          STARTED_AT: ${{ steps.trigger.outputs.started_at }}
+        run: node --experimental-strip-types scripts/scheduled-publish.ts wait "$SITE" "$STARTED_AT" "$GITHUB_SHA"

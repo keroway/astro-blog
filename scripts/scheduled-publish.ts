@@ -1,7 +1,7 @@
 // 予約公開の要否判定と、本番への反映確認 (ADR 0024)。配信先には依存しない。
 // 使い方:
 //   node --experimental-strip-types scripts/scheduled-publish.ts needed <base URL>
-//   node --experimental-strip-types scripts/scheduled-publish.ts wait <base URL> <since ISO> <commit>
+//   node --experimental-strip-types scripts/scheduled-publish.ts wait <base URL> <開始時刻 ISO> <commit>
 import { execFileSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
 import {
@@ -12,11 +12,15 @@ import {
 import { readPosts } from "./read-posts.ts";
 
 const TIMEOUT_MS = 15 * 60_000;
+// ビルド側との時計のずれ。ビルドの鮮度の比較にだけ使い、公開対象の判定には使わない。
+const CLOCK_SKEW_MS = 60_000;
 const INTERVAL_MS = 30_000;
 
-const [mode, base, sinceArg, startCommit] = process.argv.slice(2);
+const [mode, base, startedAtArg, startCommit] = process.argv.slice(2);
 if (!base || (mode !== "needed" && !(mode === "wait" && startCommit))) {
-  console.error("使い方: needed <base URL> | wait <base URL> <since> <commit>");
+  console.error(
+    "使い方: needed <base URL> | wait <base URL> <開始時刻> <commit>"
+  );
   process.exit(2);
 }
 
@@ -27,7 +31,7 @@ const get = async (path: string) => {
     cache: "no-store",
     signal: AbortSignal.timeout(20_000),
   });
-  if (!res.ok) {
+  if (res.status !== 200) {
     await res.body?.cancel();
     throw new Error(`${path}: ${res.status}`);
   }
@@ -91,13 +95,14 @@ if (mode === "needed") {
     );
   }
 } else {
-  const since = new Date(sinceArg as string);
+  const startedAt = new Date(startedAtArg as string);
+  const since = new Date(startedAt.valueOf() - CLOCK_SKEW_MS);
   const deadline = Date.now() + TIMEOUT_MS;
-  let problems = await problemsNow(since, since);
+  let problems = await problemsNow(startedAt, since);
   while (problems.length > 0 && Date.now() < deadline) {
     console.log(`未反映 (${problems.length} 件): ${problems[0]}`);
     await new Promise((resolve) => setTimeout(resolve, INTERVAL_MS));
-    problems = await problemsNow(since, since);
+    problems = await problemsNow(startedAt, since);
   }
   if (problems.length > 0) {
     console.error(`公開を確認できない:\n${problems.join("\n")}`);
