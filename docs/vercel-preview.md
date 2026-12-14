@@ -134,6 +134,20 @@ Vercel Cron (UTC 00:00)
   → keroway.com に反映
 ```
 
+### GitHub Actions への移行 (ADR 0024)
+
+`.github/workflows/scheduled-publish.yml` が 09:17 JST に Deploy Hook を呼び、本番に反映されたかを確認する。12:17 JST は未反映のときだけ再実行する。反映されなければジョブが失敗し、GitHub から通知が届く。移行が終わるまでは上記の Vercel Cron も残す。
+
+準備（リポジトリの管理者が行う）:
+
+1. GitHub の environment `scheduled-publish` を作り、デプロイ可能なブランチを `main` に限定する。
+2. Vercel で GitHub Actions 用の Deploy Hook (Branch: `main`) を、現行とは別に発行する。
+3. その URL を environment `scheduled-publish` のシークレット `VERCEL_DEPLOY_HOOK_URL` に登録する。
+
+手動実行・再実行: Actions の `scheduled-publish` で **Run workflow**、または `gh workflow run scheduled-publish`。
+
+切り替え: 手動実行と定期実行で本番への反映を確認してから、`vercel.json` の `crons` を削除する。公開が 2 日続けて失敗した場合は `crons` を戻す。
+
 ### Deploy Hook URL の発行方法
 
 1. Vercel Dashboard → Project → Settings → Git → **Deploy Hooks**
