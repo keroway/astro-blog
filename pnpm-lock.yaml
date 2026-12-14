@@ -251,8 +251,8 @@ importers:
         specifier: 4.6.1
         version: 4.6.1
       '@sveltia/cms':
-        specifier: ^0.273.0
-        version: 0.273.1(@types/react@19.3.0)
+        specifier: ^5.0.0
+        version: 5.7.1(@types/react@19.3.0)
       '@unocss/astro':
         specifier: '>=66.7.5 <66.14.1'
         version: 66.12.0(cac@7.1.0)(srvx@1.0.8)(vite@8.4.2(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))
@@ -1415,6 +1415,10 @@ packages:
     resolution: {integrity: sha512-1yMEX3oCVV54LUq/ovfpRkDQoYDkcvjSWFFa/YLUDMiSoRzMi2uxLJYbv41ahT8Lu9lFMaa7hecd3Q39trqUyg==}
     engines: {node: '>=20'}
 
+  '@shikijs/langs@4.6.1':
+    resolution: {integrity: sha512-i03/MF+GCF4BlafJuojpJEcq6oDXNSRJ3BECJbts/C+s/EZG7m/T76RVxzOZloiKgxLyEt4pmfOvXgl2fJno7Q==}
+    engines: {node: '>=20'}
+
   '@shikijs/primitive@4.6.0':
     resolution: {integrity: sha512-c54+TQEo9ToqgfL/AU8FpjnV09+GA9Oa7M5ROkkXteZfp5XzpAJGXjjvZQFQioJOwm/w/6Z3lIzQstAkl8coag==}
     engines: {node: '>=20'}
@@ -1450,10 +1454,10 @@ packages:
   '@stablelib/base64@1.0.1':
     resolution: {integrity: sha512-1bnPQqSxSuc3Ii6MhBysoWCg58j97aUjuCSZrGSmDxNqtytIi0k8utUenAwTZN4V5mXXYGsVUI9zeBqy+jBOSQ==}
 
-  '@sveltia/cms@0.273.1':
-    resolution: {integrity: sha512-BDFc7WJQhSsEvH/AIcx45cm2SgtNfOMwd1RqONGdTE0lCzm/oHZFitF3h8MiZW86xOXSMAbAYQda59aKJGHfog==}
+  '@sveltia/cms@5.7.1':
+    resolution: {integrity: sha512-Py57IW0BRfptLrok+v8MkdJuslUJzsWUkYNu4REURVocAj5Xf53cymoBbDwOqmfaf+U/N0bJOHju2icsE8vYhw==}
     peerDependencies:
-      '@types/react': ^19.3.1
+      '@types/react': ^19.3.3
     peerDependenciesMeta:
       '@types/react':
         optional: true
@@ -4521,6 +4525,10 @@ snapshots:
     dependencies:
       '@shikijs/types': 4.6.0
 
+  '@shikijs/langs@4.6.1':
+    dependencies:
+      '@shikijs/types': 4.6.1
+
   '@shikijs/primitive@4.6.0':
     dependencies:
       '@shikijs/types': 4.6.0
@@ -4556,10 +4564,10 @@ snapshots:
 
   '@stablelib/base64@1.0.1': {}
 
-  '@sveltia/cms@0.273.1(@types/react@19.3.0)':
+  '@sveltia/cms@5.7.1(@types/react@19.3.0)':
     dependencies:
-      '@shikijs/langs': 4.6.0
-      '@shikijs/themes': 4.6.0
+      '@shikijs/langs': 4.6.1
+      '@shikijs/themes': 4.6.1
       '@sindresorhus/transliterate': 3.1.0
       exifr: 7.1.3
       immutable: 5.2.1
