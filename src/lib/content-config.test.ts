@@ -43,7 +43,7 @@ describe("blog のタグ", () => {
       tags,
     });
 
-  it.each(["", " ", "　", ".", ".."])(
+  it.each(["", " ", "　", ".", "..", "a/..", "a/../b", "CI/CD"])(
     "タグ別一覧にならない値 %j を拒否して値を示す",
     (tag) => {
       const result = parseTags(["読書", tag]);

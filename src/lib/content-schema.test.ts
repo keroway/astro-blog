@@ -22,6 +22,7 @@ const cmsConfig = parse(configYml) as {
     fields: Array<{
       name: string;
       required?: boolean;
+      pattern?: [string, string];
       options?: Array<{ label: string; value: string }>;
     }>;
   }>;
@@ -50,6 +51,23 @@ describe("CMS blog.series の必須性", () => {
   it("series フィールドは required: false（Astro schema の optional() に対応）", () => {
     const field = getField("blog", "series");
     expect(field.required).toBe(false);
+  });
+});
+
+// ──────────────────────────────────────────────────────────────────
+// Blog タグの "/" 禁止の同期テスト
+// ──────────────────────────────────────────────────────────────────
+describe("CMS blog.tags の pattern", () => {
+  const pattern = new RegExp(getField("blog", "tags").pattern?.[0] ?? "(?!)");
+  // Sveltia CMS は単純な list の項目をカンマで連結して検査する。
+  const accepts = (tags: string[]) => pattern.test(tags.join(","));
+
+  it('"/" を含むタグがあると拒否する', () => {
+    expect(accepts(["読書", "a/.."])).toBe(false);
+  });
+
+  it("複数の通常のタグは受け付ける", () => {
+    expect(accepts(["日本語", ".NET", "Node.js"])).toBe(true);
   });
 });
 

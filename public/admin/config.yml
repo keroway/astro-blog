@@ -144,6 +144,8 @@ collections:
         widget: list
         required: false
         hint: 検索・関連記事の判定に使うキーワード。既存タグの再利用を優先します。
+        # 単純な list の pattern は、全項目をカンマで連結した文字列に適用される。
+        pattern: ['^[^/]*$', 'タグに "/" は使えません']
 
       - label: 著者名（任意）
         name: author

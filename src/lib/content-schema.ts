@@ -50,9 +50,11 @@ export const BLOG_CATEGORY_LABELS: Record<BlogCategory, string> = {
 /**
  * タグはタグ別一覧の URL (/blog/tags/<tag>/) の末尾になる。空文字・空白のみ・
  * "." ・ ".." はパスが正規化されて別のページを指すため使えない (#1249)。
+ * タグは URL の 1 セグメントなので "/" も使えない ("a/.." が同じ理由で別のページを
+ * 指すため。"CI/CD" は "CI・CD" などと書く) (#1255)。
  */
 export function isLinkableTag(tag: string): boolean {
-  return tag.trim() !== "" && tag !== "." && tag !== "..";
+  return tag.trim() !== "" && tag !== "." && tag !== ".." && !tag.includes("/");
 }
 
 // ──────────────────────────────────────────────────────────────────

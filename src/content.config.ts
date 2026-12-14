@@ -30,7 +30,7 @@ const blog = defineCollection({
         .array(
           z.string().refine(isLinkableTag, {
             error: (issue) =>
-              `タグ ${JSON.stringify(issue.input)} は使えません（空文字・空白のみ・"."・".." はタグ別一覧の URL にならない）`,
+              `タグ ${JSON.stringify(issue.input)} は使えません（空文字・空白のみ・"."・".."・"/" を含む値はタグ別一覧の URL にならない）`,
           })
         )
         .optional(),
