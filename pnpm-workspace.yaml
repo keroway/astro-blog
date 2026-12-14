@@ -39,9 +39,14 @@ overrides:
   "esbuild@<0.28.1": "^0.28.1"
   # GHSA-9wv6-86v2-598j (path-to-regexp 6.x <6.3.0) — ^6.3.0 で 6.x に固定 (>=6.3.0 は 8.x も含んでしまうため)
   "path-to-regexp@>=6.0.0 <6.3.0": "^6.3.0"
-  # tar <7.5.21 (GHSA-r292-9mhp-454m) — @astrojs/vercel>@vercel/nft>@mapbox/node-pre-gyp 経由。
-  # 7.x 内に固定。upstream が修正版を取り込んだら削除する。
-  "tar@<7.5.21": ">=7.5.21 <8"
+  # tar <8.0.2 (GHSA-7c32-79xj-j3jp ほか) — @astrojs/vercel>@vercel/nft>@mapbox/node-pre-gyp 経由。
+  # 7.x に修正版がないため 8.x へ上げる。node-pre-gyp は ^7.4.0 指定で、tar 8 は API が変わっているが、
+  # tar を使うのは node-pre-gyp の install / package / testpackage だけで、nft はそれらを呼ばない。
+  # upstream が tar 8 に対応したら削除する。
+  "tar@<8.0.2": ">=8.0.2 <9"
+  # css-what <8.1.0 (GHSA-4x64-245j-54h4) — astro / @sveltia/cms > svgo > css-select 経由。
+  # svgo 4.1.0 は ^7 指定。8.x へ固定し、upstream が対応したら削除する。
+  "css-what@<8.1.0": ">=8.1.0 <9"
   # osv-scanner 検出分 (2026-07-27)。いずれも devDependency 経由 (claude-agent-sdk / vercel adapter / rss)。
   # GHSA-frvp-7c67-39w9 (@hono/node-server DoS) — @anthropic-ai/claude-agent-sdk 経由。
   # GHSA-jpvv-r467-5p4w / GHSA-qv5m-9pm6-hqp3 (@hono/node-server <2.1.6) — 同じ経路で 2.1.5 が
