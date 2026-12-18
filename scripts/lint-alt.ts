@@ -543,9 +543,12 @@ function findNonBodyLines(lines: string[], isMarkdown: boolean): boolean[] {
  * 改行と文字位置は保たれるので、一致位置をそのまま元の文字列の置換に使える。
  */
 export function maskNonBodyText(content: string, isMarkdown: boolean): string {
-  // BOM は 1 文字の空白にして、frontmatter 判定と文字位置の両方を保つ。
+  // 行の判定は BOM を除いて行い、出力は BOM を 1 文字の空白にして文字位置を保つ。
   const lines = content.replace(/^\uFEFF/, " ").split("\n");
-  const inCode = findNonBodyLines(lines, isMarkdown);
+  const inCode = findNonBodyLines(
+    content.replace(/^\uFEFF/, "").split("\n"),
+    isMarkdown
+  );
   return maskInlineCodeSpans(
     lines
       .map((line, i) => (inCode[i] ? " ".repeat(line.length) : line))
