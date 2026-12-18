@@ -55,6 +55,31 @@ describe("collectRefs", () => {
     const [ref] = collectRefs("![a](https://i.imgur.com/x.png)", ARTICLE);
     expect(ref.url).toBe("https://i.imgur.com/x.png");
   });
+
+  it.each([
+    ["https://i.imgur.com/a.png", "https://i.imgur.com/a.png"],
+    ["HTTPS://i.imgur.com/a.png", "HTTPS://i.imgur.com/a.png"],
+    ["//i.imgur.com/a.png", "https://i.imgur.com/a.png"],
+    ["<https://i.imgur.com/a.png>", "https://i.imgur.com/a.png"],
+    ["<//i.imgur.com/a.png>", "https://i.imgur.com/a.png"],
+  ])("宛先 %s を1件拾い、取得用 URL と置換範囲が正しい", (dest, url) => {
+    const image = `![画像の説明](${dest} "題")`;
+    const content = `前\n${image}\n後\n`;
+    const refs = collectRefs(content, ARTICLE);
+    expect(refs).toHaveLength(1);
+    expect(refs[0].url).toBe(url);
+    expect(refs[0].title).toBe("題");
+    expect(content.slice(refs[0].start, refs[0].end)).toBe(image);
+  });
+
+  it.each([
+    "https://example.com/a.png",
+    "//example.com/a.png",
+    "<HTTPS://example.com/a.png>",
+    "/images/a.png",
+  ])("対象外の宛先 %s は拾わない", (dest) => {
+    expect(collectRefs(`![画像の説明](${dest})`, ARTICLE)).toHaveLength(0);
+  });
 });
 
 describe("migrateFile", () => {
