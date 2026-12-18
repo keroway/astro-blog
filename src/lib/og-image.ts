@@ -1,6 +1,23 @@
+import { encodeSlugId } from "./slug";
+
 // CMS (Sveltia) は ogImage を `/src/assets/...` のソース画像パスで保存する。公開 URL ではない。
 // 外部 URL や `public/` 配下の `/...` パスはそのままメタタグに渡せる。
 const CMS_ASSET_PREFIX = "/src/assets/";
+
+/** 空文字・空白のみの ogImage は未指定として扱う (#1281)。 */
+export function normalizeOgImage(
+  value: string | undefined
+): string | undefined {
+  return value?.trim() ? value : undefined;
+}
+
+/** 指定があればその URL、未指定なら記事別の自動生成画像 (#362)。 */
+export function resolveOgImageUrl(
+  customUrl: string | undefined,
+  postId: string
+): string {
+  return customUrl ?? `/og/${encodeSlugId(postId)}.png`;
+}
 
 export function isCmsAssetPath(value: string): boolean {
   return value.startsWith(CMS_ASSET_PREFIX);

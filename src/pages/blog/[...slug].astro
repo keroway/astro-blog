@@ -3,9 +3,8 @@ import { getImage } from 'astro:assets';
 import { render } from 'astro:content';
 import BlogPost from '../../layouts/BlogPost.astro';
 import type { BlogEntry } from '../../types/content';
-import { encodeSlugId } from '../../lib/slug';
 import { calculateReadingTime, getPublishedPosts, getRelatedPosts } from '../../lib/content';
-import { isCmsAssetPath, lookupCmsAsset, resolveOgImageSize } from '../../lib/og-image';
+import { isCmsAssetPath, lookupCmsAsset, normalizeOgImage, resolveOgImageSize, resolveOgImageUrl } from '../../lib/og-image';
 
 export async function getStaticPaths() {
 	const sorted = await getPublishedPosts();
@@ -64,7 +63,7 @@ const { Content, headings } = await render(post);
 const cmsAssets = import.meta.glob<ImageMetadata>('/src/assets/content/blog/*.{jpg,jpeg,png,webp,avif,gif}', {
 	import: 'default',
 });
-const customOgImage = post.data.ogImage;
+const customOgImage = normalizeOgImage(post.data.ogImage);
 // SNS クローラの互換性のため、既定の webp 変換ではなく元の形式を維持する。
 const ogSource = customOgImage && isCmsAssetPath(customOgImage)
 	? await lookupCmsAsset(customOgImage, cmsAssets, post.id)()
@@ -73,7 +72,7 @@ const customOgImageUrl = ogSource
 	? (await getImage({ src: ogSource, format: ogSource.format })).src
 	: customOgImage;
 // ogImage が指定されていればカスタム OG 画像として優先、未指定なら自動生成 (#362)。
-const ogImage = customOgImageUrl ?? `/og/${encodeSlugId(post.id)}.png`;
+const ogImage = resolveOgImageUrl(customOgImageUrl, post.id);
 // 寸法: 自動生成は 1200x630、CMS アセットは実寸、実寸不明の外部 URL は null でメタタグを省略 (#950)。
 const ogImageSize = resolveOgImageSize(customOgImage, ogSource);
 // 読了時間は本文から常に自動算出する (#361)。
