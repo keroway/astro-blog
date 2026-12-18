@@ -22,8 +22,9 @@ const TARGET_HOSTS = ["imgur.com", "googleusercontent.com"];
 
 // URL 内の丸括弧は、対応が取れていれば Markdown / Markdoc とも URL の一部になる
 // (例: figure(1).png)。最初の `)` で URL を切らないよう、1段の括弧の組を許す。
+// lint:alt の判定に合わせ、山括弧付き・大文字のスキーム・プロトコル相対も拾う。
 const IMAGE_PATTERN =
-  /!\[([^\]]*)\]\((https?:\/\/(?:[^\s()]|\([^\s()]*\))+)(?:\s+"([^"]*)")?\)/g;
+  /!\[([^\]]*)\]\((<(?:https?:)?\/\/[^<>\n]*>|(?:https?:)?\/\/(?:[^\s()]|\([^\s()]*\))+)(?:\s+"([^"]*)")?\)/gi;
 
 const EXT_FROM_CONTENT_TYPE: Record<string, string> = {
   "image/jpeg": ".jpg",
@@ -49,14 +50,21 @@ function isTargetHost(url: string): boolean {
   }
 }
 
+// 記法上の宛先を取得用の URL にする（山括弧を外し、プロトコル相対は HTTPS）。
+function toFetchUrl(destination: string): string {
+  const url = destination.replace(/^<(.*)>$/, "$1");
+  return url.startsWith("//") ? `https:${url}` : url;
+}
+
 export function collectRefs(content: string, filePath: string): ImageRef[] {
   return matchBodyImages(content, IMAGE_PATTERN, filePath)
-    .filter((match) => isTargetHost(match[2]))
     .map((match) => {
-      const [raw, alt, url, title] = match;
+      const [raw, alt, destination, title] = match;
       const start = match.index ?? 0;
+      const url = toFetchUrl(destination);
       return { start, end: start + raw.length, alt, url, title };
-    });
+    })
+    .filter((ref) => isTargetHost(ref.url));
 }
 
 function extFromUrl(url: string): string | null {
