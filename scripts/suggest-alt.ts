@@ -17,7 +17,10 @@ import { stripBom } from "./lib/strip-bom.ts";
 
 const MIN_ALT_LENGTH = 4;
 
-const IMAGE_PATTERN = /!\[([^\]]*)\]\(([^)]+)\)/g;
+// 宛先とタイトルを分離する (backfill-alt-text.ts と同様)。
+// 宛先内の丸括弧は、1段の対応する組まで許す (例: figure(1).png)。
+const IMAGE_PATTERN =
+  /!\[([^\]]*)\]\(\s*((?:[^\s()]|\([^\s()]*\))+)(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)/g;
 
 const MEDIA_TYPE_MAP: Record<string, string> = {
   ".jpg": "image/jpeg",
