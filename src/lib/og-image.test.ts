@@ -1,5 +1,35 @@
 import { describe, expect, it } from "vitest";
-import { isCmsAssetPath, lookupCmsAsset, resolveOgImageSize } from "./og-image";
+import {
+  isCmsAssetPath,
+  lookupCmsAsset,
+  normalizeOgImage,
+  resolveOgImageSize,
+  resolveOgImageUrl,
+} from "./og-image";
+
+describe("normalizeOgImage", () => {
+  it.each(["", "   "])(
+    "%j は未指定扱いで記事別 PNG と 1200x630 になる",
+    (value) => {
+      const custom = normalizeOgImage(value);
+      expect(resolveOgImageUrl(custom, "日本語/post")).toBe(
+        "/og/%E6%97%A5%E6%9C%AC%E8%AA%9E/post.png"
+      );
+      expect(resolveOgImageSize(custom, null)).toEqual({
+        width: 1200,
+        height: 630,
+      });
+    }
+  );
+
+  it.each(["/src/assets/content/blog/a.jpg", "https://example.com/og.png"])(
+    "有効な値 %s はそのまま使う",
+    (value) => {
+      expect(normalizeOgImage(value)).toBe(value);
+      expect(resolveOgImageUrl(normalizeOgImage(value), "post")).toBe(value);
+    }
+  );
+});
 
 describe("isCmsAssetPath", () => {
   it("CMS が保存する /src/assets/ のソースパスを検出する", () => {
