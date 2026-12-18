@@ -33,6 +33,8 @@ const blog = defineCollection({
               `タグ ${JSON.stringify(issue.input)} は使えません（空文字・空白のみ・"."・".."・"/" を含む値はタグ別一覧の URL にならない）`,
           })
         )
+        // 記事内の重複はタグ一覧の件数と関連記事の加点を水増しする (#1282)。
+        .transform((tags) => [...new Set(tags)])
         .optional(),
       draft: z.boolean().default(false),
       ogImage: z.string().optional(),
