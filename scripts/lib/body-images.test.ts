@@ -35,6 +35,21 @@ describe("matchBodyImages / applyReplacements", () => {
     );
   });
 
+  it.each([
+    ["LF", "\n"],
+    ["CRLF", "\r\n"],
+  ])(
+    "BOM と %s の記事は frontmatter の画像例を残し、本文だけ置き換える",
+    (_name, eol) => {
+      const head = `\uFEFF---${eol}description: "${IMAGE}"${eol}---${eol}`;
+      for (const filePath of ["a.md", "a.mdoc"]) {
+        expect(rewrite(`${head}${IMAGE}${eol}`, filePath)).toBe(
+          `${head}![説明](/icon-192.png)${eol}`
+        );
+      }
+    }
+  );
+
   it(".md のインデントコードは対象にしない", () => {
     const content = `本文\n\n    ${IMAGE}\n`;
     expect(matchBodyImages(content, PATTERN, "a.md")).toHaveLength(0);
