@@ -28,6 +28,22 @@ describe("collectImageRefs", () => {
     expect(refs).toHaveLength(1);
     expect(refs[0].line).toBe(8);
   });
+
+  it("タイトルを宛先から分離し、対応する丸括弧は宛先に残す（#1287）", () => {
+    const content = [
+      "![](/icon-192.png)",
+      '![](/icon-192.png "題")',
+      "![](/figure(1).png)",
+      "![]( /icon-192.png '題' )",
+    ].join("\n");
+    const refs = collectImageRefs(content, "a.mdoc");
+    expect(refs.map((r) => [r.line, r.src])).toEqual([
+      [1, "/icon-192.png"],
+      [2, "/icon-192.png"],
+      [3, "/figure(1).png"],
+      [4, "/icon-192.png"],
+    ]);
+  });
 });
 
 describe("decideExitCode", () => {
