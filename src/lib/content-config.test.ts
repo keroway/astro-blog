@@ -59,4 +59,14 @@ describe("blog のタグ", () => {
   it("日本語や . を含むタグは受け付ける", () => {
     expect(parseTags(["読書", ".NET", "Node.js", "..."]).success).toBe(true);
   });
+
+  it("同じ記事内の重複は初出順で 1 件にし、記事をまたぐ分は数える", () => {
+    const tagsOf = (tags: string[]) =>
+      (parseTags(tags).data as { tags: string[] }).tags;
+    const first = tagsOf(["astro", "読書", "astro"]);
+    const second = tagsOf(["astro"]);
+
+    expect(first).toEqual(["astro", "読書"]);
+    expect([...first, ...second].filter((t) => t === "astro")).toHaveLength(2);
+  });
 });
