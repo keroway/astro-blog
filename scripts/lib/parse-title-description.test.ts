@@ -23,6 +23,18 @@ describe("先頭に空行のある frontmatter の概要補完", () => {
     );
   });
 
+  it.each(["\n", "\r\n"])(
+    "空の frontmatter に続く本文は更新対象にしない (改行 %j)",
+    (nl) => {
+      const content = ["---", "---", 'description: ""', "---", "Body"].join(nl);
+      expect.soft(parseTitleDescription(content)).toEqual({});
+      expect
+        .soft(extractBody(content))
+        .toBe(['description: ""', "---", "Body"].join(nl));
+      expect.soft(() => replaceDescription(content, "changed")).toThrow();
+    }
+  );
+
   it("本文の後ろにある区切りは frontmatter とみなさない", () => {
     const content = '\n本文\n\n---\ndescription: ""\n---\n';
     expect(parseTitleDescription(content)).toEqual({});
