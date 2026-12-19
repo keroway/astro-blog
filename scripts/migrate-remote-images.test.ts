@@ -102,7 +102,14 @@ describe("migrateFile", () => {
     );
   });
 
-  it.each(["text/html; charset=utf-8", "image/svg+xml", "image/avif"])(
+  it.each([
+    "text/html; charset=utf-8",
+    "image/svg+xml",
+    "image/avif",
+    // 対応表の継承プロパティ名も対応外として扱う
+    "constructor",
+    "__proto__",
+  ])(
     "200 でも content-type が %s なら失敗にし、何も書き込まない",
     async (contentType) => {
       vi.spyOn(console, "error").mockImplementation(() => {});

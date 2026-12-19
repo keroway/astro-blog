@@ -78,8 +78,11 @@ async function downloadImage(
     }
     // 200 でも HTML などが返りうるので、拡張子を決められる画像形式だけ保存する。
     const contentType = res.headers.get("content-type") ?? "";
-    const ext =
-      EXT_FROM_CONTENT_TYPE[contentType.split(";")[0].trim().toLowerCase()];
+    const mediaType = contentType.split(";")[0].trim().toLowerCase();
+    // constructor などの継承プロパティは対応表の値ではない。
+    const ext = Object.hasOwn(EXT_FROM_CONTENT_TYPE, mediaType)
+      ? EXT_FROM_CONTENT_TYPE[mediaType]
+      : undefined;
     if (!ext) {
       console.error(
         `  ✗ 対応していない content-type (${contentType || "なし"}): ${url}`
