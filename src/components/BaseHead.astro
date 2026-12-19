@@ -112,7 +112,7 @@ const websiteSchema = {
 
 <!-- Open Graph / Facebook -->
 {buildOgTypeMeta(article).map((tag) => <meta property={tag.property} content={tag.content} />)}
-<meta property="og:url" content={Astro.url} />
+<meta property="og:url" content={canonicalURL} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:locale" content={locale} />
@@ -131,7 +131,7 @@ const websiteSchema = {
 
 <!-- Twitter -->
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:url" content={Astro.url} />
+<meta property="twitter:url" content={canonicalURL} />
 <meta property="twitter:title" content={title} />
 <meta property="twitter:description" content={description} />
 {ogImageUrl && (
