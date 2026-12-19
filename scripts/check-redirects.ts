@@ -15,12 +15,14 @@ const changed = readFileSync("docs/adr/0010-slug-mapping.tsv", "utf8")
   .filter(([oldId, newSlug]) => oldId !== newSlug);
 
 const get = async (path: string) => {
-  const res = await fetch(new URL(path, base), { redirect: "manual" });
+  const url = new URL(path, base);
+  const res = await fetch(url, { redirect: "manual" });
   await res.body?.cancel();
   const location = res.headers.get("location");
   return {
     status: res.status,
-    location: location ? new URL(location, base).href : null,
+    // 相対参照の基準はリクエスト URL (RFC 9110 §10.2.2)
+    location: location ? new URL(location, url).href : null,
   };
 };
 
