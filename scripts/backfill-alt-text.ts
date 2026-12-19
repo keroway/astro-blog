@@ -102,7 +102,9 @@ export function collectImageRefs(
 
 function resolveLocalPath(src: string, publicDir: string): string | null {
   if (!src.startsWith("/")) return null;
-  return path.resolve(publicDir, `.${src}`);
+  const abs = path.resolve(publicDir, `.${src}`);
+  // `/../` で public の外を指す参照は読まない（画像は Agent SDK へ送られる）。
+  return abs.startsWith(`${publicDir}${path.sep}`) ? abs : null;
 }
 
 type BackfillOptions = {
@@ -226,7 +228,9 @@ async function processFile(
 
     const absImg = resolveLocalPath(ref.src, publicDir);
     if (!absImg || !fs.existsSync(absImg)) {
-      console.log(`  - ${ref.src} → (ファイル未検出: スキップ)`);
+      console.log(
+        `  - ${ref.src} → (ファイル未検出または public 外: スキップ)`
+      );
       skipped++;
       continue;
     }

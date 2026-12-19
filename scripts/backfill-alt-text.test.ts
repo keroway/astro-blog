@@ -100,6 +100,17 @@ describe("runBackfill の終了コード", () => {
     expect(await run(file, fakeQuery())).toBe(0);
   });
 
+  it("public の外を指す参照は読まずにスキップする", async () => {
+    const publicDir = path.join(dir, "public");
+    fs.mkdirSync(publicDir);
+    const file = article("![](/../a.png)");
+    const queryFn = vi.fn(fakeQuery("説明のテキスト"));
+    expect(await runBackfill([file], { write: true, queryFn, publicDir })).toBe(
+      0
+    );
+    expect(queryFn).not.toHaveBeenCalled();
+  });
+
   it("--write で一部だけ失敗した場合は成功分を書き込んで 0", async () => {
     const file = article("![](/a.png)\n![](/b.png)");
     expect(await run(file, fakeQuery("赤い画像の説明", null), true)).toBe(0);
