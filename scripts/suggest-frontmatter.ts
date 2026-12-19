@@ -10,7 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { query } from "@anthropic-ai/claude-agent-sdk";
 import { parse, stringify } from "yaml";
-import { BLOG_CATEGORIES } from "../src/lib/content-schema.ts";
+import { BLOG_CATEGORIES, isLinkableTag } from "../src/lib/content-schema.ts";
 import { extractBody, extractFrontmatterYaml } from "./lib/extract-body.ts";
 import { MAX_DESCRIPTION_LENGTH } from "./lint-description-length.ts";
 
@@ -51,6 +51,24 @@ export function isValidSuggestedDescription(description: string): boolean {
     description.length >= MIN_DESCRIPTION_LENGTH &&
     description.length <= MAX_DESCRIPTION_LENGTH
   );
+}
+
+/**
+ * 提案が記事スキーマ (src/content.config.ts) を通らない理由を返す。
+ * 問題がなければ undefined。
+ */
+export function suggestionError(s: {
+  description: string;
+  tags: string[];
+}): string | undefined {
+  if (!isValidSuggestedDescription(s.description)) {
+    return `提案された description が文字数制約 (${MIN_DESCRIPTION_LENGTH}〜${MAX_DESCRIPTION_LENGTH}文字) を満たしません (${s.description.length}文字)。再実行してください。`;
+  }
+  const invalidTags = s.tags.filter((tag) => !isLinkableTag(tag));
+  if (invalidTags.length > 0) {
+    return `提案されたタグ ${invalidTags.map((tag) => JSON.stringify(tag)).join(", ")} は使えません（空文字・空白のみ・"."・".."・"/" を含む値はタグ別一覧の URL にならない）。再実行してください。`;
+  }
+  return undefined;
 }
 
 /** 提案ブロックを YAML としてシリアライズする（引用符・バックスラッシュ・改行を安全に扱う）。 */
@@ -187,10 +205,9 @@ ${BLOG_CATEGORIES.join(", ")}
     process.exit(1);
   }
 
-  if (!isValidSuggestedDescription(result.description)) {
-    console.error(
-      `提案された description が文字数制約 (${MIN_DESCRIPTION_LENGTH}〜${MAX_DESCRIPTION_LENGTH}文字) を満たしません (${result.description.length}文字)。再実行してください。`
-    );
+  const error = suggestionError(result);
+  if (error) {
+    console.error(error);
     process.exit(1);
   }
 

@@ -7,6 +7,7 @@ import {
   isValidSuggestedDescription,
   parseFrontmatter,
   SCHEMA,
+  suggestionError,
 } from "./suggest-frontmatter";
 
 describe("suggest-frontmatter parseFrontmatter tags", () => {
@@ -57,6 +58,25 @@ describe("suggest-frontmatter description 制約", () => {
   it("50文字を受理し49文字を拒否する", () => {
     expect(isValidSuggestedDescription("あ".repeat(50))).toBe(true);
     expect(isValidSuggestedDescription("あ".repeat(49))).toBe(false);
+  });
+});
+
+describe("suggest-frontmatter タグ制約", () => {
+  const description = "あ".repeat(60);
+
+  it.each(["CI/CD", "..", " "])("タグ %j を値と理由つきで拒否する", (tag) => {
+    const error = suggestionError({
+      description,
+      tags: ["Astro", "Web", tag],
+    });
+    expect(error).toContain(JSON.stringify(tag));
+    expect(error).toContain("タグ別一覧の URL にならない");
+  });
+
+  it("有効なタグだけなら受理する", () => {
+    expect(
+      suggestionError({ description, tags: ["Astro", "CI・CD"] })
+    ).toBeUndefined();
   });
 });
 
