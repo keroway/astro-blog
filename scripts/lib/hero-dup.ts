@@ -5,7 +5,10 @@ import Markdoc from "@markdoc/markdoc";
 import { type MdastNode, markdownToMdast } from "satteri";
 import sharp from "sharp";
 import { parse } from "yaml";
-import { extractBody, extractFrontmatterYaml } from "./extract-body.ts";
+import {
+  extractBodyForParsing,
+  extractFrontmatterYaml,
+} from "./extract-body.ts";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "../..");
 const PUBLIC_DIR = path.join(REPO_ROOT, "public");
@@ -28,7 +31,7 @@ export function parseHeroArticle(content: string): {
   const heroImage: unknown = data?.heroImage;
   return {
     heroImage: typeof heroImage === "string" ? heroImage.trim() || null : null,
-    body: extractBody(content).replace(/\r\n/g, "\n"),
+    body: extractBodyForParsing(content).replace(/\r\n/g, "\n"),
   };
 }
 

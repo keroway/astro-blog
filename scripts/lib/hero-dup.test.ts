@@ -31,6 +31,19 @@ describe("parseHeroArticle", () => {
     expect(parseHeroArticle(content).heroImage).toBe("/hero.jpg");
   });
 
+  it.each([
+    ["後に画像がある", "\n\n![real](/real.png)\n", "/real.png"],
+    ["コードのみ", "\n", null],
+  ])(
+    "本文先頭のインデント付きコードは画像にしない (%s)",
+    (_name, rest, expected) => {
+      const content = `---\ntitle: Test\n---\n\n    ![code](/code.png)${rest}`;
+      expect(firstBodyImage(parseHeroArticle(content).body, "md")).toBe(
+        expected
+      );
+    }
+  );
+
   it("frontmatter が無ければ heroImage は null", () => {
     expect(parseHeroArticle("本文\n")).toEqual({
       heroImage: null,

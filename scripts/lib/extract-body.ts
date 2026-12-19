@@ -16,3 +16,14 @@ export function extractFrontmatterYaml(content: string): string | undefined {
 export function extractBody(content: string): string {
   return stripBom(content).replace(FRONTMATTER, "").trim();
 }
+
+/**
+ * 構文解析用の本文を返す。先頭の字下げはインデント付きコードの判定に効くので残し、
+ * 先頭の空行と末尾の空白だけを落とす。
+ */
+export function extractBodyForParsing(content: string): string {
+  return stripBom(content)
+    .replace(FRONTMATTER, "")
+    .replace(/^(?:[ \t]*\r?\n)+/, "")
+    .trimEnd();
+}
