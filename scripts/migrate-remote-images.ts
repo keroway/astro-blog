@@ -67,15 +67,6 @@ export function collectRefs(content: string, filePath: string): ImageRef[] {
     .filter((ref) => isTargetHost(ref.url));
 }
 
-function extFromUrl(url: string): string | null {
-  const pathname = new URL(url).pathname;
-  const ext = path.extname(pathname).toLowerCase();
-  if ([".jpg", ".jpeg", ".png", ".gif", ".webp"].includes(ext)) {
-    return ext === ".jpeg" ? ".jpg" : ext;
-  }
-  return null;
-}
-
 async function downloadImage(
   url: string
 ): Promise<{ buffer: Buffer; ext: string } | null> {
@@ -85,11 +76,19 @@ async function downloadImage(
       console.error(`  ✗ ダウンロード失敗 (${res.status}): ${url}`);
       return null;
     }
-    const contentType = res.headers.get("content-type")?.split(";")[0].trim();
-    const ext =
-      (contentType && EXT_FROM_CONTENT_TYPE[contentType]) ||
-      extFromUrl(url) ||
-      ".jpg";
+    // 200 でも HTML などが返りうるので、拡張子を決められる画像形式だけ保存する。
+    const contentType = res.headers.get("content-type") ?? "";
+    const mediaType = contentType.split(";")[0].trim().toLowerCase();
+    // constructor などの継承プロパティは対応表の値ではない。
+    const ext = Object.hasOwn(EXT_FROM_CONTENT_TYPE, mediaType)
+      ? EXT_FROM_CONTENT_TYPE[mediaType]
+      : undefined;
+    if (!ext) {
+      console.error(
+        `  ✗ 対応していない content-type (${contentType || "なし"}): ${url}`
+      );
+      return null;
+    }
     const arrayBuffer = await res.arrayBuffer();
     return { buffer: Buffer.from(arrayBuffer), ext };
   } catch (error) {

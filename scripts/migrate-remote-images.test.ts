@@ -101,4 +101,27 @@ describe("migrateFile", () => {
       /^!\[画像の説明\]\(\/[0-9a-f]{12}\.png\)\n$/
     );
   });
+
+  it.each([
+    "text/html; charset=utf-8",
+    "image/svg+xml",
+    "image/avif",
+    // 対応表の継承プロパティ名も対応外として扱う
+    "constructor",
+    "__proto__",
+  ])(
+    "200 でも content-type が %s なら失敗にし、何も書き込まない",
+    async (contentType) => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      fetchMock.mockResolvedValue(
+        new Response("<html></html>", {
+          headers: { "content-type": contentType },
+        })
+      );
+      useArticle(`![画像の説明](${URL_WITH_PARENS})\n`);
+      const result = await migrateFile(ARTICLE, true);
+      expect(result).toMatchObject({ candidates: 1, migrated: 0, failed: 1 });
+      expect(written.size).toBe(0);
+    }
+  );
 });
