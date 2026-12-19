@@ -2,7 +2,7 @@ import { stripBom } from "./strip-bom.ts";
 
 // Astro の parseFrontmatter と同じく、開始区切りの前の空行を許す。
 const FRONTMATTER =
-  /^(?:\s*\n)?---[ \t]*\r?\n((?:[\s\S]*?\r?\n)?)---[ \t]*(?:\r?\n|$)/;
+  /^(?:\s*\n)?---[ \t]*\r?\n((?:[\s\S]*?\r?\n)??)---[ \t]*(?:\r?\n|$)/;
 
 /** frontmatter の YAML 部分を返す。無ければ undefined。本文の切り出しと同じ区切り解釈。 */
 export function extractFrontmatterYaml(content: string): string | undefined {

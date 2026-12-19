@@ -21,7 +21,7 @@ function descriptionLine(frontmatter: string): RegExp {
 // 対象選定（stripBom 後）と揃えて先頭 BOM を許容し、置換後も BOM を保持する。
 // Astro の parseFrontmatter と同じく、開始区切りの前の空行も許す。
 const FRONTMATTER =
-  /^﻿?(?:\s*\n)?---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?=\r?\n|$)/;
+  /^﻿?(?:\s*\n)?---[ \t]*\r?\n(?:[\s\S]*?\r?\n)??---[ \t]*(?=\r?\n|$)/;
 
 export function replaceDescription(
   content: string,
