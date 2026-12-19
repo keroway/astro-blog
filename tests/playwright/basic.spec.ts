@@ -163,6 +163,23 @@ test.describe("SEO: canonical URL", () => {
     // Must be an absolute URL starting with site origin, no query string
     expect(canonicalHref).toMatch(/^https:\/\/www\.keroway\.com\/blog\/.+\/$/);
   });
+
+  // 2 ページ目以降は canonicalUrl prop で /blog/ を指す。記事の frontmatter canonicalUrl と同じ経路
+  test("canonicalUrl override applies to og:url and twitter:url", async ({
+    page,
+  }) => {
+    await page.goto("/blog/2/");
+    const expected = "https://www.keroway.com/blog/";
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      expected
+    );
+    for (const property of ["og:url", "twitter:url"]) {
+      await expect(
+        page.locator(`meta[property="${property}"]`)
+      ).toHaveAttribute("content", expected);
+    }
+  });
 });
 
 test.describe("Tag pages", () => {
