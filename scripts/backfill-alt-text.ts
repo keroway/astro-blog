@@ -19,6 +19,7 @@ import {
 import { extractBody } from "./lib/extract-body.ts";
 import { listContentFiles } from "./lib/list-content-files.ts";
 import { stripBom } from "./lib/strip-bom.ts";
+import { decideExitCode } from "./suggest-alt.ts";
 
 const BLOG_DIR = path.resolve(import.meta.dirname, "../src/content/blog");
 const PUBLIC_DIR = path.resolve(import.meta.dirname, "../public");
@@ -99,17 +100,26 @@ export function collectImageRefs(
   });
 }
 
-function resolveLocalPath(src: string): string | null {
+function resolveLocalPath(src: string, publicDir: string): string | null {
   if (!src.startsWith("/")) return null;
-  return path.resolve(PUBLIC_DIR, `.${src}`);
+  const abs = path.resolve(publicDir, `.${src}`);
+  // `/../` で public の外を指す参照は読まない（画像は Agent SDK へ送られる）。
+  return abs.startsWith(`${publicDir}${path.sep}`) ? abs : null;
 }
+
+type BackfillOptions = {
+  write: boolean;
+  queryFn?: typeof query;
+  publicDir?: string;
+};
 
 async function suggestAlt(
   imgPath: string,
   mediaType: string,
   title: string,
   bodyPreview: string,
-  contextLine: string
+  contextLine: string,
+  queryFn: typeof query
 ): Promise<string | null> {
   const imgBase64 = fs.readFileSync(imgPath, "base64");
 
@@ -157,7 +167,7 @@ ${bodyPreview}
 
   let alt: string | null = null;
 
-  for await (const message of query({
+  for await (const message of queryFn({
     prompt: makePrompt(),
     options: {
       outputFormat: {
@@ -187,8 +197,8 @@ ${bodyPreview}
 
 async function processFile(
   filePath: string,
-  write: boolean
-): Promise<{ updated: number; skipped: number }> {
+  { write, queryFn = query, publicDir = PUBLIC_DIR }: BackfillOptions
+): Promise<{ updated: number; skipped: number; failed: number }> {
   const content = fs.readFileSync(filePath, "utf8");
   const title = parseFrontmatterTitle(content);
   const body = extractBody(content);
@@ -199,7 +209,7 @@ async function processFile(
   const refs = collectImageRefs(content, filePath).filter((ref) =>
     isBadAlt(ref.alt)
   );
-  if (refs.length === 0) return { updated: 0, skipped: 0 };
+  if (refs.length === 0) return { updated: 0, skipped: 0, failed: 0 };
 
   const relPath = path.relative(process.cwd(), filePath);
   console.log(`\n# ${relPath} (${refs.length} 件)`);
@@ -207,6 +217,7 @@ async function processFile(
   const replacements: Replacement[] = [];
   let updatedCount = 0;
   let skipped = 0;
+  let failed = 0;
 
   for (const ref of refs) {
     if (ref.src.startsWith("http://") || ref.src.startsWith("https://")) {
@@ -215,9 +226,11 @@ async function processFile(
       continue;
     }
 
-    const absImg = resolveLocalPath(ref.src);
+    const absImg = resolveLocalPath(ref.src, publicDir);
     if (!absImg || !fs.existsSync(absImg)) {
-      console.log(`  - ${ref.src} → (ファイル未検出: スキップ)`);
+      console.log(
+        `  - ${ref.src} → (ファイル未検出または public 外: スキップ)`
+      );
       skipped++;
       continue;
     }
@@ -238,19 +251,20 @@ async function processFile(
         mediaType,
         title,
         bodyPreview,
-        contextLine
+        contextLine,
+        queryFn
       );
     } catch (error) {
       console.log(
         `  - ${ref.src} → 生成失敗: ${error instanceof Error ? error.message : error}`
       );
-      skipped++;
+      failed++;
       continue;
     }
 
     if (!alt) {
       console.log(`  - ${ref.src} → 生成失敗`);
-      skipped++;
+      failed++;
       continue;
     }
 
@@ -273,7 +287,45 @@ async function processFile(
     );
   }
 
-  return { updated: updatedCount, skipped };
+  return { updated: updatedCount, skipped, failed };
+}
+
+/**
+ * 対象ファイルを処理してサマリを表示し、終了コードを返す。
+ * 判定は suggest-alt と同じ (#1303)。一部だけ失敗した場合は、
+ * --write でも成功分を書き込んで 0 とし、失敗件数はサマリに出す。
+ */
+export async function runBackfill(
+  files: string[],
+  options: BackfillOptions
+): Promise<number> {
+  let totalUpdated = 0;
+  let totalSkipped = 0;
+  let totalFailed = 0;
+
+  for (const filePath of files) {
+    const result = await processFile(filePath, options);
+    totalUpdated += result.updated;
+    totalSkipped += result.skipped;
+    totalFailed += result.failed;
+  }
+
+  const exitCode = decideExitCode({
+    generated: totalUpdated,
+    failed: totalFailed,
+  });
+  const action = options.write
+    ? "alt テキストを更新しました"
+    : "提案を出力しました";
+
+  console.log(
+    `\n${exitCode === 0 ? "✓" : "✗"} ${action}: ${totalUpdated} 件, 生成失敗 ${totalFailed} 件, スキップ ${totalSkipped} 件`
+  );
+  if (totalFailed > 0) {
+    console.log("  `claude` コマンドでログイン済みか確認してください。");
+  }
+
+  return exitCode;
 }
 
 async function main() {
@@ -287,18 +339,7 @@ async function main() {
       : listContentFiles(BLOG_DIR).map((f) => path.join(BLOG_DIR, f))
   ).sort();
 
-  let totalUpdated = 0;
-  let totalSkipped = 0;
-
-  for (const filePath of files) {
-    const result = await processFile(filePath, write);
-    totalUpdated += result.updated;
-    totalSkipped += result.skipped;
-  }
-
-  console.log(
-    `\n${write ? "✓ alt テキストを更新しました" : "✓ 提案を出力しました"}: ${totalUpdated} 件, スキップ ${totalSkipped} 件`
-  );
+  process.exitCode = await runBackfill(files, { write });
 }
 
 if (import.meta.main) {
