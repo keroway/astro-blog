@@ -10,6 +10,8 @@ Issue #20（旧URLの維持とリダイレクト整備）および Issue #68（v
 
 ## リダイレクト要否判定
 
+> **当時の記録**（Issue #68 時点）: その後 [ADR 0010](../adr/0010-blog-slug-normalization.md) でブログ記事の slug を ASCII に正規化し、旧 URL を `vercel.json` の `redirects` で転送している。この節と次の「旧トップ導線の主要な被リンク候補」の「不要」「変化なし」は現状を表さない。現行の手順は「Search Console での URL 変更通知手順」と ADR 0010 §3 の追記を参照する。
+
 ### 判定結果: **リダイレクト不要**
 
 `vercel.json` への redirects 設定追加は不要。理由は以下のとおり。
@@ -55,7 +57,9 @@ Google Search Console には `keroway.com` プロパティを登録すること�
 
 ### 手順（URL 変更時）
 
-1. **`vercel.json` に 301 リダイレクトを追加する**
+旧ブログ記事 URL を追加・変更する場合は、[ADR 0010 §3 の追記](../adr/0010-blog-slug-normalization.md#3-リダイレクト方式-astro-redirects-configobject-形式status-308)の順（TSV、`vercel.json`、`pnpm run test:unit`、`pnpm run check:redirects`）に従う。以下は共通の流れ。
+
+1. **`vercel.json` に恒久リダイレクト（308）を追加する**
 
    ```json
    {
@@ -69,11 +73,11 @@ Google Search Console には `keroway.com` プロパティを登録すること�
    }
    ```
 
-   `"permanent": true` で HTTP 301 になる。Vercel の `rewrites` と競合しないよう注意（rewrites より redirects が先に評価される）。
+   `"permanent": true` で HTTP 308 になる。Vercel の `rewrites` と競合しないよう注意（rewrites より redirects が先に評価される）。
 
 2. **Vercel 本番デプロイを確認する**
 
-   デプロイ後、`curl -I https://keroway.com/old-path/` でレスポンスが `301 Moved Permanently` かつ `Location: /new-path/` になっていることを確認。
+   デプロイ後、`curl -I https://www.keroway.com/old-path/` でレスポンスが `308 Permanent Redirect` かつ `Location` が `/new-path/` を指し、`curl -I https://www.keroway.com/new-path/` が `200` を返すことを確認。旧ブログ記事 URL は `pnpm run check:redirects https://www.keroway.com` でまとめて確認できる。
 
 3. **旧 URL の再クロールをリクエストする**
 
@@ -83,7 +87,7 @@ Google Search Console には `keroway.com` プロパティを登録すること�
 
    Search Console の「サイトマップ」で `https://keroway.com/sitemap-index.xml` を再送信。
 
-5. **301 リダイレクトの伝播確認**
+5. **リダイレクトの伝播確認**
 
    1〜2 週間後に Search Console の「カバレッジ」で旧 URL が「リダイレクト済み」カテゴリに移行しているか確認。
 
@@ -98,3 +102,4 @@ Google Search Console には `keroway.com` プロパティを登録すること�
 | 日付 | 内容 |
 |------|------|
 | 2026-05-12 | 初版作成（Issue #68 対応） |
+| 2026-12-21 | 現行の 308 検査に手順を揃え、当時の判定を区別（Issue #1314） |
