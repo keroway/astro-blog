@@ -31,7 +31,7 @@ describe("readPosts", () => {
     const files = readdirSync(dir, {
       recursive: true,
       encoding: "utf8",
-    }).filter((file) => /\.(md|mdoc)$/.test(file));
+    }).filter((file) => /\.(md|mdoc)$/.test(file) && !/(^|[\\/])\./.test(file));
     const posts = readPosts(dir);
     expect(posts).toHaveLength(files.length);
     expect(posts.map((post) => post.slug)).toContain("arduino-rgb-led");
