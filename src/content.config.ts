@@ -38,7 +38,11 @@ const blog = defineCollection({
         .optional(),
       draft: z.boolean().default(false),
       ogImage: z.string().optional(),
-      author: z.string().optional(),
+      // 空文字・空白のみは未指定にして、表示側の既定名 (SITE_AUTHOR) を使わせる (#1308)。
+      author: z
+        .string()
+        .transform((name) => (name.trim() === "" ? undefined : name))
+        .optional(),
       canonicalUrl: z.url().optional(),
     }),
 });
