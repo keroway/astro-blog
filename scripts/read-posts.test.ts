@@ -1,4 +1,10 @@
-import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -22,7 +28,10 @@ afterEach(() => {
 describe("readPosts", () => {
   it("BOM 付きを含む全記事の公開予定を読める", () => {
     const dir = "src/content/blog";
-    const files = readdirSync(dir).filter((file) => /\.(md|mdoc)$/.test(file));
+    const files = readdirSync(dir, {
+      recursive: true,
+      encoding: "utf8",
+    }).filter((file) => /\.(md|mdoc)$/.test(file) && !/(^|[\\/])\./.test(file));
     const posts = readPosts(dir);
     expect(posts).toHaveLength(files.length);
     expect(posts.map((post) => post.slug)).toContain("arduino-rgb-led");
@@ -36,6 +45,19 @@ describe("readPosts", () => {
   ])("%s でも同じ公開日を読める", (_name, source) => {
     expect(readPosts(postsDir(source))).toEqual([
       { slug: "a", draft: false, pubDate: new Date("2026-01-01") },
+    ]);
+  });
+
+  it("サブディレクトリの記事を読み、ドット始まりのディレクトリは除く", () => {
+    const source = "---\npubDate: 2026-01-01\n---\nBody";
+    const dir = postsDir(source);
+    for (const sub of ["series", ".hidden"]) {
+      mkdirSync(join(dir, sub));
+      writeFileSync(join(dir, sub, "foo.md"), source);
+    }
+    expect(readPosts(dir).map((post) => post.slug)).toEqual([
+      "a",
+      "series/foo",
     ]);
   });
 
