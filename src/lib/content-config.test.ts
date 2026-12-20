@@ -1,6 +1,8 @@
 import { z } from "astro/zod";
 import { describe, expect, it, vi } from "vitest";
+import { SITE_AUTHOR } from "../consts";
 import { collections } from "../content.config";
+import { dcCreator } from "./rss";
 
 // loader に渡した option を検査するため、glob は引数をそのまま返す。
 vi.mock("astro/loaders", () => ({ glob: (options: unknown) => options }));
@@ -30,11 +32,38 @@ describe.each(["blog", "works"] as const)("%s の記事 ID", (collection) => {
   });
 });
 
-describe("blog のタグ", () => {
-  const { schema } = collections.blog as unknown as {
-    schema: (context: { image: () => z.ZodType }) => z.ZodType;
+const { schema } = collections.blog as unknown as {
+  schema: (context: { image: () => z.ZodType }) => z.ZodType;
+};
+const blogSchema = schema({ image: () => z.string() });
+
+describe("blog の著者名", () => {
+  // RSS / JSON-LD と同じ「解析値 ?? SITE_AUTHOR」の結果を dc:creator にする。
+  const creatorOf = (frontmatter: { author?: string }) => {
+    const data = blogSchema.parse({
+      title: "t",
+      description: "d",
+      pubDate: "2024-01-01",
+      ...frontmatter,
+    }) as { author?: string };
+    return dcCreator(data.author ?? SITE_AUTHOR);
   };
-  const blogSchema = schema({ image: () => z.string() });
+
+  it.each([{}, { author: "" }, { author: "   " }, { author: "　" }])(
+    "%j は既定の著者名を使う",
+    (frontmatter) => {
+      expect(creatorOf(frontmatter)).toBe(dcCreator(SITE_AUTHOR));
+    }
+  );
+
+  it("指定された著者名はそのまま使い、XML エスケープする", () => {
+    expect(creatorOf({ author: "Alice & <Bob>" })).toBe(
+      "<dc:creator>Alice &amp; &lt;Bob&gt;</dc:creator>"
+    );
+  });
+});
+
+describe("blog のタグ", () => {
   const parseTags = (tags: string[]) =>
     blogSchema.safeParse({
       title: "t",
