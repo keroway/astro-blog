@@ -18,33 +18,39 @@ const blog = defineCollection({
     generateId: ({ entry }) => slugFromFile(entry),
   }),
   schema: ({ image }) =>
-    z.object({
-      title: z.string(),
-      description: z.string().max(MAX_DESCRIPTION_LENGTH),
-      pubDate: z.coerce.date(),
-      updatedDate: z.coerce.date().optional(),
-      heroImage: image().optional(),
-      category: z.enum(BLOG_CATEGORIES).optional(),
-      series: z.string().optional(),
-      tags: z
-        .array(
-          z.string().refine(isLinkableTag, {
-            error: (issue) =>
-              `タグ ${JSON.stringify(issue.input)} は使えません（空文字・空白のみ・"."・".."・"/" を含む値はタグ別一覧の URL にならない）`,
-          })
-        )
-        // 記事内の重複はタグ一覧の件数と関連記事の加点を水増しする (#1282)。
-        .transform((tags) => [...new Set(tags)])
-        .optional(),
-      draft: z.boolean().default(false),
-      ogImage: z.string().optional(),
-      // 空文字・空白のみは未指定にして、表示側の既定名 (SITE_AUTHOR) を使わせる (#1308)。
-      author: z
-        .string()
-        .transform((name) => (name.trim() === "" ? undefined : name))
-        .optional(),
-      canonicalUrl: z.url().optional(),
-    }),
+    z
+      .object({
+        title: z.string(),
+        description: z.string().max(MAX_DESCRIPTION_LENGTH),
+        pubDate: z.coerce.date(),
+        updatedDate: z.coerce.date().optional(),
+        heroImage: image().optional(),
+        category: z.enum(BLOG_CATEGORIES).optional(),
+        series: z.string().optional(),
+        tags: z
+          .array(
+            z.string().refine(isLinkableTag, {
+              error: (issue) =>
+                `タグ ${JSON.stringify(issue.input)} は使えません（空文字・空白のみ・"."・".."・"/" を含む値はタグ別一覧の URL にならない）`,
+            })
+          )
+          // 記事内の重複はタグ一覧の件数と関連記事の加点を水増しする (#1282)。
+          .transform((tags) => [...new Set(tags)])
+          .optional(),
+        draft: z.boolean().default(false),
+        ogImage: z.string().optional(),
+        // 空文字・空白のみは未指定にして、表示側の既定名 (SITE_AUTHOR) を使わせる (#1308)。
+        author: z
+          .string()
+          .transform((name) => (name.trim() === "" ? undefined : name))
+          .optional(),
+        canonicalUrl: z.url().optional(),
+      })
+      // new-post は空の概要で下書きを作るので、空欄を許すのは下書きだけにする (#1309)。
+      .refine((data) => data.draft || data.description.trim() !== "", {
+        path: ["description"],
+        error: "公開する記事の description は空にできません",
+      }),
 });
 
 const works = defineCollection({
