@@ -63,6 +63,34 @@ describe("blog の著者名", () => {
   });
 });
 
+describe("blog の description", () => {
+  const parse = (description: string, draft?: boolean) =>
+    blogSchema.safeParse({
+      title: "t",
+      description,
+      pubDate: "2024-01-01",
+      draft,
+    });
+
+  it.each(["", "   ", "　"])("公開する記事では %j を拒否する", (value) => {
+    for (const draft of [false, undefined]) {
+      expect(parse(value, draft).error?.issues).toEqual([
+        expect.objectContaining({ path: ["description"] }),
+      ]);
+    }
+  });
+
+  it.each(["", "   ", "　"])("下書きでは %j を許可する", (value) => {
+    expect(parse(value, true).success).toBe(true);
+  });
+
+  it("通常の概要と 120 文字は受け付け、121 文字は拒否する", () => {
+    expect(parse("概要").success).toBe(true);
+    expect(parse("あ".repeat(120)).success).toBe(true);
+    expect(parse("あ".repeat(121)).success).toBe(false);
+  });
+});
+
 describe("blog のタグ", () => {
   const parseTags = (tags: string[]) =>
     blogSchema.safeParse({
