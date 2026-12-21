@@ -57,6 +57,13 @@ describe("readDescriptionLength", () => {
     expect(readDescriptionLength(filePath)).toBe(121);
   });
 
+  it("空の frontmatter の後ろの本文を YAML として読まず null を返す", () => {
+    const filePath = writeTempFile(
+      `---\n---\ndescription: ${"a".repeat(121)}\n---\n`
+    );
+    expect(readDescriptionLength(filePath)).toBeNull();
+  });
+
   it("frontmatter が無いファイルは null を返す", () => {
     const filePath = writeTempFile("本文のみ");
     expect(readDescriptionLength(filePath)).toBeNull();
