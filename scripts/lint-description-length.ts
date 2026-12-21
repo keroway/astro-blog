@@ -2,8 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { parse } from "yaml";
 import { MAX_DESCRIPTION_LENGTH } from "../src/lib/content-schema.ts";
+import { extractFrontmatterYaml } from "./lib/extract-body.ts";
 import { listContentFiles } from "./lib/list-content-files.ts";
-import { stripBom } from "./lib/strip-bom.ts";
 
 const CONTENT_DIRS = [
   path.resolve(import.meta.dirname, "../src/content/blog"),
@@ -24,13 +24,9 @@ export function collectFiles(dir: string): string[] {
 
 export function readDescriptionLength(filePath: string): number | null {
   const content = fs.readFileSync(filePath, "utf8");
-  // 開始区切り前の空行を許し、終了区切り直前の改行も YAML に含める
-  // (Astro の parseFrontmatter と同じ解釈)
-  const match = stripBom(content).match(
-    /^(?:\s*\n)?---[ \t]*\r?\n([\s\S]*?\r?\n)---/
-  );
-  if (!match) return null;
-  const frontmatter = parse(match[1]) as { description?: unknown };
+  const yaml = extractFrontmatterYaml(content);
+  if (yaml === undefined) return null;
+  const frontmatter = parse(yaml) as { description?: unknown };
   const description = frontmatter?.description;
   if (typeof description !== "string") return null;
   return description.length;
