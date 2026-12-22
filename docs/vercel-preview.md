@@ -97,8 +97,8 @@ git checkout -b chore/preview-verify
 # 2. src/content/blog/preview-check.md を作って draft: true で書く
 #    (ファイル名は命名規則 [a-z0-9-] に合わせる。違反すると Unit tests が落ちる)
 # 3. ローカルで本番除外を確認 (記事ページが生成されていないこと)
-pnpm exec astro build
-test ! -e dist/client/blog/preview-check && echo OK    # OK と出れば除外されている
+#    ビルドが成功したときだけ判定する
+pnpm exec astro build && test ! -e dist/client/blog/preview-check && echo OK    # 末尾に OK と出れば除外されている
 
 # 4. PR を投げる (draft PR 推奨)
 git add . && git commit -m "test: preview verification"
