@@ -94,10 +94,11 @@ Preview ビルドでは **同じフィルタが走る**。Preview で draft 記�
 # 1. 検証用ブランチを切る
 git checkout -b chore/preview-verify
 
-# 2. src/content/blog/_check.md を作って draft: true で書く
-# 3. ローカルで本番除外を確認
+# 2. src/content/blog/preview-check.md を作って draft: true で書く
+#    (ファイル名は命名規則 [a-z0-9-] に合わせる。違反すると Unit tests が落ちる)
+# 3. ローカルで本番除外を確認 (記事ページが生成されていないこと)
 pnpm exec astro build
-grep -r "_check" dist/    # 何も出なければ OK
+test ! -e dist/client/blog/preview-check && echo OK    # OK と出れば除外されている
 
 # 4. PR を投げる (draft PR 推奨)
 git add . && git commit -m "test: preview verification"
@@ -105,7 +106,7 @@ git push -u origin chore/preview-verify
 gh pr create --draft --title "test: preview verification" --body "draft check"
 
 # 5. Vercel が発行した Preview URL でアクセス
-#    https://astro-blog-git-chore-preview-verify-keroway.vercel.app/blog/_check/
+#    https://astro-blog-git-chore-preview-verify-keroway.vercel.app/blog/preview-check/
 #    → 404 になることを確認 (draft フィルタが Preview にも効いているため)
 
 # 6. frontmatter を draft: false に変更して push
