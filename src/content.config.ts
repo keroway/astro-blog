@@ -7,7 +7,7 @@ import {
   MAX_DESCRIPTION_LENGTH,
   WORKS_STATUSES,
 } from "./lib/content-schema";
-import { slugFromFile } from "./lib/content-slug";
+import { publishedSlugId } from "./lib/content-slug";
 
 const blog = defineCollection({
   // 既定の ID は frontmatter の slug を優先するため、ファイル名の検査を
@@ -15,7 +15,7 @@ const blog = defineCollection({
   loader: glob({
     pattern: "**/*.{md,mdoc}",
     base: "./src/content/blog",
-    generateId: ({ entry }) => slugFromFile(entry),
+    generateId: ({ entry, data }) => publishedSlugId(entry, "blog", data),
   }),
   schema: ({ image }) =>
     z
@@ -58,7 +58,7 @@ const works = defineCollection({
   loader: glob({
     pattern: "**/*.{md,mdoc}",
     base: "./src/content/works",
-    generateId: ({ entry }) => slugFromFile(entry),
+    generateId: ({ entry, data }) => publishedSlugId(entry, "works", data),
   }),
   schema: ({ image }) =>
     z.object({

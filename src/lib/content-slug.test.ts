@@ -4,6 +4,7 @@ import {
   type ContentCollection,
   findSlugCollisions,
   findSlugViolations,
+  publishedSlugId,
 } from "./content-slug";
 
 describe("findSlugViolations", () => {
@@ -33,6 +34,34 @@ describe("findSlugViolations", () => {
     expect(
       findSlugViolations(["a.md", "tags-2.mdoc", "2026-review.mdoc"], "blog")
     ).toEqual([]);
+  });
+});
+
+describe("publishedSlugId", () => {
+  it.each<[string, ContentCollection]>([
+    ["技術メモ.md", "blog"],
+    ["tags.mdoc", "blog"],
+    ["My-App.mdoc", "works"],
+  ])("公開対象の %s (%s) は拒否する", (file, collection) => {
+    expect(() => publishedSlugId(file, collection, {})).toThrow(file);
+  });
+
+  it("blog の下書きは規則違反でも通す", () => {
+    expect(publishedSlugId("技術メモ.md", "blog", { draft: true })).toBe(
+      "技術メモ"
+    );
+  });
+
+  it("works には下書きがないので draft を指定しても拒否する", () => {
+    expect(() =>
+      publishedSlugId("My-App.mdoc", "works", { draft: true })
+    ).toThrow("My-App.mdoc");
+  });
+
+  it("規則に合うファイル名は拡張子を除いた ID を返す", () => {
+    expect(publishedSlugId("my-post.mdoc", "blog", { draft: false })).toBe(
+      "my-post"
+    );
   });
 });
 
