@@ -176,8 +176,7 @@ ${bodyPreview}
       },
       tools: [],
       allowedTools: [],
-      permissionMode: "bypassPermissions",
-      allowDangerouslySkipPermissions: true,
+      permissionMode: "dontAsk",
       settingSources: ["project"],
     },
   })) {

@@ -42,6 +42,8 @@ Claude の **Agent SDK / `claude -p`（非対話モード）/ Claude Code GitHub
 
 これらは「読んで・構造化して・提案を返す」という本用途に過不足なく対応する。
 
+> **2026-12-24 追記**: `scripts/` の `query()` は記事本文をプロンプトに埋め込むため、`bypassPermissions` は使わない。`tools: []`（組み込みツールの無効化）と `permissionMode: "dontAsk"` を指定する。`allowedTools: []` は自動承認の一覧を空にするだけで、ツールは無効にならない。`scripts/agent-sdk-options.test.ts` がこの指定を検査する（#1322）。
+
 ---
 
 ## 決定事項
@@ -114,7 +116,7 @@ Issue #180 の候補 (1)〜(5) を「管理者向け・非ランタイム」前�
 **メリット**:
 
 - **採用根拠（サブスククレジット）に直結。** Agent SDK 経路はクレジット制度の対象で、API キー直課金を避けられる。個人ブログの低頻度ワークロードなら月間枠に収まる見込み。
-- **構造化出力・権限モード・ツール制御が標準装備。** frontmatter 補完のような構造化タスク（`outputFormat`）、CI 実行（`bypassPermissions` / `settingSources: ['project']`）、読み取り専用化（`allowedTools`）を自前実装せず使える。
+- **構造化出力・権限モード・ツール制御が標準装備。** frontmatter 補完のような構造化タスク（`outputFormat`）、非対話実行（`permissionMode` / `settingSources: ['project']`）、ツールの制限（`tools`）を自前実装せず使える。
 - **既存 CLI 経路に乗る。** `scripts/*.ts` を `node --experimental-strip-types` で回す既存パターンを踏襲でき、ビルド/配信構成に影響しない。
 - **ランタイム非搭載を機械的に担保できる。** SDK は dev 依存・`scripts/` 限定で、`dist/` にも Vercel Function にも入らない。公開サイトの速度・バンドルへの影響はゼロ。
 
