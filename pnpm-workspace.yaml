@@ -47,6 +47,12 @@ overrides:
   # css-what <8.1.0 (GHSA-4x64-245j-54h4) — astro / @sveltia/cms > svgo > css-select 経由。
   # svgo 4.1.0 は ^7 指定。8.x へ固定し、upstream が対応したら削除する。
   "css-what@<8.1.0": ">=8.1.0 <9"
+  # domutils <4.1.0 (GHSA-42h4-gpjh-8xhf / GHSA-67qx-9g9r-35qr ほか 4 件、2026-12-24) —
+  # @sveltia/cms / astro > svgo > css-select 6 が domutils ^3.2.2 を要求するが、3.x に修正版がない。
+  # domutils だけを 4.x に上げると css-select 6 の既定アダプタが壊れる (domutils 4 は isTag を
+  # export しない) ため、domutils ^4 / css-what ^8 に対応した css-select 7 へ上げる。
+  # svgo 4.1.0 は css-select ^6 指定。upstream が 7 系に対応したら削除する。
+  "css-select@<7.0.0": ">=7.0.0 <8"
   # GHSA-37g9-w4hg-h9qr (ws <8.23.0, CVSS 7.5) — osv-scanner 2.7.1 化で初めて検出 (2026-12-16)。
   #   依存元が 8.23.0 以上を要求する版になったら削除する。
   "ws@<8.23.0": ">=8.23.0 <9"
@@ -83,7 +89,8 @@ overrides:
   # GHSA-3gg2-335m-rxc6 / GHSA-46wx-v44x-9hh2 / GHSA-4h7h-rv7c-7m2v / GHSA-4m76-xfj5-7975 /
   # GHSA-h7mg-cq63-vhpq (hono <4.13.16) — 同じ経路で 4.13.13 が残っていたため下限を 4.13.16 へ
   # 引き上げた (2026-11-14、#1006)。
-  "hono@<4.13.16": ">=4.13.16 <5"
+  # GHSA-fchq-xxfc-3c5m (hono <4.13.26) — 同じ経路。下限を 4.13.26 へ (2026-12-24)。
+  "hono@<4.13.26": ">=4.13.26 <5"
   # GHSA-4vpr-x523-8j87 / GHSA-w27v-7q3p-w38r (svgo <4.1.0) — astro 経由 (画像最適化)。
   "svgo@<4.1.0": ">=4.1.0 <5"
   # GHSA-7w5x-hrqm-74c2 (smol-toml <1.7.1)。
