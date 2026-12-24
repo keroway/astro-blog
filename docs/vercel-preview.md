@@ -36,12 +36,12 @@ Sveltia CMS は `src/pages/admin.astro` + `public/admin/config.yml` による**�
 
 ## 3. 環境変数
 
-Sveltia CMS は静的 SPA のため、CMS 用のサーバーサイド env は Production / Preview とも**不要**。Vercel に登録するのは公開予約フロー用の 2 つだけ。
+Sveltia CMS は静的 SPA のため、CMS 用のサーバーサイド env は Production / Preview とも**不要**。Vercel に登録するのは `/api/trigger-build` 用の 2 つだけ。毎日の予約公開は GitHub Actions が行い、この 2 つは旧経路に戻すときのために残している (§6)。
 
 | 変数名 | Vercel Production | Vercel Preview | 補足 |
 |--------|------------------|----------------|------|
-| `VERCEL_DEPLOY_HOOK_URL` | 必須 (公開予約用) | 不要 | `/api/trigger-build` が POST する Deploy Hook URL |
-| `CRON_SECRET` | 必須 (Encrypted, 公開予約用) | 不要 | Vercel Cron からの呼び出しを認証する Bearer トークン |
+| `VERCEL_DEPLOY_HOOK_URL` | 必須 (旧経路用) | 不要 | `/api/trigger-build` が POST する Deploy Hook URL |
+| `CRON_SECRET` | 必須 (Encrypted, 旧経路用) | 不要 | `/api/trigger-build` の呼び出しを認証する Bearer トークン |
 
 サンプルは [.env.example](../.env.example) を参照。OAuth プロキシ (Cloudflare Workers `sveltia-cms-auth`) 側の設定は [cms-flow.md](./cms-flow.md) を参照。
 
@@ -120,36 +120,44 @@ gh pr close --delete-branch
 
 ---
 
-## 6. Deploy Hook と公開予約 Cron
+## 6. 予約公開と Deploy Hook
 
-`vercel.json` の `crons` 設定で、`/api/trigger-build` が毎日 UTC 0:00 (JST 9:00) に呼ばれる。エンドポイントの実装は `src/pages/api/trigger-build.ts`。
+予約公開の定期実行は GitHub Actions の `.github/workflows/scheduled-publish.yml` だけが行う (ADR 0024)。
 
 ### フロー
 
 ```
-Vercel Cron (UTC 00:00)
-  → GET /api/trigger-build (Bearer CRON_SECRET)
-  → fetch VERCEL_DEPLOY_HOOK_URL (POST)
-  → Vercel が本番ビルドをトリガー
+GitHub Actions schedule (09:17 JST、開始は遅れることがある)
+  → VERCEL_DEPLOY_HOOK_URL を POST
+  → Vercel が main の最新コミットを本番ビルド
   → astro build (pubDate <= now の記事のみ含む)
-  → keroway.com に反映
+  → ワークフローが本番を取得し、反映を確認
 ```
 
-### GitHub Actions への移行 (ADR 0024)
-
-`.github/workflows/scheduled-publish.yml` が 09:17 JST に Deploy Hook を呼び、本番に反映されたかを確認する。12:17 JST は未反映のときだけ再実行する。反映されなければジョブが失敗し、GitHub から通知が届く。移行が終わるまでは上記の Vercel Cron も残す。
-
-準備（リポジトリの管理者が行う）:
-
-1. GitHub の environment `scheduled-publish` を作り、デプロイ可能なブランチを `main` に限定する。
-2. Vercel で GitHub Actions 用の Deploy Hook (Branch: `main`) を、現行とは別に発行する。
-3. その URL を environment `scheduled-publish` のシークレット `VERCEL_DEPLOY_HOOK_URL` に登録する。
+- 12:17 JST は、本番が未反映のときだけ再実行する。
+- 反映を確認できなければジョブが失敗し、GitHub から通知が届く。通知は `cron` の記述を最後に変更したユーザーに届く。
+- 両方の枠が起動しなかった日は通知も届かない。その場合は翌日の実行で公開される。
 
 手動実行・再実行: Actions の `scheduled-publish` で **Run workflow**、または `gh workflow run scheduled-publish`。
 
-切り替え: 手動実行と定期実行で本番への反映を確認してから、`vercel.json` の `crons` を削除する。公開が 2 日続けて失敗した場合は `crons` を戻す。
+### 設定
 
-### Deploy Hook URL の発行方法
+1. GitHub の environment `scheduled-publish` は、デプロイ可能なブランチを `main` に限定する。
+2. Vercel で GitHub Actions 用の Deploy Hook (Branch: `main`) を発行し、environment `scheduled-publish` のシークレット `VERCEL_DEPLOY_HOOK_URL` に登録する。`/api/trigger-build` 用の Hook とは分ける。
+
+### 旧経路 (Vercel Cron) に戻す
+
+ワークフロー側の原因で公開が 2 日続けて失敗したときに戻す (ADR 0024)。
+
+1. `vercel.json` の `crons` を削除したコミットを revert し、`main` にマージする。
+2. 次の JST 9 時台から、Vercel Cron が `/api/trigger-build` を呼び、Deploy Hook 経由で本番をビルドする。
+
+- `/api/trigger-build` と、以下の Deploy Hook・環境変数は、#1261 で撤去するまで消さない。
+- Vercel の画面の **Disable Cron Jobs** は使わない。無効の設定はプロジェクトに残り、`crons` を戻しても Cron が動かない。
+
+以下は `/api/trigger-build` 用の設定。
+
+### Deploy Hook URL の発行方法 (`/api/trigger-build` 用)
 
 1. Vercel Dashboard → Project → Settings → Git → **Deploy Hooks**
 2. Hook Name: `Scheduled Publish` / Branch: `main` で作成
