@@ -41,16 +41,21 @@ const CALLERS: Record<string, (queryFn: typeof query) => Promise<unknown>> = {
 };
 
 describe("Agent SDK の呼び出しオプション", () => {
-  it("scripts 配下の SDK 利用箇所をすべて検査対象にしている", () => {
-    const users = fs
+  it("scripts 配下の SDK 呼び出し箇所をすべて検査対象にしている", () => {
+    const sites = fs
       .readdirSync(import.meta.dirname, { recursive: true, encoding: "utf8" })
       .filter((file) => file.endsWith(".ts") && !file.endsWith(".test.ts"))
-      .filter((file) =>
-        fs
-          .readFileSync(path.join(import.meta.dirname, file), "utf8")
-          .includes("@anthropic-ai/claude-agent-sdk")
-      );
-    expect(users.sort()).toEqual(Object.keys(CALLERS).sort());
+      .flatMap((file) => {
+        const source = fs.readFileSync(
+          path.join(import.meta.dirname, file),
+          "utf8"
+        );
+        if (!source.includes("@anthropic-ai/claude-agent-sdk")) return [];
+        const calls = source.match(/\b(?:query|queryFn)\s*\(/g) ?? [];
+        return calls.map(() => file);
+      });
+    // 1 ファイルに呼び出しを増やしたら、CALLERS にその経路の検査を足す
+    expect(sites.sort()).toEqual(Object.keys(CALLERS).sort());
   });
 
   it.each(Object.keys(CALLERS))(
