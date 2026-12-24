@@ -1,6 +1,6 @@
 /**
  * コンテンツのファイル名 (= slug = URL) の命名規則 (ADR 0010)。
- * scripts/new-post.ts と、CMS 経由のファイルを検査する content-slug.test.ts が共有する。
+ * scripts/new-post.ts、src/content.config.ts (ビルド時の拒否)、content-slug.test.ts が共有する。
  *
  * new-post.ts が `node --experimental-strip-types` で直接読み込むため、
  * import や型消去できない構文を足さないこと。
@@ -34,6 +34,25 @@ export function findSlugViolations(
       (collection === "blog" && isReservedBlogSlug(slug))
     );
   });
+}
+
+/**
+ * content collection の記事 ID を返す。命名規則に違反する公開対象は例外にして
+ * ビルドを止める。CMS は main へ直接保存し、本番ビルドは unit test を実行しないため。
+ * 下書きは公開されないので通し、保存で以後の本番反映が止まらないようにする。
+ */
+export function publishedSlugId(
+  file: string,
+  collection: ContentCollection,
+  data: { draft?: unknown }
+): string {
+  const isDraft = collection === "blog" && data.draft === true;
+  if (!isDraft && findSlugViolations([file], collection).length > 0) {
+    throw new Error(
+      `src/content/${collection}/${file} のファイル名は使えません（ADR 0010: 英小文字・数字・ハイフンのみ。blog は "tags" と数字だけの名前も不可）`
+    );
+  }
+  return slugFromFile(file);
 }
 
 /**
