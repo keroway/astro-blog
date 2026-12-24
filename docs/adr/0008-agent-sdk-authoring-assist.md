@@ -42,6 +42,8 @@ Claude の **Agent SDK / `claude -p`（非対話モード）/ Claude Code GitHub
 
 これらは「読んで・構造化して・提案を返す」という本用途に過不足なく対応する。
 
+> **2026-12-24 追記**: `scripts/` の `query()` は記事本文をプロンプトに埋め込むため、`bypassPermissions` は使わない。`tools: []`（組み込みツールの無効化）と `permissionMode: "dontAsk"` を指定する。`allowedTools: []` は自動承認の一覧を空にするだけで、ツールは無効にならない。`scripts/agent-sdk-options.test.ts` がこの指定を検査する（#1322）。
+
 ---
 
 ## 決定事項

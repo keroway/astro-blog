@@ -111,6 +111,45 @@ export const SCHEMA = {
   required: ["description", "tags", "category"],
 };
 
+export type SuggestResult = {
+  description: string;
+  tags: string[];
+  category: string;
+  category_note?: string;
+};
+
+export async function requestSuggestion(
+  prompt: string,
+  queryFn: typeof query = query
+): Promise<SuggestResult | null> {
+  let result: SuggestResult | null = null;
+
+  for await (const message of queryFn({
+    prompt,
+    options: {
+      outputFormat: {
+        type: "json_schema",
+        schema: SCHEMA,
+      },
+      // 記事本文をプロンプトに埋め込むため、組み込みツールは無効にする
+      tools: [],
+      allowedTools: [],
+      permissionMode: "dontAsk",
+      settingSources: ["project"],
+    },
+  })) {
+    if (
+      message.type === "result" &&
+      message.subtype === "success" &&
+      message.structured_output
+    ) {
+      result = message.structured_output as SuggestResult;
+    }
+  }
+
+  return result;
+}
+
 async function main() {
   const filePath = process.argv[2];
   if (!filePath) {
@@ -167,36 +206,7 @@ ${BLOG_CATEGORIES.join(", ")}
     `\n📝 ${path.basename(filePath)} の frontmatter 補完提案を生成中...\n`
   );
 
-  type SuggestResult = {
-    description: string;
-    tags: string[];
-    category: string;
-    category_note?: string;
-  };
-
-  let result: SuggestResult | null = null;
-
-  for await (const message of query({
-    prompt,
-    options: {
-      outputFormat: {
-        type: "json_schema",
-        schema: SCHEMA,
-      },
-      allowedTools: [],
-      permissionMode: "bypassPermissions",
-      allowDangerouslySkipPermissions: true,
-      settingSources: ["project"],
-    },
-  })) {
-    if (
-      message.type === "result" &&
-      message.subtype === "success" &&
-      message.structured_output
-    ) {
-      result = message.structured_output as SuggestResult;
-    }
-  }
+  const result = await requestSuggestion(prompt);
 
   if (!result) {
     console.error(

@@ -22,7 +22,10 @@ const SCHEMA = {
   required: ["description"],
 };
 
-async function suggestDescription(filePath: string): Promise<string> {
+export async function suggestDescription(
+  filePath: string,
+  queryFn: typeof query = query
+): Promise<string> {
   const content = fs.readFileSync(filePath, "utf8");
   const fm = parseTitleDescription(content);
   const body = extractBody(content);
@@ -45,16 +48,17 @@ ${bodyPreview}
 
   let description = "";
 
-  for await (const message of query({
+  for await (const message of queryFn({
     prompt,
     options: {
       outputFormat: {
         type: "json_schema",
         schema: SCHEMA,
       },
+      // 記事本文をプロンプトに埋め込むため、組み込みツールは無効にする
+      tools: [],
       allowedTools: [],
-      permissionMode: "bypassPermissions",
-      allowDangerouslySkipPermissions: true,
+      permissionMode: "dontAsk",
       settingSources: ["project"],
     },
   })) {
@@ -123,7 +127,9 @@ async function main() {
   );
 }
 
-main().catch((error) => {
-  console.error(error instanceof Error ? error.message : error);
-  process.exit(1);
-});
+if (import.meta.main) {
+  main().catch((error) => {
+    console.error(error instanceof Error ? error.message : error);
+    process.exit(1);
+  });
+}
