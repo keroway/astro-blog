@@ -140,7 +140,10 @@
         ...pages.map((page) => ({
           title: page.meta?.title ?? page.url,
           url: page.url,
-          note: page.excerpt?.replace(/<[^>]+>/g, '') ?? 'Pagefind result',
+          // Pagefind の抜粋は HTML 前提で山括弧が実体参照になる。textContent に入れるのでタグ除去後に戻す (#1329)。
+          note:
+            page.excerpt?.replace(/<[^>]+>/g, '').replace(/&(lt|gt);/g, (_, name) => (name === 'lt' ? '<' : '>')) ??
+            'Pagefind result',
         })),
       ].slice(0, 8);
       // 固定候補・記事候補がともに空のときだけ0件を通知する (#1080)。

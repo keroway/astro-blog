@@ -119,6 +119,33 @@ describe("#830 CommandPalette の非同期検索の完了順序", () => {
   });
 });
 
+describe("#1329 CommandPalette の抜粋の実体参照", () => {
+  it("mark タグを除き、山括弧の実体参照を文字へ戻してテキストとして表示する", async () => {
+    const { type, results } = setup({
+      init: async () => {},
+      search: async () => ({
+        results: [
+          {
+            data: () =>
+              Promise.resolve({
+                url: "/p/",
+                meta: { title: "P" },
+                excerpt: "Array&lt;String&gt; と <mark>語</mark>",
+              }),
+          },
+        ],
+      }),
+    });
+
+    type("zzzz-no-nav-match");
+    await flush();
+
+    const note = results?.querySelector("small");
+    expect(note?.textContent).toBe("Array<String> と 語");
+    expect(note?.children.length).toBe(0);
+  });
+});
+
 describe("#886 CommandPalette の再描画時のフォーカス維持", () => {
   const focusSetup = () => {
     let resolveData: (v: unknown) => void = () => {};
