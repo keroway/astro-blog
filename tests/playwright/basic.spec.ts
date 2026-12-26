@@ -363,24 +363,24 @@ test.describe("Basic site functionality", () => {
     {
       slug: "obsidian-clipper",
       links: [
-        ["Repository を開く", clipper],
-        ["GitHub を見る", clipper],
+        ["Repository を開く →", clipper],
+        ["GitHub を見る →", clipper],
       ],
     },
     {
       slug: "obsidian-tdsl",
       links: [
-        ["Repository を開く", tdsl],
-        ["GitHub を見る", tdsl],
+        ["Repository を開く →", tdsl],
+        ["GitHub を見る →", tdsl],
       ],
       demoUrl: demo,
     },
     {
       slug: "timeline-dsl",
       links: [
-        ["LP を開く", lp],
+        ["LP を開く →", lp],
         ["Repository", repo],
-        ["LP を見る", lp],
+        ["LP を見る →", lp],
         ["GitHub", repo],
       ],
       demoUrl: demo,
@@ -388,8 +388,8 @@ test.describe("Basic site functionality", () => {
     {
       slug: "naze-no-saki",
       links: [
-        ["LP を開く", naze],
-        ["LP を見る", naze],
+        ["LP を開く →", naze],
+        ["LP を見る →", naze],
       ],
     },
   ]) {
@@ -400,9 +400,7 @@ test.describe("Basic site functionality", () => {
       // 本文は数えず、ボタン群だけを比べる (#1339)。Demo は別に確認する。
       const all = page.locator(".work-hero__actions a, .work-cta__actions a");
       const buttons = all.filter({ hasNotText: "Demo" });
-      await expect(buttons).toHaveText(
-        links.map(([name]) => new RegExp(`^\\s*${name}[\\s→]*$`))
-      );
+      await expect(buttons).toHaveText(links.map(([name]) => name));
       for (const [i, [, href]] of links.entries()) {
         await expect(buttons.nth(i)).toHaveAttribute("href", href);
       }
