@@ -1,6 +1,6 @@
 ---
 title: "StackEdit"
-description: "Classeur のサービス終了に伴い、StackEdit に移りました。数式、コードブロック、表、脚注などの表示を試した投稿です。"
+description: "Classeur のサービス終了に伴い、StackEdit に移りました。コードブロックや表の表示を試し、数式や脚注の記法は例として載せた投稿です。"
 pubDate: 2018-02-16
 category: "tools"
 tags:
@@ -15,8 +15,12 @@ heroImage: '/src/assets/content/blog/874078e83e46.jpg'
 
 ## 表示テスト
 
+数式、脚注、上付き・下付き文字、略語の記法は StackEdit では表示できましたが、このサイトでは描画しないため、書いた記法の例としてコードブロックで載せています。
+
 - 数式
+```text
 $\displaystyle\int x^adx=\dfrac{x^{a+1}}{a+1}+C\:\:(a\neq -1)$
+```
 
 - rust
 ```rust
@@ -46,8 +50,10 @@ fun main(args: Array<String>) {
 
 ----
 
+```text
 H~2~O
 2^10^
+```
 
 Item     | Value
 -------- | -----
@@ -56,9 +62,11 @@ Phone    | $12
 Pipe     | $1
 
 
+```text
 Some text with a footnote.[^1]
 
 [^1]: The footnote.
+```
 
 
 | Column 1 | Column 2      |
@@ -66,15 +74,19 @@ Some text with a footnote.[^1]
 | centered | right-aligned |
 
 
+```text
 Markdown converts text to HTML.
 
 *[HTML]: HyperText Markup Language
+```
 
+```text
 The Gamma function satisfying $\Gamma(n) = (n-1)!\quad\forall
 n\in\mathbb N$ is via the Euler integral
 
 $$
 \Gamma(z) = \int_0^\infty t^{z-1}e^{-t}dt\,.
 $$
+```
 
 > Written with [StackEdit](https://stackedit.io/).
