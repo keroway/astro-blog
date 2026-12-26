@@ -9,8 +9,23 @@ import sirv from "sirv";
 import UnoCSS from "unocss/astro";
 import { runPagefindBuild } from "./src/lib/pagefind-build-hook.ts";
 import { isSitemapIncluded } from "./src/lib/sitemap-filter.ts";
+import { assertNoSlugCollisions } from "./src/lib/slug-collision-check.ts";
 
 const siteUrl = process.env.SITE_URL ?? "https://www.keroway.com";
+
+/** 拡張子違いの同名ファイルがあればビルドを止める (#1333)。 */
+function slugCollisionIntegration() {
+  return {
+    name: "slug-collision-check",
+    hooks: {
+      "astro:build:start": () => {
+        assertNoSlugCollisions(
+          fileURLToPath(new URL("./src/content", import.meta.url))
+        );
+      },
+    },
+  };
+}
 
 /**
  * Pagefind をインライン統合する。
@@ -71,6 +86,7 @@ export default defineConfig({
     defaultStrategy: "hover",
   },
   integrations: [
+    slugCollisionIntegration(),
     UnoCSS(),
     markdoc(),
     sitemap({ filter: isSitemapIncluded }),
