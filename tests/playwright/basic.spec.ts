@@ -352,4 +352,29 @@ test.describe("Basic site functionality", () => {
     await expect(detailWorksLink).not.toHaveAttribute("aria-current", "page");
     await expect(detailWorksLink).toHaveAttribute("data-section", "true");
   });
+
+  for (const { slug, links } of [
+    {
+      slug: "obsidian-clipper",
+      links: ["Repository を開く", "GitHub を見る"],
+    },
+    {
+      slug: "timeline-dsl",
+      links: ["LP を開く", "Repository", "LP を見る", "GitHub"],
+    },
+    { slug: "naze-no-saki", links: ["LP を開く", "LP を見る"] },
+  ]) {
+    test(`works ${slug} has one button per distinct destination`, async ({
+      page,
+    }) => {
+      await page.goto(`/works/${slug}/`);
+      // 本文や Demo は数えず、LP / リポジトリのボタンだけを順に比べる (#1339)。
+      const buttons = page
+        .locator(".work-hero__actions a, .work-cta__actions a")
+        .filter({ hasNotText: "Demo" });
+      await expect(buttons).toHaveText(
+        links.map((name) => new RegExp(`^\\s*${name}[\\s→]*$`))
+      );
+    });
+  }
 });

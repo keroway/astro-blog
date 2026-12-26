@@ -135,6 +135,29 @@ describe("著者名は <author> ではなく dc:creator で配信する (#1093)"
     }
   );
 
+  it.each([
+    ["works/rss.xml", getWorksRssXml],
+    ["feed.xml", getFeedXml],
+  ])(
+    "%s: repoUrl との異同でリンクの表記を変える (#1339)",
+    async (_name, get) => {
+      const url = "https://example.com";
+      for (const [repoUrl, label] of [
+        [url, "Repository を開く"],
+        ["https://github.com/example/repo", "LP を開く"],
+        [undefined, "LP を開く"],
+      ]) {
+        const entry = makeWorkEntry("w") as { data: { repoUrl?: string } };
+        entry.data.repoUrl = repoUrl;
+        setMockCollection("works", [entry as never]);
+        const xml = await (await get({ site } as never)).text();
+        expect(xml).toContain(
+          `&lt;a href=&quot;${url}&quot;&gt;${label}&lt;/a&gt;`
+        );
+      }
+    }
+  );
+
   it("works/rss.xml: xmlns:dc を宣言し dc:creator を出力する", async () => {
     setMockCollection("works", [makeWorkEntry("w")]);
     const xml = await (await getWorksRssXml({ site } as never)).text();
