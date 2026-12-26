@@ -3,6 +3,7 @@
  * generateId はファイルを 1 つずつしか見られず、本番ビルドは unit test を
  * 実行しないため、ビルド開始時にまとめて調べる。
  */
+import fs from "node:fs";
 import path from "node:path";
 import { listContentFiles } from "../../scripts/lib/list-content-files.ts";
 import { type ContentCollection, findSlugCollisions } from "./content-slug.ts";
@@ -16,6 +17,8 @@ const COLLECTIONS: ContentCollection[] = ["blog", "works"];
 export function assertNoSlugCollisions(contentDir: string): void {
   const groups = COLLECTIONS.flatMap((collection) => {
     const dir = path.join(contentDir, collection);
+    // 記事が 0 件のディレクトリは git に残らないので、無ければ衝突なしとする。
+    if (!fs.existsSync(dir)) return [];
     return findSlugCollisions(listContentFiles(dir)).map((files) =>
       files.map((file) => path.join(dir, file)).join(" と ")
     );

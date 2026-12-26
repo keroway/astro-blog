@@ -33,6 +33,12 @@ describe("assertNoSlugCollisions", () => {
     }
   );
 
+  it("コレクションのディレクトリが無くても失敗しない", () => {
+    fs.rmdirSync(path.join(contentDir, "works"));
+
+    expect(() => assertNoSlugCollisions(contentDir)).not.toThrow();
+  });
+
   it("コレクション間の同名は許可する", () => {
     add("blog/example.md");
     add("works/example.mdoc");
