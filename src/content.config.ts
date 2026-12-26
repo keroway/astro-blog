@@ -46,6 +46,11 @@ const blog = defineCollection({
           .optional(),
         canonicalUrl: z.url().optional(),
       })
+      // 下書きは書きかけを許すので、空の題名を拒否するのは公開する記事だけにする (#1334)。
+      .refine((data) => data.draft || data.title.trim() !== "", {
+        path: ["title"],
+        error: "公開する記事の title は空にできません",
+      })
       // new-post は空の概要で下書きを作るので、空欄を許すのは下書きだけにする (#1309)。
       .refine((data) => data.draft || data.description.trim() !== "", {
         path: ["description"],
@@ -61,19 +66,28 @@ const works = defineCollection({
     generateId: ({ entry, data }) => publishedSlugId(entry, "works", data),
   }),
   schema: ({ image }) =>
-    z.object({
-      title: z.string(),
-      description: z.string().max(MAX_DESCRIPTION_LENGTH),
-      status: z.enum(WORKS_STATUSES),
-      heroImage: image().optional(),
-      repoUrl: z.url().optional(),
-      lpUrl: z.url(),
-      demoUrl: z.url().optional(),
-      tags: z.array(z.string()),
-      createdAt: z.coerce.date(),
-      updatedAt: z.coerce.date().optional(),
-      featured: z.boolean().default(false),
-    }),
+    z
+      .object({
+        title: z.string(),
+        description: z.string().max(MAX_DESCRIPTION_LENGTH),
+        status: z.enum(WORKS_STATUSES),
+        heroImage: image().optional(),
+        repoUrl: z.url().optional(),
+        lpUrl: z.url(),
+        demoUrl: z.url().optional(),
+        tags: z.array(z.string()),
+        createdAt: z.coerce.date(),
+        updatedAt: z.coerce.date().optional(),
+        featured: z.boolean().default(false),
+      })
+      .refine((data) => data.title.trim() !== "", {
+        path: ["title"],
+        error: "title は空にできません",
+      })
+      .refine((data) => data.description.trim() !== "", {
+        path: ["description"],
+        error: "description は空にできません",
+      }),
 });
 
 export const collections = { blog, works };

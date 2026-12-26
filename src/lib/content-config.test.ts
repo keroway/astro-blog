@@ -91,6 +91,63 @@ describe("blog の description", () => {
   });
 });
 
+describe("blog の title", () => {
+  const parse = (title: string, draft?: boolean) =>
+    blogSchema.safeParse({
+      title,
+      description: "d",
+      pubDate: "2024-01-01",
+      draft,
+    });
+
+  it.each(["", "   ", "　"])("公開する記事では %j を拒否する", (value) => {
+    for (const draft of [false, undefined]) {
+      expect(parse(value, draft).error?.issues).toEqual([
+        expect.objectContaining({ path: ["title"] }),
+      ]);
+    }
+  });
+
+  it.each(["", "   ", "　"])("下書きでは %j を許可する", (value) => {
+    expect(parse(value, true).success).toBe(true);
+  });
+
+  it("通常の題名は受け付ける", () => {
+    expect(parse("題名").success).toBe(true);
+  });
+});
+
+describe("works の title と description", () => {
+  const { schema: worksSchemaFactory } = collections.works as unknown as {
+    schema: (context: { image: () => z.ZodType }) => z.ZodType;
+  };
+  const worksSchema = worksSchemaFactory({ image: () => z.string() });
+  const parse = (overrides: { title?: string; description?: string }) =>
+    worksSchema.safeParse({
+      title: "t",
+      description: "d",
+      status: "active",
+      lpUrl: "https://example.com",
+      tags: [],
+      createdAt: "2024-01-01",
+      ...overrides,
+    });
+
+  it.each(["", "   ", "　"])("%j はそのフィールドのエラーにする", (value) => {
+    for (const field of ["title", "description"] as const) {
+      expect(parse({ [field]: value }).error?.issues).toEqual([
+        expect.objectContaining({ path: [field] }),
+      ]);
+    }
+  });
+
+  it("通常値と 120 文字の概要は受け付け、121 文字は拒否する", () => {
+    expect(parse({}).success).toBe(true);
+    expect(parse({ description: "あ".repeat(120) }).success).toBe(true);
+    expect(parse({ description: "あ".repeat(121) }).success).toBe(false);
+  });
+});
+
 describe("blog のタグ", () => {
   const parseTags = (tags: string[]) =>
     blogSchema.safeParse({
