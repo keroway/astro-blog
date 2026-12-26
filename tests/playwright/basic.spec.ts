@@ -352,4 +352,75 @@ test.describe("Basic site functionality", () => {
     await expect(detailWorksLink).not.toHaveAttribute("aria-current", "page");
     await expect(detailWorksLink).toHaveAttribute("data-section", "true");
   });
+
+  const demo = "https://keroway.github.io/timeline-dsl/";
+  const clipper = "https://github.com/keroway/obsidian-clipper";
+  const tdsl = "https://github.com/keroway/obsidian-tdsl";
+  const lp = "https://timeline-dsl-lp.pages.dev/";
+  const repo = "https://github.com/keroway/timeline-dsl";
+  const naze = "https://naze.keroway.com/";
+  for (const { slug, links, demoUrl } of [
+    {
+      slug: "obsidian-clipper",
+      links: [
+        ["Repository を開く →", clipper],
+        ["GitHub を見る →", clipper],
+      ],
+    },
+    {
+      slug: "obsidian-tdsl",
+      links: [
+        ["Repository を開く →", tdsl],
+        ["GitHub を見る →", tdsl],
+      ],
+      demoUrl: demo,
+    },
+    {
+      slug: "timeline-dsl",
+      links: [
+        ["LP を開く →", lp],
+        ["Repository", repo],
+        ["LP を見る →", lp],
+        ["GitHub", repo],
+      ],
+      demoUrl: demo,
+    },
+    {
+      slug: "naze-no-saki",
+      links: [
+        ["LP を開く →", naze],
+        ["LP を見る →", naze],
+      ],
+    },
+  ]) {
+    test(`works ${slug} has one button per distinct destination`, async ({
+      page,
+    }) => {
+      await page.goto(`/works/${slug}/`);
+      // 本文は数えず、ボタン群だけを比べる (#1339)。Demo は別に確認する。
+      const all = page.locator(".work-hero__actions a, .work-cta__actions a");
+      const buttons = all.filter({ hasNotText: "Demo" });
+      await expect(buttons).toHaveText(links.map(([name]) => name));
+      for (const [i, [, href]] of links.entries()) {
+        await expect(buttons.nth(i)).toHaveAttribute("href", href);
+      }
+      const demos = all.filter({ hasText: "Demo" });
+      await expect(demos).toHaveCount(demoUrl ? 2 : 0);
+      for (const link of await demos.all()) {
+        await expect(link).toHaveAttribute("href", demoUrl ?? "");
+      }
+    });
+  }
+
+  test("works cards label the external link by destination", async ({
+    page,
+  }) => {
+    await page.goto("/works");
+    const external = (href: string) =>
+      page.locator(`.work-card__external[href="${href}"]`);
+    await expect(external(clipper)).toHaveText("GitHub を見る");
+    await expect(external(tdsl)).toHaveText("GitHub を見る");
+    await expect(external(lp)).toHaveText("LP を見る");
+    await expect(external(naze)).toHaveText("LP を見る");
+  });
 });

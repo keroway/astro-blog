@@ -6,6 +6,7 @@ import Breadcrumbs from "../components/Breadcrumbs.astro";
 import ContentPicture from "../components/ContentPicture.astro";
 import { formatDateJa } from "../lib/date-format";
 import { toTransitionName } from "../lib/slug";
+import { isRepoOnly } from "../lib/works-links";
 
 type Props = CollectionEntry<"works">["data"] & {
   /** View Transitions morph 用の slug (issue #500)。一覧側の WorksCard と一致させる。 */
@@ -25,9 +26,14 @@ const statusMap = {
 
 const statusMeta = statusMap[status];
 
-const ctaDescription = repoUrl
-  ? "詳しい使い方や実装は、紹介サイトやリポジトリをご覧ください。"
-  : "詳しい内容は、紹介サイトをご覧ください。";
+const repoOnly = isRepoOnly(lpUrl, repoUrl);
+// リポジトリしかない作品では、リポジトリのボタンを lpUrl 側の 1 個にまとめる (#1339)。
+const separateRepoUrl = repoOnly ? undefined : repoUrl;
+const ctaDescription = repoOnly
+  ? "詳しい使い方や実装は、リポジトリをご覧ください。"
+  : repoUrl
+    ? "詳しい使い方や実装は、紹介サイトやリポジトリをご覧ください。"
+    : "詳しい内容は、紹介サイトをご覧ください。";
 
 const workUrl = new URL(Astro.url.pathname, Astro.site).toString();
 const workSchema: Record<string, unknown> = {
@@ -97,9 +103,9 @@ const breadcrumbSchema = {
         <h1 class="work-hero__title" transition:name={titleTransitionName}>{title}</h1>
         <p class="work-hero__lead no-indent">{description}</p>
         <div class="work-hero__actions">
-          <a class="kw-button" href={lpUrl} target="_blank" rel="noopener noreferrer">LP を開く <span class="kw-button-arrow">→</span></a>
-          {repoUrl && (
-            <a class="kw-button kw-button--ghost" href={repoUrl} target="_blank" rel="noopener noreferrer">Repository</a>
+          <a class="kw-button" href={lpUrl} target="_blank" rel="noopener noreferrer">{repoOnly ? "Repository を開く" : "LP を開く"} <span class="kw-button-arrow">→</span></a>
+          {separateRepoUrl && (
+            <a class="kw-button kw-button--ghost" href={separateRepoUrl} target="_blank" rel="noopener noreferrer">Repository</a>
           )}
           {demoUrl && (
             <a class="kw-button kw-button--ghost" href={demoUrl} target="_blank" rel="noopener noreferrer">Demo</a>
@@ -159,9 +165,9 @@ const breadcrumbSchema = {
         <p class="no-indent">{ctaDescription}</p>
       </div>
       <div class="work-cta__actions">
-        <a class="kw-button" href={lpUrl} target="_blank" rel="noopener noreferrer">LP を見る <span class="kw-button-arrow">→</span></a>
-        {repoUrl && (
-          <a class="kw-button kw-button--ghost" href={repoUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="kw-button" href={lpUrl} target="_blank" rel="noopener noreferrer">{repoOnly ? "GitHub を見る" : "LP を見る"} <span class="kw-button-arrow">→</span></a>
+        {separateRepoUrl && (
+          <a class="kw-button kw-button--ghost" href={separateRepoUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
         )}
         {demoUrl && (
           <a class="kw-button kw-button--ghost" href={demoUrl} target="_blank" rel="noopener noreferrer">Demo</a>

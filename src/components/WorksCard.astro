@@ -4,6 +4,7 @@ import { encodeSlugId, toTransitionName } from "../lib/slug";
 import ContentPicture from "./ContentPicture.astro";
 import { resolveWorksDate } from "../lib/content";
 import { formatDateJa } from "../lib/date-format";
+import { isRepoOnly } from "../lib/works-links";
 import MotifPanel from "./MotifPanel.astro";
 
 interface Props {
@@ -69,7 +70,7 @@ const titleTransitionName = toTransitionName("title", work.id);
     <div class="work-card__actions">
       <a class="kw-button work-card__btn" href={href}>詳しく <span class="kw-button-arrow">→</span></a>
       <a class="work-card__external" href={work.data.lpUrl} target="_blank" rel="noopener noreferrer">
-        LP を見る
+        {isRepoOnly(work.data.lpUrl, work.data.repoUrl) ? "GitHub を見る" : "LP を見る"}
       </a>
     </div>
   </div>

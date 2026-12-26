@@ -38,7 +38,11 @@ export async function GET(context) {
       pubDate: resolveWorksDate(work),
       link: `/works/${encodeSlugId(work.id)}/`,
       categories: ["works", ...(work.data.tags ?? [])],
-      content: worksContent(work.data.description, work.data.lpUrl),
+      content: worksContent(
+        work.data.description,
+        work.data.lpUrl,
+        work.data.repoUrl
+      ),
       customData: joinCustomData(
         work.data.lpUrl
           ? `<guid isPermaLink="false">works:${work.id}</guid>`

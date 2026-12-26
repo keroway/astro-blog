@@ -24,7 +24,11 @@ export async function GET(context) {
       link: `/works/${encodeSlugId(work.id)}/`,
       categories: work.data.tags,
       // link は作品詳細を指すため、LP へのリンクは本文で配信する
-      content: worksContent(work.data.description, work.data.lpUrl),
+      content: worksContent(
+        work.data.description,
+        work.data.lpUrl,
+        work.data.repoUrl
+      ),
       customData: joinCustomData(
         work.data.lpUrl
           ? `<guid isPermaLink="false">${work.id}</guid>`

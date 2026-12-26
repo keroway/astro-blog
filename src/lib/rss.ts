@@ -1,3 +1,5 @@
+import { isRepoOnly } from "./works-links";
+
 export const DC_NAMESPACE = { dc: "http://purl.org/dc/elements/1.1/" };
 
 function escapeXml(text: string): string {
@@ -15,8 +17,13 @@ export function dcCreator(name: string): string {
 }
 
 // content:encoded 用の HTML。これを本文として表示するリーダー向けに説明文も含める。
-export function worksContent(description: string, lpUrl: string): string {
-  return `<p>${escapeXml(description)}</p><p><a href="${escapeXml(lpUrl)}">LP を開く</a></p>`;
+export function worksContent(
+  description: string,
+  lpUrl: string,
+  repoUrl?: string
+): string {
+  const label = isRepoOnly(lpUrl, repoUrl) ? "Repository を開く" : "LP を開く";
+  return `<p>${escapeXml(description)}</p><p><a href="${escapeXml(lpUrl)}">${label}</a></p>`;
 }
 
 export function joinCustomData(
