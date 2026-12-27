@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { Resvg } from "@resvg/resvg-js";
 import satori from "satori";
+import { SITE_TAGLINE, SITE_TITLE } from "../src/consts.ts";
 
 const WIDTH = 1200;
 const HEIGHT = 630;
@@ -9,7 +10,6 @@ const COLORS = {
   bg: "#0B1B33",
   sand: "#D9B382",
   ink: "#E8EDF6",
-  inkDim: "#9AA6BD",
 } as const;
 
 const base = join(
@@ -45,7 +45,7 @@ const root = el(
   {
     display: "flex",
     flexDirection: "column",
-    justifyContent: "space-between",
+    justifyContent: "center",
     width: "100%",
     height: "100%",
     backgroundColor: COLORS.bg,
@@ -63,7 +63,7 @@ const root = el(
           fontWeight: 400,
           letterSpacing: "0.06em",
         },
-        "keroway.com"
+        SITE_TITLE
       ),
       el(
         "div",
@@ -73,36 +73,9 @@ const root = el(
           color: COLORS.ink,
           lineHeight: 1.4,
         },
-        "engineering + design"
+        SITE_TAGLINE
       ),
     ]),
-    el(
-      "div",
-      {
-        display: "flex",
-        alignItems: "center",
-        gap: 14,
-      },
-      [
-        el(
-          "div",
-          {
-            width: 4,
-            height: 28,
-            backgroundColor: COLORS.sand,
-            borderRadius: 2,
-          },
-          undefined,
-          "bar"
-        ),
-        el(
-          "div",
-          { fontSize: 22, color: COLORS.inkDim, letterSpacing: "0.08em" },
-          "personal tech blog",
-          "sub"
-        ),
-      ]
-    ),
   ]
 );
 

@@ -24,6 +24,7 @@
     "migrate-remote-images": "node --experimental-strip-types scripts/migrate-remote-images.ts",
     "backfill-alt-text": "node --experimental-strip-types scripts/backfill-alt-text.ts",
     "new-post": "node --experimental-strip-types scripts/new-post.ts",
+    "gen:og-default": "node --experimental-strip-types scripts/gen-og-default.ts",
     "test:e2e": "CRON_SECRET=ci-test-secret playwright test",
     "test:admin": "CI=1 PLAYWRIGHT_PORT=4335 playwright test tests/playwright/admin-smoke.spec.ts tests/playwright/admin-a11y.spec.ts tests/playwright/admin-editor.spec.ts",
     "test:lighthouse": "npx --yes @lhci/cli@0.14 autorun",
