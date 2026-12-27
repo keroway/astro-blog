@@ -76,6 +76,44 @@ describe("rss.xml / feed.xml の Dublin Core 名前空間", () => {
   });
 });
 
+describe("feed.xml の統合後の並び順 (#1347)", () => {
+  const site = new URL("https://www.keroway.com");
+
+  it("Blog と Works を混ぜて日付の降順に配信し、Works は updatedAt を優先する", async () => {
+    const work = (id: string, createdAt: string, updatedAt?: string) =>
+      ({
+        id,
+        collection: "works",
+        data: {
+          title: `作品 ${id}`,
+          description: `説明 ${id}`,
+          createdAt: new Date(createdAt),
+          updatedAt: updatedAt ? new Date(updatedAt) : undefined,
+          tags: [],
+          lpUrl: "https://example.com",
+        },
+      }) as never;
+    setMockCollection("blog", [
+      makeBlogEntry("post", { pubDate: new Date("2024-02-01") }),
+    ]);
+    setMockCollection("works", [
+      work("old", "2024-01-01"),
+      work("updated", "2023-01-01", "2024-03-01"),
+    ]);
+
+    const xml = await (await getFeedXml({ site } as never)).text();
+    const links = [...xml.matchAll(/<item>.*?<link>([^<]+)<\/link>/gs)].map(
+      (m) => m[1]
+    );
+
+    expect(links).toEqual([
+      "https://www.keroway.com/works/updated/",
+      "https://www.keroway.com/blog/post/",
+      "https://www.keroway.com/works/old/",
+    ]);
+  });
+});
+
 describe("著者名は <author> ではなく dc:creator で配信する (#1093)", () => {
   const site = new URL("https://www.keroway.com");
 
