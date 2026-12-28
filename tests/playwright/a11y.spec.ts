@@ -17,12 +17,12 @@ const PAGES = [
   { name: "blog post", path: "/blog/book-pragmatic-programmer/" },
   { name: "/works", path: "/works" },
   { name: "/about", path: "/about" },
-  { name: "/colophon", path: "/colophon" },
+  // 御朱印帳は data-reveal でフェードインするため、表示を確定させて解析する。
+  { name: "/colophon", path: "/colophon", reducedMotion: true },
 ];
 
-async function gotoStable(page: Page, path: string) {
-  // data-reveal のフェードイン途中を解析しないよう、表示を確定させる。
-  await page.emulateMedia({ reducedMotion: "reduce" });
+async function gotoStable(page: Page, path: string, reducedMotion = false) {
+  if (reducedMotion) await page.emulateMedia({ reducedMotion: "reduce" });
   // Astro 7 (Vite 8) triggers eager dependency optimization in dev mode,
   // which fires a Vite HMR reload that can destroy the JS context mid-axe analysis.
   // `networkidle` ensures the reload completes before analysis begins.
@@ -30,9 +30,9 @@ async function gotoStable(page: Page, path: string) {
 }
 
 test.describe("a11y smoke (light)", () => {
-  for (const { name, path } of PAGES) {
+  for (const { name, path, reducedMotion } of PAGES) {
     test(`${name} has no axe violations`, async ({ page }) => {
-      await gotoStable(page, path);
+      await gotoStable(page, path, reducedMotion);
       const results = await new AxeBuilder({ page }).analyze();
       expect(results.violations).toEqual([]);
     });
@@ -47,9 +47,9 @@ test.describe("a11y smoke (dark)", () => {
     });
   });
 
-  for (const { name, path } of PAGES) {
+  for (const { name, path, reducedMotion } of PAGES) {
     test(`${name} has no axe violations in dark theme`, async ({ page }) => {
-      await gotoStable(page, path);
+      await gotoStable(page, path, reducedMotion);
       await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
       const results = await new AxeBuilder({ page }).analyze();
       expect(results.violations).toEqual([]);
