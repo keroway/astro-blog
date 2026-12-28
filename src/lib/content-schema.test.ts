@@ -67,8 +67,20 @@ describe("CMS blog.tags の pattern", () => {
     expect(accepts(["読書", "a/.."])).toBe(false);
   });
 
+  it.each([".", ".."])('単独の "%s" は位置によらず拒否する', (dots) => {
+    expect(accepts([dots])).toBe(false);
+    expect(accepts([dots, "読書"])).toBe(false);
+    expect(accepts(["読書", dots, "Rust"])).toBe(false);
+    expect(accepts(["読書", dots])).toBe(false);
+  });
+
   it("複数の通常のタグは受け付ける", () => {
-    expect(accepts(["日本語", ".NET", "Node.js"])).toBe(true);
+    expect(accepts(["日本語", ".NET", "Node.js", "..."])).toBe(true);
+    expect(accepts(["読書", "a.", "...", ".."])).toBe(false);
+  });
+
+  it("未入力は受け付ける", () => {
+    expect(accepts([])).toBe(true);
   });
 });
 
