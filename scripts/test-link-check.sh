@@ -32,14 +32,14 @@ run_lychee() {
 for expect in ok bad-abs-page bad-abs-anchor bad-rel-page bad-rel-anchor; do
   root="$fixtures/$expect/client"
   if output="$(run_lychee "$root")"; then result=pass; else result=fail; fi
+  # 失敗が期待のケースは、引数ミス等ではなく狙った種類のリンク切れで落ちたことを確認する
   case "$expect" in
-    ok)
-      # 成功が期待のケースは、通ったことだけでなく 0 エラーであることまで見る
-      if [ "$result" = pass ]; then good=1; else good=0; fi ;;
-    *)
-      # 失敗が期待のケースは、引数ミス等ではなく「リンク切れ」で落ちたことを確認する
-      if [ "$result" = fail ] && printf '%s' "$output" | grep -qE 'File not found|Cannot find fragment'; then good=1; else good=0; fi ;;
+    ok) want_result=pass; want_reason='' ;;
+    *-page) want_result=fail; want_reason='File not found' ;;
+    *-anchor) want_result=fail; want_reason='Cannot find fragment' ;;
   esac
+  good=0
+  if [ "$result" = "$want_result" ] && [[ "$output" == *"$want_reason"* ]]; then good=1; fi
   if [ "$good" = 1 ]; then
     echo "ok   $expect (lychee: $result)"
   else
