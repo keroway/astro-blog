@@ -216,7 +216,7 @@ flowchart TD
     M --> V["Vercel 本番デプロイ（SSG）"]
 ```
 
-ローカルでは `pnpm run test:unit` / `ASTRO_DEV_BACKGROUND=0 pnpm run test:e2e` のほか、build 済み `dist/` を対象に `pnpm run test:lighthouse` / `pnpm run test:links` で CI 専用ジョブも再現できます。
+ローカルでは `pnpm run test:unit` / `pnpm run test:e2e` のほか、build 済み `dist/` を対象に `pnpm run test:lighthouse` / `pnpm run test:links` で CI 専用ジョブも再現できます。
 
 Lighthouse CI の閾値（`lighthouserc.cjs`）は accessibility / best-practices / seo は `error`（品質ゲート）ですが、performance は `warn`（監視値）です。共有 runner の負荷変動で performance スコアだけノイズが大きく、error にすると実装に問題がなくてもジョブが赤くなる意図的な運用判断です。回帰の検知は `lhci-reports` artifact を確認して行います。
 

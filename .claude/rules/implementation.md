@@ -45,7 +45,7 @@ C6. **CI と Vercel の整合は「ツール経路一致」ではなく「バー
    - Vercel (`vercel.json`) は意図的に corepack 経路 (`corepack pnpm install` / `corepack pnpm run build`)。
    - 両者は `package.json` の `packageManager: pnpm@<version>` で同じ pnpm バージョンを取得する。**経路を無理に揃える変更を提案しない。** 過去 PR #44 で揃えようとして corepack 署名検証エラーに当たった経緯あり。
 
-C7. **`astro dev` は AI エージェント検出時に自動で background 化する (Astro 7)。** Playwright の webServer が「早期終了」と誤認して落ちるため、エージェントセッションからの E2E は `ASTRO_DEV_BACKGROUND=0` を付けて実行する。残留デーモンは `pnpm exec astro dev status` / `astro dev stop` で扱う。
+C7. **`astro dev` は AI エージェント検出時に自動で background 化する (Astro 7)。** Playwright の webServer が「早期終了」と誤認して落ちるため、`playwright.config.ts` の `webServer.env` で `ASTRO_DEV_BACKGROUND=0` を渡している（実行時に付ける必要はない）。残留デーモンは `pnpm exec astro dev status` / `astro dev stop` で扱う。
 
 ---
 
@@ -69,7 +69,7 @@ E1. **`pnpm run lint`** — Biome lint + format check (= `biome ci`。CI の `li
 E2. **`pnpm run test:unit`** — vitest (CI の `unit` ジョブと一致)。
 E3. **`pnpm exec astro check`** — typecheck (CI の `typecheck` ジョブと一致)。
 E4. **`pnpm exec astro build`** — schema 違反と build 時エラーを surface (CI の `build` ジョブと一致、`pnpm run build` ではなく `astro build` 直叩き)。
-E5. **`ASTRO_DEV_BACKGROUND=0 pnpm run test:e2e`** — E2E (CI の `test` ジョブ相当、`CRON_SECRET` を CI と同値でセット)。ポートはローカルでは空きポート自動採番 (CI は 4335 固定)。明示したいときは `PLAYWRIGHT_PORT`。
+E5. **`pnpm run test:e2e`** — E2E (CI の `test` ジョブ相当、`CRON_SECRET` を CI と同値でセット)。ポートはローカルでは空きポート自動採番 (CI は 4335 固定)。明示したいときは `PLAYWRIGHT_PORT`。
 E6. **目視確認** — 1280 / 768 / 375 の 3 解像度で実画面を確認。
 
 `/ship-check` で E1〜E5 を順に走らせられる (CI の Lighthouse / Link check はローカル対象外)。**スキップ厳禁。**

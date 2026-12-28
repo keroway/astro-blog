@@ -11,7 +11,7 @@ paths:
 
 CLAUDE.md を補完するパス限定ルール。矛盾があれば CLAUDE.md を正とする。
 
-**Astro 7 の dev 自動 background 化:** Astro 7 は AI コーディングエージェントを検出すると `astro dev` を自動でデタッチした background プロセスとして起動する (lock file: `.astro/dev.json`)。Playwright の webServer がこれを「早期終了」と誤認して落ちるため、エージェントセッションからの E2E 実行は `ASTRO_DEV_BACKGROUND=0` を付ける。残留デーモンは `pnpm exec astro dev status` / `astro dev stop` で確認・停止。
+**Astro 7 の dev 自動 background 化:** Astro 7 は AI コーディングエージェントを検出すると `astro dev` を自動でデタッチした background プロセスとして起動する (lock file: `.astro/dev.json`)。Playwright の webServer がこれを「早期終了」と誤認して落ちるため、`playwright.config.ts` の `webServer.env` で `ASTRO_DEV_BACKGROUND=0` を渡している（E2E の実行時に付ける必要はない）。残留デーモンは `pnpm exec astro dev status` / `astro dev stop` で確認・停止。
 
 **Dev サーバー (portless):** `pnpm dev` / `pnpm start` は [portless](https://github.com/vercel-labs/portless) 経由で `astro dev` を起動し、固定ポート 4321 ではなく `https://keroway.localhost` で配信する (内部はランダムポート割当でポート競合が消える)。HTTPS 構成のため**初回のみ** CA 信頼登録と 443 バインドで sudo 昇格が走る (`portless trust` / proxy 起動)。proxy は port 443 の常駐デーモンで、プロジェクト横断の共有ルーター。セッション終了時の停止は SessionEnd hook (`.claude/README.md` 参照) が担い、`astro dev` 本体だけを止めて proxy は残す。portless を使わず素の `astro dev` を 4321 で動かしたいときは `pnpm dev:astro`。
 

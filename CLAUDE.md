@@ -38,7 +38,7 @@ pnpm run preview
 pnpm run test:unit
 
 # Playwright E2E tests (CRON_SECRET を CI と同値でセットする正規経路)
-ASTRO_DEV_BACKGROUND=0 pnpm run test:e2e
+pnpm run test:e2e
 
 # Type check only
 pnpm exec astro check
