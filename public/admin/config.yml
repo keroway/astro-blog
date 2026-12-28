@@ -80,7 +80,7 @@ collections:
         field: draft
         pattern: true
       - name: published
-        label: 公開済みのみ
+        label: 下書き以外（予約を含む）
         field: draft
         pattern: false
     view_groups:

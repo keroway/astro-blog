@@ -95,6 +95,24 @@ describe("CMS blog.draft の既定値", () => {
 });
 
 // ──────────────────────────────────────────────────────────────────
+// Blog 一覧フィルターの表示名
+// ──────────────────────────────────────────────────────────────────
+describe("CMS blog の published フィルター", () => {
+  // draft だけで絞るので pubDate が先の予約記事も含む。「公開済み」とは名乗らない。
+  it("表示名が条件 (draft: false) と一致する", () => {
+    const col = getCollection("blog") as unknown as {
+      view_filters: Array<{ name: string }>;
+    };
+    expect(col.view_filters.find((f) => f.name === "published")).toEqual({
+      name: "published",
+      label: "下書き以外（予約を含む）",
+      field: "draft",
+      pattern: false,
+    });
+  });
+});
+
+// ──────────────────────────────────────────────────────────────────
 // Blog カテゴリの同期テスト
 // ──────────────────────────────────────────────────────────────────
 describe("CMS blog.category と BLOG_CATEGORIES の同期", () => {
