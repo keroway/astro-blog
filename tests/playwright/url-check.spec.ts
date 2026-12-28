@@ -344,9 +344,10 @@ test.describe("URL compatibility check", () => {
     const blogDir = join(process.cwd(), "dist", "client", "blog");
     const robotsIn = (file: string) => {
       const [head] = readFileSync(file, "utf8").split("</head>");
-      return [...head.matchAll(/<meta name="robots" content="([^"]*)"/g)].map(
-        (m) => m[1]
-      );
+      // 属性の順序に依存せず、meta タグ単位で name と content を読む
+      return [...head.matchAll(/<meta\s[^>]*>/g)]
+        .filter(([tag]) => /\sname="robots"/.test(tag))
+        .map(([tag]) => /\scontent="([^"]*)"/.exec(tag)?.[1] ?? "");
     };
 
     expect(
