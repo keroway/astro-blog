@@ -67,6 +67,9 @@ export default defineConfig({
     {
       command: `npx astro dev --host ${HOST} --port ${PORT}`,
       env: {
+        // Astro 7 は AI エージェントを検出すると dev を background 化し、webServer が
+        // 早期終了と誤認する。呼び出し側に環境変数を求めず、ここで無効にする。
+        ASTRO_DEV_BACKGROUND: "0",
         CRON_SECRET: process.env.CRON_SECRET ?? "",
         VERCEL_DEPLOY_HOOK_URL: HOOK_URL,
       },

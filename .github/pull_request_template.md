@@ -19,7 +19,7 @@
 - [ ] `pnpm run test:unit` — unit テスト（vitest）
 - [ ] `pnpm exec astro check` — typecheck
 - [ ] `pnpm exec astro build` — schema / build エラー
-- [ ] `ASTRO_DEV_BACKGROUND=0 pnpm run test:e2e` — E2E（Playwright）
+- [ ] `pnpm run test:e2e` — E2E（Playwright）
 - [ ] 1280 / 768 / 375 の 3 解像度で目視確認（ビジュアル変更時）
 
 ## スクリーンショット

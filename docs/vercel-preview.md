@@ -51,7 +51,7 @@ Sveltia CMS は静的 SPA のため、CMS 用のサーバーサイド env は Pr
 
 このリポジトリは **public** なので、ローカルに平文の `.env` を置きっぱなしにしない運用とする (#599)。
 
-- 通常の `pnpm run dev` / `ASTRO_DEV_BACKGROUND=0 pnpm run test:e2e` は env ファイルなしで動く。
+- 通常の `pnpm run dev` / `pnpm run test:e2e` は env ファイルなしで動く。
   `CRON_SECRET` が未設定のとき `/api/trigger-build` は dev では認証をスキップし (`src/pages/api/trigger-build.ts`)、
   E2E は `pnpm run test:e2e` 自体が `CRON_SECRET=ci-test-secret` を渡す (`package.json`)。
 - `/api/trigger-build` を実値で動作確認したいときだけ、Vercel の Development 環境に

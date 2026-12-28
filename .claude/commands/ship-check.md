@@ -36,10 +36,10 @@ CI 7 ジョブのうちローカル再現可能な 5 つ (lint / unit / typechec
    pnpm exec astro build
    ```
 
-5. **E2E (Playwright)** — `test:e2e` は CI と同じ `CRON_SECRET` をセットする。`ASTRO_DEV_BACKGROUND=0` は Astro 7 の dev 自動 background 化 (AI エージェント検出時) のオプトアウトで、付けないと webServer が早期終了扱いで落ちる。ポートはローカルでは空きポート自動採番 (CI は 4335 固定)、明示したいときは `PLAYWRIGHT_PORT`
+5. **E2E (Playwright)** — `test:e2e` は CI と同じ `CRON_SECRET` をセットする。Astro 7 の dev 自動 background 化 (AI エージェント検出時) は `playwright.config.ts` 側で無効にしている。ポートはローカルでは空きポート自動採番 (CI は 4335 固定)、明示したいときは `PLAYWRIGHT_PORT`
 
    ```bash
-   ASTRO_DEV_BACKGROUND=0 pnpm run test:e2e
+   pnpm run test:e2e
    ```
 
 ## 失敗時の対応ルール
@@ -62,7 +62,7 @@ CI 7 ジョブのうちローカル再現可能な 5 つ (lint / unit / typechec
 `$ARGUMENTS` を受け取った場合は、それを特定のテストに絞るためのフィルタとして 5 番ステップ (Playwright) に渡す:
 
 ```bash
-ASTRO_DEV_BACKGROUND=0 pnpm run test:e2e $ARGUMENTS
+pnpm run test:e2e $ARGUMENTS
 ```
 
 引数なしのときは全体を回す。
