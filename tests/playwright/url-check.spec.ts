@@ -338,4 +338,33 @@ test.describe("URL compatibility check", () => {
     expect(locs.some((u) => /\/blog\/$/.test(u))).toBe(true);
     expect(locs.filter((u) => /\/blog\/\d+\/?$/.test(u))).toEqual([]);
   });
+
+  // #1361: noindex は 2 ページ目以降だけに付ける
+  test("only paginated blog lists after the first are noindex", () => {
+    const blogDir = join(process.cwd(), "dist", "client", "blog");
+    const robotsIn = (file: string) => {
+      const [head] = readFileSync(file, "utf8").split("</head>");
+      return [...head.matchAll(/<meta name="robots" content="([^"]*)"/g)].map(
+        (m) => m[1]
+      );
+    };
+
+    expect(
+      robotsIn(join(blogDir, "index.html")).filter((c) =>
+        c.includes("noindex")
+      ),
+      "/blog/ must not be noindex"
+    ).toEqual([]);
+
+    const laterPages = readdirSync(blogDir).filter((name) =>
+      /^\d+$/.test(name)
+    );
+    expect(laterPages).toContain("2");
+    for (const name of laterPages) {
+      expect(
+        robotsIn(join(blogDir, name, "index.html")),
+        `/blog/${name}/`
+      ).toEqual(["noindex, follow"]);
+    }
+  });
 });
