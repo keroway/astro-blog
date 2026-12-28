@@ -17,9 +17,12 @@ const PAGES = [
   { name: "blog post", path: "/blog/book-pragmatic-programmer/" },
   { name: "/works", path: "/works" },
   { name: "/about", path: "/about" },
+  { name: "/colophon", path: "/colophon" },
 ];
 
 async function gotoStable(page: Page, path: string) {
+  // data-reveal のフェードイン途中を解析しないよう、表示を確定させる。
+  await page.emulateMedia({ reducedMotion: "reduce" });
   // Astro 7 (Vite 8) triggers eager dependency optimization in dev mode,
   // which fires a Vite HMR reload that can destroy the JS context mid-axe analysis.
   // `networkidle` ensures the reload completes before analysis begins.

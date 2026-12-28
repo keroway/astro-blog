@@ -23,7 +23,7 @@ const stations = [
     <ul class="stamp-book__grid" aria-label="朱印の取得状況">
       {stations.map((station) => (
         <li class="stamp-book__item" data-stamp-id={station.id}>
-          <span class="stamp-book__seal" aria-hidden="true">K</span>
+          <span class="stamp-book__seal" aria-hidden="true"></span>
           <span class="stamp-book__label">{station.label}</span>
           <span class="stamp-book__state" data-stamp-state>未取得</span>
         </li>
@@ -83,12 +83,20 @@ const stations = [
     padding: var(--kw-space-3);
     border: 1px dashed var(--kw-rule-soft);
     border-radius: var(--kw-radius-md);
-    opacity: 0.45;
   }
 
   .stamp-book__item.is-collected {
-    opacity: 1;
     border-color: var(--kw-accent);
+  }
+
+  /* 未取得の薄さは装飾の朱印に限る。項目全体を薄くすると文字が 4.5:1 を割る (#1357) */
+  .stamp-book__item:not(.is-collected) .stamp-book__seal {
+    opacity: 0.45;
+  }
+
+  /* 装飾の文字は本文にしない (コントラスト要件の対象外) */
+  .stamp-book__seal::before {
+    content: "K";
   }
 
   .stamp-book__seal {
