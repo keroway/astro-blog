@@ -168,7 +168,7 @@ collections:
         required: false
         media_folder: /src/assets/content/blog
         public_folder: /src/assets/content/blog
-        hint: 記事カードのサムネイル画像。16:9 の画像を推奨します。
+        hint: トップページの最新記事（先頭の 1 件）と記事詳細に表示します。ブログ一覧は画像なしの行表示です。16:9 の画像を推奨します。
 
       - label: SNS シェア画像（任意）
         name: ogImage
