@@ -412,6 +412,25 @@ test.describe("Basic site functionality", () => {
     });
   }
 
+  test("works body keeps space between consecutive paragraphs", async ({
+    page,
+  }) => {
+    await page.goto("/works/reflectorbit/");
+    const gaps = await page
+      .locator(".work-entry__content p + p")
+      .evaluateAll((paragraphs) =>
+        paragraphs.map(
+          (p) =>
+            p.getBoundingClientRect().top -
+            (p.previousElementSibling?.getBoundingClientRect().bottom ?? 0)
+        )
+      );
+    expect(gaps.length).toBeGreaterThan(0);
+    for (const gap of gaps) {
+      expect(gap).toBeGreaterThan(0);
+    }
+  });
+
   test("works cards label the external link by destination", async ({
     page,
   }) => {
