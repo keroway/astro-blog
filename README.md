@@ -14,7 +14,7 @@
 ## 主な特徴
 
 - Works（制作物紹介）と Blog（技術記事）を統合したポートフォリオ構成
-- 日本語を含む記事スラッグを自動 URL エンコードして、Vercel などのホスティングでも安全に配信
+- 記事のファイル名をそのまま URL にし、公開する記事は命名規則（[ADR 0010](./docs/adr/0010-blog-slug-normalization.md)、英小文字・数字・ハイフンのみ）をビルドで検査
 - 16:9 のサムネイル比率で統一したレスポンシブなカードグリッド表示とホバーインタラクション
 - Astro Content Collections による Markdown/Markdoc 記事管理と型チェック
 - [Sveltia CMS](https://sveltiacms.app/) による Git ベースの管理（CMS）UI（`@sveltia/cms` npm パッケージからバンドルしたクライアントサイド SPA）
@@ -111,6 +111,7 @@ flowchart TD
 ```
 
 - 記事は `src/content/blog/` に配置し、frontmatter で `title`, `pubDate`, `description`, `category`（任意）, `heroImage`（任意）, `draft`（任意）などを指定します。
+- 公開するファイル名（= URL）は英小文字・数字・ハイフンのみで、先頭と末尾にハイフンは使えません。blog は `tags` と数字だけの名前も使えません。下書き（`draft: true`）の blog はこの検査の対象外ですが、works には下書きの例外がありません。詳細は [CMS 執筆ガイド](./docs/cms-authoring.md) を参照してください。
 - 制作物紹介は `src/content/works/` に配置し、`title`, `description`, `status`（`active` / `archived` / `wip`）, `repoUrl`, `lpUrl`, `demoUrl`, `tags`, `createdAt`, `featured` などを frontmatter で管理します。
 - 一覧ページはカード UI で、frontmatter の `heroImage` と `category` を活用します。画像のアスペクト比は CSS の `aspect-ratio` で固定されます。
 - トップページは `getCollection('blog')` で最新記事を自動取得して表示するため、新規記事を追加するとホームも自動で更新されます。
@@ -221,7 +222,7 @@ flowchart TD
 Lighthouse CI の閾値（`lighthouserc.cjs`）は accessibility / best-practices / seo は `error`（品質ゲート）ですが、performance は `warn`（監視値）です。共有 runner の負荷変動で performance スコアだけノイズが大きく、error にすると実装に問題がなくてもジョブが赤くなる意図的な運用判断です。回帰の検知は `lhci-reports` artifact を確認して行います。
 
 - CI の pnpm は `pnpm/action-setup@v6`（pnpm 公式推奨経路）、Vercel は `vercel.json` で corepack 経路を使用します。両者は `package.json` の `packageManager`（`pnpm@<version>`）で同じバージョンを取得するため、経路が違っても挙動は揃います。
-- Vercel は Astro の静的生成結果（`dist/`）を自動デプロイします。日本語スラッグを含む URL は `encodeURIComponent` 済みのパスを使用しているため、ミドルウェアの失敗なく動作します。
+- Vercel は Astro の静的生成結果（`dist/`）を自動デプロイします。過去の日本語を含む旧 URL は、`vercel.json` のリダイレクトで現行の URL へ転送します（対応表は [docs/adr/0010-slug-mapping.tsv](./docs/adr/0010-slug-mapping.tsv)）。
 
 ## 依存関係の管理
 
