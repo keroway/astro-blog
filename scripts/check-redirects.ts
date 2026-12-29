@@ -48,9 +48,11 @@ for (const [oldId, newSlug] of changed) {
 
   // 括弧を除いた別名が同じ記事へ転送されないこと
   if (/[()]/.test(path)) {
-    const alias = `${path.replace(/[()]/g, "")}/`;
-    const { location } = await get(alias);
-    if (location === expected) failures.push(`${alias}: 誤って一致`);
+    const alias = path.replace(/[()]/g, "");
+    for (const source of [alias, `${alias}/`]) {
+      const { location } = await get(source);
+      if (location === expected) failures.push(`${source}: 誤って一致`);
+    }
   }
 }
 

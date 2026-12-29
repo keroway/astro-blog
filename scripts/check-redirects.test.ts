@@ -17,11 +17,21 @@ for (const line of readFileSync("docs/adr/0010-slug-mapping.tsv", "utf8").split(
   redirects.set(`${path}/`, destination);
 }
 
+// 括弧を除いた別名 (末尾スラッシュなし) → 本来の記事の転送先
+const aliases = new Map<string, string>();
+for (const [path, destination] of redirects) {
+  if (path.endsWith("/") || !/[()]/.test(path)) continue;
+  aliases.set(path.replace(/[()]/g, ""), destination);
+}
+
 /** toLocation で Location の書き方を差し替えて CLI を実行し、終了コードを返す */
-const run = async (toLocation: (destination: string) => string) => {
+const run = async (
+  toLocation: (destination: string) => string,
+  table = redirects
+) => {
   vi.resetModules();
   vi.stubGlobal("fetch", async (url: URL) => {
-    const destination = redirects.get(url.pathname);
+    const destination = table.get(url.pathname);
     return destination
       ? new Response(null, {
           status: 308,
@@ -62,4 +72,24 @@ describe("check-redirects の Location 解決", () => {
   ])("%s は成功にする", async (_label, toLocation) => {
     expect(await run(toLocation)).toEqual({ code: 0, failures: 0 });
   });
+});
+
+describe("check-redirects の括弧を除いた別名", () => {
+  it.each([
+    ["なし", ""],
+    ["あり", "/"],
+  ])(
+    "末尾スラッシュ%sの別名が該当記事へ転送されたら失敗にする",
+    async (_label, suffix) => {
+      expect(aliases.size).toBeGreaterThan(0);
+      const table = new Map(redirects);
+      for (const [alias, destination] of aliases) {
+        table.set(`${alias}${suffix}`, destination);
+      }
+      expect(await run((destination) => destination, table)).toEqual({
+        code: 1,
+        failures: aliases.size,
+      });
+    }
+  );
 });
