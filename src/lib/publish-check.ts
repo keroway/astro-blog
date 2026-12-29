@@ -47,6 +47,9 @@ export function findPublishProblems(
   // now とビルドの間に公開時刻を迎えた記事は、出ていても出ていなくてもよい。
   const allowedUntil = builtAt > now ? builtAt : now;
   for (const post of posts) {
+    // 予約名の URL はタグ一覧やページ送りで、記事は公開できない。
+    // 条件は content-slug.ts の isReservedBlogSlug と揃える。
+    if (/^(tags|[0-9]+)$/.test(post.slug)) continue;
     const hidden = post.draft || post.pubDate > allowedUntil;
     if (hidden && paths.has(`/blog/${post.slug}/`)) {
       problems.push(`非公開の記事が出ている: ${post.slug}`);

@@ -69,6 +69,20 @@ describe("findPublishProblems", () => {
     ]);
   });
 
+  it("予約名の下書きは、同じ URL の一覧ページと取り違えない", () => {
+    const reserved = [
+      post("tags", "2026-01-01", true),
+      post("2", "2026-01-01", true),
+    ];
+    expect(
+      findPublishProblems(
+        [...posts, ...reserved],
+        production(["today", "old", "tags", "2"]),
+        { now }
+      )
+    ).toEqual([]);
+  });
+
   it("since より前のビルドは反映済みにしない", () => {
     const stale = production(["today", "old"], "2026-12-14T00:18:00Z");
     expect(findPublishProblems(posts, stale, { now, since: now })).toEqual([
