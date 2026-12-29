@@ -489,8 +489,8 @@ const breadcrumbSchema = {
       grid-column: 2;
       grid-row: 1;
       position: sticky;
-      top: clamp(var(--kw-space-6), 3vw, var(--kw-space-8));
-      max-height: calc(100vh - 5rem);
+      top: calc(var(--kw-header-height) + var(--kw-space-6));
+      max-height: calc(100vh - var(--kw-header-height) - 2 * var(--kw-space-6));
       overflow-y: auto;
     }
   }

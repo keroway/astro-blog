@@ -266,6 +266,7 @@ works エントリのステータス表示に使用する 3種。
 | `--kw-rail-width` | `64px` | 縦書きレール幅 |
 | `--kw-content-max` | `1100px` | コンテンツ最大幅 |
 | `--kw-prose-max` | `72ch` | プロースエリア最大幅 |
+| `--kw-header-height` | `93px`（640px 以下 `77px`、480px 以下 `69px`） | 固定ヘッダーの高さ。固定要素の `top` と `scroll-padding-top` が参照する |
 
 ---
 
