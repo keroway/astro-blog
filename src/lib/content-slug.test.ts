@@ -117,7 +117,9 @@ describe("src/content のファイル名", () => {
       const dir = `src/content/${collection}`;
       const entries = listContentFiles(dir).map((file) => {
         const source = readFileSync(`${dir}/${file}`, "utf8");
-        const data = parse(extractFrontmatterYaml(source) ?? "") ?? {};
+        // Astro の YAML 解釈に合わせてマージキー (<<) を展開する
+        const yaml = extractFrontmatterYaml(source) ?? "";
+        const data = parse(yaml, { merge: true }) ?? {};
         return { file, data };
       });
       expect(entries.length).toBeGreaterThan(0);
