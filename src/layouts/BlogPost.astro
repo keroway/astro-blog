@@ -385,6 +385,8 @@ const breadcrumbSchema = {
     position: absolute;
     top: var(--kw-space-2);
     right: var(--kw-space-2);
+    /* 本文の `* + *` 向け上余白がボタンにも当たるので打ち消す (#1385) */
+    margin: 0;
     font-family: var(--kw-font-mono);
     font-size: var(--kw-fs-mono-xs);
     color: var(--kw-fg-muted);
@@ -415,6 +417,7 @@ const breadcrumbSchema = {
   }
   .post__content :global(.code-block__status) {
     position: absolute;
+    margin: 0;
     width: 1px;
     height: 1px;
     overflow: hidden;
