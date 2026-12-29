@@ -50,7 +50,8 @@ pnpm run dev
 
 - 開発サーバー: <https://keroway.localhost>（`pnpm run dev` は portless 経由。初回のみ HTTPS proxy 用に sudo 昇格）。素の `astro dev`（<http://localhost:4321>）は `pnpm run dev:astro`
 - 本番ビルド: `pnpm run build`（`astro check && astro build`）
-- ビルドのローカル確認: `pnpm run preview`
+- ビルドのローカル確認: `pnpm run build` の後に `pnpm run preview`（<http://localhost:4173>）。`@astrojs/vercel` が `astro preview` に対応していないため、静的ページ（`dist/client`）だけを Python 3 で配信します。`vercel.json` のリダイレクトとヘッダー、404 ページ、`/api/trigger-build` は再現しません。API は `pnpm run test:e2e` で、リダイレクトとヘッダーは Vercel の Preview で確認します
+- 全 E2E: `pnpm run build` の後に `pnpm run test:e2e`。サイトマップや検索インデックスの検査がビルド成果物（`dist/client`）を読むためです。CI では Build ジョブの成果物を取得して実行します
 
 > リポジトリに `.npmrc` は同梱しない (以前は npmmirror を指す `.npmrc` があり、CI / Vercel / Dependabot まで第三者ミラー経由になっていたため #695 で撤去)。npm レジストリへのアクセス制限がある環境では、`npm_config_registry` / `COREPACK_NPM_REGISTRY` を環境変数で与えるか、gitignore 済みの `.npmrc` をローカルに置いてください。
 
@@ -217,7 +218,7 @@ flowchart TD
     M --> V["Vercel 本番デプロイ（SSG）"]
 ```
 
-ローカルでは `pnpm run test:unit` / `pnpm run test:e2e` のほか、build 済み `dist/` を対象に `pnpm run test:lighthouse` / `pnpm run test:links` で CI 専用ジョブも再現できます。
+ローカルでは `pnpm run test:unit` のほか、build 済み `dist/` がある状態で `pnpm run test:e2e` を実行できます。同じく `pnpm run test:lighthouse` / `pnpm run test:links` で CI 専用ジョブも再現できます。
 
 Lighthouse CI の閾値（`lighthouserc.cjs`）は accessibility / best-practices / seo は `error`（品質ゲート）ですが、performance は `warn`（監視値）です。共有 runner の負荷変動で performance スコアだけノイズが大きく、error にすると実装に問題がなくてもジョブが赤くなる意図的な運用判断です。回帰の検知は `lhci-reports` artifact を確認して行います。
 

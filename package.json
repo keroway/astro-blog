@@ -9,7 +9,7 @@
     "start": "portless run --name keroway astro dev",
     "dev:astro": "astro dev",
     "build": "astro check && astro build",
-    "preview": "astro preview",
+    "preview": "python3 -m http.server 4173 --bind 127.0.0.1 --directory dist/client",
     "astro": "astro",
     "lint": "biome ci .",
     "format": "biome format --write .",

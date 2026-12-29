@@ -31,13 +31,14 @@ pnpm run dev:astro
 # Production build (includes type checking)
 pnpm run build     # Runs: astro check && astro build
 
-# Preview production build locally
+# Preview production build locally (要 build 済み dist/。静的ページのみを http://localhost:4173 で配信。
+# Vercel adapter は astro preview 非対応。API は test:e2e、リダイレクト/ヘッダーは Vercel Preview で確認)
 pnpm run preview
 
 # Unit tests (vitest)
 pnpm run test:unit
 
-# Playwright E2E tests (CRON_SECRET を CI と同値でセットする正規経路)
+# Playwright E2E tests (要 build 済み dist/。CRON_SECRET を CI と同値でセットする正規経路)
 pnpm run test:e2e
 
 # Type check only
