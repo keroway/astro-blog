@@ -294,14 +294,15 @@ const breadcrumbSchema = {
     border-radius: var(--kw-radius-md);
     padding: var(--kw-space-8);
   }
+  /* 段落の既定余白を消す。下の隣接余白と同じ詳細度にして、先に書くことで上書きさせる (#1386) */
+  .work-entry__content :global(:where(p)) {
+    margin: 0;
+  }
   .work-entry__content :global(:where(* + *)) {
     margin-block-start: clamp(var(--kw-space-5), 3vw, var(--kw-space-8));
   }
   .work-entry__content :global(h2) {
     font-size: var(--kw-fs-h2);
-  }
-  .work-entry__content :global(p) {
-    margin: 0;
   }
   /* 本文中のリンクは色だけでは地の文と見分けにくいため、下線を付ける (WCAG 1.4.1, #1358) */
   .work-entry__content :global(:is(p, li) a) {
