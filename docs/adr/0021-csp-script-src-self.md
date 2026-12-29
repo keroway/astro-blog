@@ -34,6 +34,7 @@
 - Astro が小さいスクリプトを HTML に展開しないよう、`vite.build.assetsInlineLimit` を **JS だけ** `false` にする関数形式にする（それ以外は `undefined` = 既定の 4KB 判定）。`0` にすると CSS まで外部化されて `<link rel="stylesheet">` が増える（トップで 4→8 を実測）。
 - `vercel.json` の CSP: `script-src 'self' 'inline-speculation-rules'`、`base-uri 'self'`、`object-src 'none'`、`form-action 'self'`。
   - `'inline-speculation-rules'` は `type="speculationrules"` のインラインブロック（#474 の prerender）だけを許可するキーワードで、実行可能な JavaScript は許可しない（[MDN](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/script-src)）。
+  - **更新 (2026-12-30, #1396):** `speculationrules` と `'inline-speculation-rules'` は撤去した。ClientRouter がリンク遷移を同じ文書内で処理するため、prerender 済みの文書が使われないことを実測で確認した。ClientRouter を外すときに再検討する。
   - JSON-LD（`application/ld+json`）は実行されないデータブロックなので `script-src` の対象外。変更しない。
 - **`style-src 'unsafe-inline'` は対象外で維持する。** Shiki のインライン style と Astro Fonts / コンポーネントスコープの `<style>` が必要。スクリプトより攻撃面が小さい。
 - 回帰テスト（`tests/playwright/csp-config.spec.ts`）で次を固定する。`vercel.json` の `script-src` に `'unsafe-inline'` が無いこと、`base-uri` / `object-src` / `form-action` があること、**ビルド済み HTML に実行されるインラインスクリプトが無いこと**。dev サーバーは CSP ヘッダーを適用せず、dev ではインライン展開もされないため、ビルド済み HTML を直接検査しないと「CSP を締めたら本番だけ壊れる」ことに気付けない。

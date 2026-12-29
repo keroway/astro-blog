@@ -81,7 +81,7 @@ const initStampRally = (): void => {
   if (unsaved) unsaved.hidden = !saveFailed;
 };
 
-// speculationrules による prerender 中は、まだ訪問していないので朱印を付けない。
+// ブラウザがアドレスバーなどから prerender している間は、まだ訪問していないので朱印を付けない。
 // 表示に切り替わった時点で 1 回だけ付ける (#1376)
 const visit = (): void => {
   if (document.prerendering) return;

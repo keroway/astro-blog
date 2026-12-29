@@ -159,12 +159,11 @@ test.describe("Plan 002: CSP enforce mode regression", () => {
       "script-src に 'unsafe-inline' が復活している — インラインスクリプトを外部化したまま維持すること (ADR 0021)"
     ).not.toContain("'unsafe-inline'");
     expect(tokens, "script-src が 'self' を許可していない").toContain("'self'");
-    // BaseHead.astro の <script type=\"speculationrules\"> (#474) を許可するキーワード。
-    // 実行可能な JavaScript は許可しない (speculationrules ブロックのみ)。
+    // speculationrules は ClientRouter の遷移で使われないため撤去した (#1396)。
     expect(
       tokens,
-      "'inline-speculation-rules' が無い — Speculation Rules の prerender が CSP で止まる"
-    ).toContain("'inline-speculation-rules'");
+      "不要な 'inline-speculation-rules' が復活している"
+    ).not.toContain("'inline-speculation-rules'");
   });
 
   for (const [directive, value] of [
@@ -195,14 +194,13 @@ test.describe("Plan 002: CSP enforce mode regression", () => {
  *
  * 許可するインライン <script> は、実行されないデータブロックだけ:
  *   - type="application/ld+json" (JSON-LD。CSP の対象外)
- *   - type="speculationrules" ('inline-speculation-rules' で許可)
  *
  * Astro は小さいバンドル済みスクリプトを HTML へインライン展開するので、
  * astro.config.mjs の vite.build.assetsInlineLimit で JS のインライン化を止めている。
  */
 test.describe("#820: built HTML has no executable inline scripts", () => {
   const distDir = join(process.cwd(), "dist", "client");
-  const DATA_BLOCK_TYPES = new Set(["application/ld+json", "speculationrules"]);
+  const DATA_BLOCK_TYPES = new Set(["application/ld+json"]);
 
   test("every inline <script> in dist/client is a non-executing data block", () => {
     expect(
