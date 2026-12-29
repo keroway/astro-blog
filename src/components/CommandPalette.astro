@@ -139,7 +139,7 @@ const works = await getSortedWorks();
         `${item.title} ${item.note}`.toLowerCase().includes(query.toLowerCase())
       ),
       ...matchWorks(query),
-    ];
+    ].slice(0, 8); // Pagefind 失敗時はこの配列をそのまま返すので、ここで上限をかける (#1375)。
     // 読み込み・初期化・search / data のいずれの失敗も固定せず、次の入力で再試行する (#848, #1062)。
     try {
       const pagefindPath = '/pagefind/pagefind.js';

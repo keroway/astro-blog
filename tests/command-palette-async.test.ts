@@ -298,6 +298,28 @@ describe("#1080 CommandPalette の0件通知", () => {
   });
 });
 
+describe("#1375 CommandPalette の作品候補の上限", () => {
+  it("検索に失敗したときも候補は8件までにする", async () => {
+    const { type, results, window } = setup({
+      init: async () => {},
+      search: async () => {
+        throw new Error("boom");
+      },
+    });
+    const template = window.document.getElementById("command-palette-works");
+    if (!template) throw new Error("作品候補の template が見つからない");
+    template.innerHTML = Array.from(
+      { length: 10 },
+      (_, i) => `<a href="/works/w${i}/">zzzz-work-${i}</a>`
+    ).join("");
+
+    type("zzzz-work");
+    await flush();
+
+    expect(results?.children.length).toBe(8);
+  });
+});
+
 describe("#848 CommandPalette の一時的な検索失敗からの回復", () => {
   it("search が一度失敗しても次の入力で再検索し、通知を解除する", async () => {
     let calls = 0;
