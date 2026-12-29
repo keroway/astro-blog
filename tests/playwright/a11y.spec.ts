@@ -19,6 +19,12 @@ const PAGES = [
   { name: "/about", path: "/about" },
   // 御朱印帳は data-reveal でフェードインするため、表示を確定させて解析する。
   { name: "/colophon", path: "/colophon", reducedMotion: true },
+  { name: "/now", path: "/now" },
+  { name: "/blog/tags", path: "/blog/tags/" },
+  { name: "tag page", path: "/blog/tags/%E8%AA%AD%E6%9B%B8/" },
+  { name: "category page", path: "/blog/category/dev/" },
+  { name: "work detail", path: "/works/timeline-dsl/" },
+  { name: "404", path: "/this-page-does-not-exist/" },
 ];
 
 async function gotoStable(page: Page, path: string, reducedMotion = false) {

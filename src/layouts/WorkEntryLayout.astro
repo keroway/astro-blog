@@ -303,6 +303,12 @@ const breadcrumbSchema = {
   .work-entry__content :global(p) {
     margin: 0;
   }
+  /* 本文中のリンクは色だけでは地の文と見分けにくいため、下線を付ける (WCAG 1.4.1, #1358) */
+  .work-entry__content :global(:is(p, li) a) {
+    text-decoration: underline;
+    text-decoration-thickness: 0.08em;
+    text-underline-offset: 0.18em;
+  }
 
   /* CTA */
   .work-cta {
