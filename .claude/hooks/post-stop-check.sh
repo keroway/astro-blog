@@ -14,7 +14,7 @@
 #   4. src/content 配下の md / mdoc が変わったら lint:alt + lint:description-length
 #   5. src/styles/tokens.css / docs/design-system.md が変わったら lint:tokens-doc
 #      (カラートークン表限定。タイポグラフィ/スペーシング表は対象外、#756)
-#   6. public/admin/config.yml が変わったら lint:cms-config
+#   6. public/admin/config.yml / src/lib/content-schema.ts が変わったら lint:cms-config
 #   7. 失敗時は stderr に内容を出力し exit 2 で Claude にフィードバックする
 #   8. pnpm が見つからないのに対象変更がある場合も FAIL として通知する
 #      （silent-pass しない = 「検証できない」を「成功」と扱わない）
@@ -140,8 +140,9 @@ while IFS= read -r file; do
     TOKENS_DOC_CHANGED=1
   fi
 
-  # lint:cms-config (scripts/lint-cms-config-sync.ts) の対象: Sveltia CMS の設定ファイル
-  if [[ "$file" == "public/admin/config.yml" ]]; then
+  # lint:cms-config (scripts/lint-cms-config-sync.ts) の対象: Sveltia CMS の設定ファイルと、
+  # 照合元の選択肢定数 (#1132)
+  if [[ "$file" == "public/admin/config.yml" ]] || [[ "$file" == "src/lib/content-schema.ts" ]]; then
     CMS_CONFIG_CHANGED=1
   fi
 done <<< "$CHANGED_FILES"

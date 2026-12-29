@@ -28,7 +28,7 @@ pre-commit:
       run: pnpm run --silent lint:tokens-doc
 
     - name: lint:cms-config (config.yml の選択肢同期)
-      glob: "public/admin/config.yml"
+      glob: "{public/admin/config.yml,src/lib/content-schema.ts}"
       run: pnpm run --silent lint:cms-config
 
     - name: lint:description-length (description 文字数)
