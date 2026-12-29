@@ -53,6 +53,25 @@ test.describe("#689 command palette search", () => {
   });
 });
 
+test.describe("#1375 command palette works entries", () => {
+  test("navigates to a work page by its title", async ({ page }) => {
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    await page.keyboard.press("Control+k");
+    const input = page.locator("#command-palette-input");
+    await expect(input).toBeFocused();
+    await input.fill("なぜの先へ");
+
+    const link = page.locator(
+      '#command-palette-results a[href="/works/naze-no-saki/"]'
+    );
+    await expect(link).toContainText("なぜの先へ");
+    await link.click();
+    await expect(page).toHaveURL(/\/works\/naze-no-saki\/?$/);
+    await expect(page.locator("#command-palette")).toBeHidden();
+  });
+});
+
 test.describe("#1234 command palette Enter key", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/");
