@@ -26,7 +26,8 @@ export function readDescriptionLength(filePath: string): number | null {
   const content = fs.readFileSync(filePath, "utf8");
   const yaml = extractFrontmatterYaml(content);
   if (yaml === undefined) return null;
-  const frontmatter = parse(yaml) as { description?: unknown };
+  // content-slug.test.ts の全件検査と同じく YAML マージを解決する。
+  const frontmatter = parse(yaml, { merge: true }) as { description?: unknown };
   const description = frontmatter?.description;
   if (typeof description !== "string") return null;
   return description.length;

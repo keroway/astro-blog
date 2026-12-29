@@ -69,6 +69,23 @@ describe("readDescriptionLength", () => {
     expect(readDescriptionLength(filePath)).toBeNull();
   });
 
+  it.each([120, 121])(
+    "YAML マージで継承した%i文字の description を数える",
+    (length) => {
+      const filePath = writeTempFile(
+        `---\nbase: &base\n  description: "${"あ".repeat(length)}"\n<<: *base\n---\n本文`
+      );
+      expect(readDescriptionLength(filePath)).toBe(length);
+    }
+  );
+
+  it("YAML マージより直下の description を優先する", () => {
+    const filePath = writeTempFile(
+      `---\nbase: &base\n  description: "${"あ".repeat(121)}"\n<<: *base\ndescription: "短い説明文"\n---\n本文`
+    );
+    expect(readDescriptionLength(filePath)).toBe(5);
+  });
+
   it("description フィールドが無い場合は null を返す", () => {
     const filePath = writeTempFile('---\ntitle: "sample"\n---\n本文');
     expect(readDescriptionLength(filePath)).toBeNull();
