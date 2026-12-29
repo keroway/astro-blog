@@ -81,5 +81,13 @@ const initStampRally = (): void => {
   if (unsaved) unsaved.hidden = !saveFailed;
 };
 
-initStampRally();
-document.addEventListener("astro:page-load", initStampRally);
+// speculationrules による prerender 中は、まだ訪問していないので朱印を付けない。
+// 表示に切り替わった時点で 1 回だけ付ける (#1376)
+const visit = (): void => {
+  if (document.prerendering) return;
+  initStampRally();
+};
+
+visit();
+document.addEventListener("prerenderingchange", visit, { once: true });
+document.addEventListener("astro:page-load", visit);

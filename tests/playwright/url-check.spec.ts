@@ -1,6 +1,9 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+import { readPosts } from "../../scripts/read-posts.ts";
+import { findListingProblems } from "../../src/lib/listing-check.ts";
+import { publishedAt } from "../../src/lib/publish-check.ts";
 
 // 互換性を維持すべき既存ブログ記事のスラグ (一覧ページとは独立した基準集合)。
 // 記事を意図的に削除・改名する場合は、リダイレクトを用意したうえでここも更新する (#1103)。
@@ -107,10 +110,15 @@ test.describe("URL compatibility check", () => {
       }
     }
 
+    // 公開対象の記事と過不足・重複なく一致すること (#1315)
+    const expectedSlugs = publishedAt(
+      readPosts(join(process.cwd(), "src", "content", "blog")),
+      new Date()
+    ).map((post) => post.slug);
     expect(
-      allHrefs.length,
-      `blog listing (${pageCount} ページ) should show 50+ posts total`
-    ).toBeGreaterThanOrEqual(50);
+      findListingProblems(allHrefs, expectedSlugs),
+      `blog listing (${pageCount} ページ) should match published posts`
+    ).toEqual([]);
 
     const results = await Promise.all(
       allHrefs.map(async (href: string) => {
