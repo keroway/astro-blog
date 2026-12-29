@@ -37,6 +37,21 @@ export function findSlugViolations(
 }
 
 /**
+ * 公開対象 (works の全ファイルと、下書きでない blog の記事) のうち
+ * 命名規則に違反するファイルを返す。ビルド時の拒否と content-slug.test.ts の
+ * 全件検査が同じ判定を使う。
+ */
+export function findPublishedSlugViolations(
+  entries: { file: string; data: { draft?: unknown } }[],
+  collection: ContentCollection
+): string[] {
+  const files = entries
+    .filter(({ data }) => !(collection === "blog" && data.draft === true))
+    .map(({ file }) => file);
+  return findSlugViolations(files, collection);
+}
+
+/**
  * content collection の記事 ID を返す。命名規則に違反する公開対象は例外にして
  * ビルドを止める。CMS は main へ直接保存し、本番ビルドは unit test を実行しないため。
  * 下書きは公開されないので通し、保存で以後の本番反映が止まらないようにする。
@@ -46,8 +61,7 @@ export function publishedSlugId(
   collection: ContentCollection,
   data: { draft?: unknown }
 ): string {
-  const isDraft = collection === "blog" && data.draft === true;
-  if (!isDraft && findSlugViolations([file], collection).length > 0) {
+  if (findPublishedSlugViolations([{ file, data }], collection).length > 0) {
     throw new Error(
       `src/content/${collection}/${file} のファイル名は使えません（ADR 0010: 英小文字・数字・ハイフンのみ。blog は "tags" と数字だけの名前も不可）`
     );

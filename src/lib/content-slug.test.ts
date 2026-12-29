@@ -1,7 +1,11 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { parse } from "yaml";
+import { extractFrontmatterYaml } from "../../scripts/lib/extract-body";
 import { listContentFiles } from "../../scripts/lib/list-content-files";
 import {
   type ContentCollection,
+  findPublishedSlugViolations,
   findSlugCollisions,
   findSlugViolations,
   publishedSlugId,
@@ -65,6 +69,35 @@ describe("publishedSlugId", () => {
   });
 });
 
+describe("findPublishedSlugViolations", () => {
+  const entries = [
+    { file: "技術メモ.md", data: { draft: true } },
+    { file: "tags.mdoc", data: { draft: true } },
+    { file: "公開.md", data: { draft: false } },
+    // 予約記事は draft ではないので公開対象
+    { file: "予約.md", data: { pubDate: "2999-01-01" } },
+    { file: "My-Post.mdoc", data: { draft: "true" } },
+    { file: "my-post.mdoc", data: {} },
+  ];
+
+  it("blog は draft が true の記事だけ規則違反を許す", () => {
+    expect(findPublishedSlugViolations(entries, "blog")).toEqual([
+      "公開.md",
+      "予約.md",
+      "My-Post.mdoc",
+    ]);
+  });
+
+  it("works は draft を指定しても違反", () => {
+    expect(
+      findPublishedSlugViolations(
+        [{ file: "My-App.mdoc", data: { draft: true } }],
+        "works"
+      )
+    ).toEqual(["My-App.mdoc"]);
+  });
+});
+
 describe("findSlugCollisions", () => {
   it("拡張子違いの同名ファイルを両方のパスで返す", () => {
     expect(
@@ -81,9 +114,14 @@ describe("src/content のファイル名", () => {
   it.each<ContentCollection>(["blog", "works"])(
     "%s は ADR 0010 の命名規則に合う",
     (collection) => {
-      const files = listContentFiles(`src/content/${collection}`);
-      expect(files.length).toBeGreaterThan(0);
-      expect(findSlugViolations(files, collection)).toEqual([]);
+      const dir = `src/content/${collection}`;
+      const entries = listContentFiles(dir).map((file) => {
+        const source = readFileSync(`${dir}/${file}`, "utf8");
+        const data = parse(extractFrontmatterYaml(source) ?? "") ?? {};
+        return { file, data };
+      });
+      expect(entries.length).toBeGreaterThan(0);
+      expect(findPublishedSlugViolations(entries, collection)).toEqual([]);
     }
   );
 
