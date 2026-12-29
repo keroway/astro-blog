@@ -13,6 +13,8 @@ html {
   text-spacing-trim: trim-start;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  /* 見出しへの移動先が固定ヘッダーと読了バー (18px) に隠れないようにする (#1352) */
+  scroll-padding-top: calc(var(--kw-header-height) + var(--kw-space-6));
 }
 
 *, *::before, *::after {

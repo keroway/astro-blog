@@ -258,4 +258,15 @@
   --kw-rail-width:  64px;
   --kw-content-max: 1100px;
   --kw-prose-max:   72ch;
+  /* 固定ヘッダー (Header.astro) の高さ。ボタン 44px + 上下 padding + 下線 1px。
+   * 固定要素の位置と見出しへの移動量が参照する。padding は幅で変わる (#1351, #1352)。 */
+  --kw-header-pad-y:  var(--kw-space-6);
+  --kw-header-height: calc(44px + 2 * var(--kw-header-pad-y) + 1px);
+}
+
+@media (max-width: 640px) {
+  :root { --kw-header-pad-y: var(--kw-space-4); }
+}
+@media (max-width: 480px) {
+  :root { --kw-header-pad-y: var(--kw-space-3); }
 }
