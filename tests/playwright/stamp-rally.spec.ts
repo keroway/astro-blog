@@ -100,6 +100,40 @@ test.describe("#1115 stamp rally ignores 404 pages", () => {
   });
 });
 
+test.describe("#1376 stamp rally waits for prerender activation", () => {
+  test("no stamp while prerendering, then one on activation", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(document, "prerendering", {
+        configurable: true,
+        value: true,
+      });
+      document.addEventListener("astro:page-load", () => {
+        document.documentElement.dataset.pageLoaded = "true";
+      });
+    });
+    const saved = () =>
+      page.evaluate((key) => localStorage.getItem(key), STAMP_KEY);
+
+    await page.goto("/works/");
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-page-loaded",
+      "true"
+    );
+    expect(await saved()).toBeNull();
+
+    await page.evaluate(() => {
+      Object.defineProperty(document, "prerendering", {
+        configurable: true,
+        value: false,
+      });
+      document.dispatchEvent(new Event("prerenderingchange"));
+    });
+    expect(await saved()).toBe(JSON.stringify(["works"]));
+  });
+});
+
 test.describe("#833 stamp rally validates saved values", () => {
   test("unknown ids do not trigger the completion message", async ({
     page,
