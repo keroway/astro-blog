@@ -65,4 +65,31 @@ describe("readPosts", () => {
     const dir = postsDir("---\npubDate: invalid\n---\nBody");
     expect(() => readPosts(dir)).toThrow("a.md: pubDate を読めない");
   });
+
+  it.each([
+    [
+      "継承した値を読む",
+      "base: &base\n  draft: true\n  pubDate: 2026-01-01\n<<: *base",
+      true,
+      "2026-01-01",
+    ],
+    [
+      "直下の明示値を優先する",
+      "base: &base\n  draft: true\n  pubDate: 2026-01-01\n<<: *base\ndraft: false\npubDate: 2026-02-01",
+      false,
+      "2026-02-01",
+    ],
+  ])("YAML マージで%s", (_name, yaml, draft, pubDate) => {
+    const dir = postsDir(`---\n${yaml}\n---\nBody`);
+    expect(readPosts(dir)).toEqual([
+      { slug: "a", draft, pubDate: new Date(pubDate) },
+    ]);
+  });
+
+  it("YAML マージで継承した不正な公開日はエラーにする", () => {
+    const dir = postsDir(
+      "---\nbase: &base\n  pubDate: invalid\n<<: *base\n---\nBody"
+    );
+    expect(() => readPosts(dir)).toThrow("a.md: pubDate を読めない");
+  });
 });

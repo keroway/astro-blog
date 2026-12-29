@@ -10,7 +10,8 @@ import { listContentFiles } from "./lib/list-content-files.ts";
 export function readPosts(dir: string): PostSchedule[] {
   return listContentFiles(dir).map((file) => {
     const source = readFileSync(`${dir}/${file}`, "utf8");
-    const data = parse(extractFrontmatterYaml(source) ?? "");
+    // content-slug.test.ts の全件検査と同じく YAML マージを解決する。
+    const data = parse(extractFrontmatterYaml(source) ?? "", { merge: true });
     const pubDate = new Date(data?.pubDate);
     if (Number.isNaN(pubDate.valueOf())) {
       throw new Error(`${file}: pubDate を読めない`);
