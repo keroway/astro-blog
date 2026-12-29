@@ -15,7 +15,7 @@
 
 - Works（制作物紹介）と Blog（技術記事）を統合したポートフォリオ構成
 - 記事のファイル名をそのまま URL にし、公開する記事は命名規則（[ADR 0010](./docs/adr/0010-blog-slug-normalization.md)、英小文字・数字・ハイフンのみ）をビルドで検査
-- 16:9 のサムネイル比率で統一したレスポンシブなカードグリッド表示とホバーインタラクション
+- Works は 16:9 のサムネイル付きカードグリッド、ブログ一覧は画像なしの行表示（いずれもレスポンシブ対応）
 - Astro Content Collections による Markdown/Markdoc 記事管理と型チェック
 - [Sveltia CMS](https://sveltiacms.app/) による Git ベースの管理（CMS）UI（`@sveltia/cms` npm パッケージからバンドルしたクライアントサイド SPA）
 - RSS フィードとサイトマップを自動生成
@@ -113,7 +113,7 @@ flowchart TD
 - 記事は `src/content/blog/` に配置し、frontmatter で `title`, `pubDate`, `description`, `category`（任意）, `heroImage`（任意）, `draft`（任意）などを指定します。
 - 公開するファイル名（= URL）は英小文字・数字・ハイフンのみで、先頭と末尾にハイフンは使えません。blog は `tags` と数字だけの名前も使えません。下書き（`draft: true`）の blog はこの検査の対象外ですが、works には下書きの例外がありません。詳細は [CMS 執筆ガイド](./docs/cms-authoring.md) を参照してください。
 - 制作物紹介は `src/content/works/` に配置し、`title`, `description`, `status`（`active` / `archived` / `wip`）, `repoUrl`, `lpUrl`, `demoUrl`, `tags`, `createdAt`, `featured` などを frontmatter で管理します。
-- 一覧ページはカード UI で、frontmatter の `heroImage` と `category` を活用します。画像のアスペクト比は CSS の `aspect-ratio` で固定されます。
+- ブログの `heroImage`（16:9 推奨）が画面に表示されるのは、トップページの最新記事（先頭の 1 件）と記事詳細です。ブログ一覧・タグ別・カテゴリ別は画像なしの行表示です。Works のカードは Works 側の `heroImage` を使います。ブログの SNS シェア用の画像は `heroImage` ではなく `ogImage` で指定します（省略時は自動生成）。Works には `ogImage` がなく、SVG 以外の `heroImage` が SNS 画像にも使われます（SVG の場合と未指定の場合は既定画像）。
 - トップページは `getCollection('blog')` で最新記事を自動取得して表示するため、新規記事を追加するとホームも自動で更新されます。
 - 各ページは `SiteLayout` を経由して `<Head>` メタ情報とヘッダー／フッターを共有し、OGP `og:locale` を自動付与します。
 - 新しいコンテンツを追加した際は `pnpm run build` で型エラーを確認し、必要に応じて Vercel プレビューでクリック確認を行ってください。
