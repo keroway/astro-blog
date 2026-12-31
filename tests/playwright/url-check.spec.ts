@@ -181,49 +181,6 @@ test.describe("URL compatibility check", () => {
     ).toBeGreaterThan(1000);
   });
 
-  test("/api/trigger-build returns 401 when CRON_SECRET is set and token is wrong", async ({
-    request,
-  }) => {
-    // CI では CRON_SECRET が設定されているため、このテストが必ず走る。
-    // ローカル dev では CRON_SECRET が未設定なので、この spec だけ
-    // CI: CRON_SECRET=ci-test-secret で上書きして認証チェックを確認する。
-    const res = await request.get("/api/trigger-build", {
-      headers: { Authorization: "Bearer wrongtoken" },
-    });
-    expect(res.status(), "wrong token should return 401").toBe(401);
-
-    // Bearer ヘッダーなし → 401
-    const missing = await request.get("/api/trigger-build");
-    expect(missing.status(), "missing token should return 401").toBe(401);
-  });
-
-  test("/api/trigger-build accepts the correct token and reaches the deploy hook call", async ({
-    request,
-  }) => {
-    // CRON_SECRET=ci-test-secret（package.json の test:e2e）で走る。
-    // Deploy Hook の送信先は playwright.config.ts が起動するローカル fixture
-    // （tests/playwright/fixtures/deploy-hook-server.mjs）に固定され、外部通信しない。
-    const cronSecret = process.env.CRON_SECRET;
-    test.skip(
-      !cronSecret,
-      "CRON_SECRET is not set locally; this test only runs where test:e2e sets it (CI)"
-    );
-
-    const res = await request.get("/api/trigger-build", {
-      headers: { Authorization: `Bearer ${cronSecret}` },
-    });
-
-    expect(res.status(), "correct token should trigger the hook").toBe(200);
-    expect(await res.json()).toEqual({ triggered: true });
-
-    const hookPort = process.env.DEPLOY_HOOK_PORT ?? "4336";
-    const hook = await request.get(`http://127.0.0.1:${hookPort}/__posts`);
-    const { posts } = await hook.json();
-    expect(posts, "local deploy hook should receive the POST").toBeGreaterThan(
-      0
-    );
-  });
-
   test("og:image meta tags include width/height/alt", async ({ page }) => {
     await page.goto("/");
 
@@ -274,7 +231,7 @@ test.describe("URL compatibility check", () => {
   });
 
   test("built works pages never point og:image/twitter:image at SVG", () => {
-    const worksDir = join(process.cwd(), "dist", "client", "works");
+    const worksDir = join(process.cwd(), "dist", "works");
     const pages = readdirSync(worksDir, { withFileTypes: true })
       .filter((entry) => entry.isDirectory())
       .map((entry) => join(worksDir, entry.name, "index.html"));
@@ -317,29 +274,23 @@ test.describe("URL compatibility check", () => {
 
   // sitemap-index.xml is generated only at build time (astro build),
   // not served by the dev server. Verify the build artifact exists instead.
-  // ADR 0005 (Vercel adapter 導入) 以降は SSG 静的アセットが dist/client/ に出力される。
   test("sitemap-index.xml is generated at build time", () => {
-    const distSitemap = join(
-      process.cwd(),
-      "dist",
-      "client",
-      "sitemap-index.xml"
-    );
-    const distSitemap0 = join(process.cwd(), "dist", "client", "sitemap-0.xml");
+    const distSitemap = join(process.cwd(), "dist", "sitemap-index.xml");
+    const distSitemap0 = join(process.cwd(), "dist", "sitemap-0.xml");
     expect(
       existsSync(distSitemap),
-      "dist/client/sitemap-index.xml must exist after build"
+      "dist/sitemap-index.xml must exist after build"
     ).toBe(true);
     expect(
       existsSync(distSitemap0),
-      "dist/client/sitemap-0.xml must exist after build"
+      "dist/sitemap-0.xml must exist after build"
     ).toBe(true);
   });
 
   // #1100: noindex の /blog/2/ 以降はサイトマップに載せない
   test("sitemap-0.xml excludes paginated blog lists", () => {
     const xml = readFileSync(
-      join(process.cwd(), "dist", "client", "sitemap-0.xml"),
+      join(process.cwd(), "dist", "sitemap-0.xml"),
       "utf8"
     );
     const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
@@ -349,7 +300,7 @@ test.describe("URL compatibility check", () => {
 
   // #1361: noindex は 2 ページ目以降だけに付ける
   test("only paginated blog lists after the first are noindex", () => {
-    const blogDir = join(process.cwd(), "dist", "client", "blog");
+    const blogDir = join(process.cwd(), "dist", "blog");
     const robotsIn = (file: string) => {
       const [head] = readFileSync(file, "utf8").split("</head>");
       // 属性の順序に依存せず、meta タグ単位で name と content を読む

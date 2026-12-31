@@ -37,7 +37,7 @@
 | 全文検索 | [Pagefind](https://pagefind.app/)（`astro.config.mjs` の自前インライン統合で build 後にインデックス生成 / ADR 0015） |
 | パッケージ管理 | pnpm 12（版は `package.json` の `packageManager` 参照、サプライチェーン保護有効化） |
 | ランタイム | Node.js >= 22.12.0（Astro 7 の要件、偶数 LTS） |
-| デプロイ | [Vercel](https://vercel.com/)（`@astrojs/vercel` adapter、静的生成 + `/api/trigger-build` のみ on-demand） |
+| デプロイ | [Vercel](https://vercel.com/)（静的ファイルのみ。アダプターと Function は使わない / ADR 0024） |
 
 バージョンは常に `package.json` を一次ソースとします。
 
@@ -50,8 +50,8 @@ pnpm run dev
 
 - 開発サーバー: <https://keroway.localhost>（`pnpm run dev` は portless 経由。初回のみ HTTPS proxy 用に sudo 昇格）。素の `astro dev`（<http://localhost:4321>）は `pnpm run dev:astro`
 - 本番ビルド: `pnpm run build`（`astro check && astro build`）
-- ビルドのローカル確認: `pnpm run build` の後に `pnpm run preview`（<http://localhost:4173>）。`@astrojs/vercel` が `astro preview` に対応していないため、静的ページ（`dist/client`）だけを Python 3 で配信します。`vercel.json` のリダイレクトとヘッダー、404 ページ、`/api/trigger-build` は再現しません。API は `pnpm run test:e2e` で、リダイレクトとヘッダーは Vercel の Preview で確認します
-- 全 E2E: `pnpm run build` の後に `pnpm run test:e2e`。サイトマップや検索インデックスの検査がビルド成果物（`dist/client`）を読むためです。CI では Build ジョブの成果物を取得して実行します
+- ビルドのローカル確認: `pnpm run build` の後に `pnpm run preview`（<http://localhost:4173>）。`vercel.json` のリダイレクトとヘッダーは再現しないので、Vercel の Preview で確認します
+- 全 E2E: `pnpm run build` の後に `pnpm run test:e2e`。サイトマップや検索インデックスの検査がビルド成果物（`dist`）を読むためです。CI では Build ジョブの成果物を取得して実行します
 
 > リポジトリに `.npmrc` は同梱しない (以前は npmmirror を指す `.npmrc` があり、CI / Vercel / Dependabot まで第三者ミラー経由になっていたため #695 で撤去)。npm レジストリへのアクセス制限がある環境では、`npm_config_registry` / `COREPACK_NPM_REGISTRY` を環境変数で与えるか、gitignore 済みの `.npmrc` をローカルに置いてください。
 

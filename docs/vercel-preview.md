@@ -36,31 +36,15 @@ Sveltia CMS は `src/pages/admin.astro` + `public/admin/config.yml` による**�
 
 ## 3. 環境変数
 
-Sveltia CMS は静的 SPA のため、CMS 用のサーバーサイド env は Production / Preview とも**不要**。Vercel に登録するのは `/api/trigger-build` 用の 2 つだけ。毎日の予約公開は GitHub Actions が行い、この 2 つは旧経路に戻すときのために残している (§6)。
+Vercel に登録する環境変数はない。Sveltia CMS は静的 SPA のため CMS 用の値は不要で、毎日の予約公開は GitHub Actions が行う (§6)。Vercel が自動で渡すシステム環境変数 (`VERCEL_GIT_COMMIT_SHA` など) だけを使う。
 
-| 変数名 | Vercel Production | Vercel Preview | 補足 |
-|--------|------------------|----------------|------|
-| `VERCEL_DEPLOY_HOOK_URL` | 必須 (旧経路用) | 不要 | `/api/trigger-build` が POST する Deploy Hook URL |
-| `CRON_SECRET` | 必須 (Encrypted, 旧経路用) | 不要 | `/api/trigger-build` の呼び出しを認証する Bearer トークン |
-
-サンプルは [.env.example](../.env.example) を参照。OAuth プロキシ (Cloudflare Workers `sveltia-cms-auth`) 側の設定は [cms-flow.md](./cms-flow.md) を参照。
-
-> Vercel ダッシュボードで env を登録するときは、対象環境のチェックを **Production のみ** にしておけば Preview に余計な値が漏れない。
+OAuth プロキシ (Cloudflare Workers `sveltia-cms-auth`) 側の設定は [cms-flow.md](./cms-flow.md) を参照。
 
 ### ローカル開発での扱い（`.env` を常駐させない）
 
 このリポジトリは **public** なので、ローカルに平文の `.env` を置きっぱなしにしない運用とする (#599)。
 
-- 通常の `pnpm run dev` / `pnpm run test:e2e` は env ファイルなしで動く。
-  `CRON_SECRET` が未設定のとき `/api/trigger-build` は dev では認証をスキップし (`src/pages/api/trigger-build.ts`)、
-  E2E は `pnpm run test:e2e` 自体が `CRON_SECRET=ci-test-secret` を渡す (`package.json`)。
-- `/api/trigger-build` を実値で動作確認したいときだけ、Vercel の Development 環境に
-  必要な変数を登録したうえで都度取得する:
-  ```bash
-  pnpm dlx vercel@latest env pull .env.local --environment=development
-  ```
-- **確認が終わったら `rm .env.local` で削除する。** 平文の常駐をゼロに保つのが目的なので、
-  取得しっぱなしにしない。
+- `pnpm run dev` / `pnpm run build` / `pnpm run test:e2e` は env ファイルなしで動く。
 - `.env.local` は `.gitignore` の `.env.*` パターンでカバー済み (#597)。
 
 ---
@@ -98,7 +82,7 @@ git checkout -b chore/preview-verify
 #    (ファイル名は命名規則 [a-z0-9-] に合わせる。違反すると Unit tests が落ちる)
 # 3. ローカルで本番除外を確認 (記事ページが生成されていないこと)
 #    ビルドが成功したときだけ判定する
-pnpm exec astro build && test ! -e dist/client/blog/preview-check && echo OK    # 末尾に OK と出れば除外されている
+pnpm exec astro build && test ! -e dist/blog/preview-check && echo OK    # 末尾に OK と出れば除外されている
 
 # 4. PR を投げる (draft PR 推奨)
 git add . && git commit -m "test: preview verification"
@@ -143,44 +127,17 @@ GitHub Actions schedule (09:17 JST、開始は遅れることがある)
 ### 設定
 
 1. GitHub の environment `scheduled-publish` は、デプロイ可能なブランチを `main` に限定する。
-2. Vercel で GitHub Actions 用の Deploy Hook (Branch: `main`) を発行し、environment `scheduled-publish` のシークレット `VERCEL_DEPLOY_HOOK_URL` に登録する。`/api/trigger-build` 用の Hook とは分ける。
+2. Vercel で GitHub Actions 用の Deploy Hook (Branch: `main`) を発行し、environment `scheduled-publish` のシークレット `VERCEL_DEPLOY_HOOK_URL` に登録する。
 
 ### 旧経路 (Vercel Cron) に戻す
 
-ワークフロー側の原因で公開が 2 日続けて失敗したときに戻す (ADR 0024)。
+ワークフロー側の原因で公開が 2 日続けて失敗したときに戻す (ADR 0024)。旧経路の API と Vercel アダプターは #1261 で撤去した。
 
-1. `vercel.json` の `crons` を削除したコミットを revert し、`main` にマージする。
-2. 次の JST 9 時台から、Vercel Cron が `/api/trigger-build` を呼び、Deploy Hook 経由で本番をビルドする。
+1. `vercel.json` の `crons` を削除したコミットと、#1261 の撤去コミットを revert する。
+2. Vercel で Deploy Hook (Branch: `main`) を発行し、Production 環境変数 `VERCEL_DEPLOY_HOOK_URL` に登録する。`CRON_SECRET` には `openssl rand -hex 32` で生成した値を登録する。
+3. `main` にマージし、`/api/trigger-build` でビルドが始まることを確認する。
 
-- `/api/trigger-build` と、以下の Deploy Hook・環境変数は、#1261 で撤去するまで消さない。
-- Vercel の画面の **Disable Cron Jobs** は使わない。無効の設定はプロジェクトに残り、`crons` を戻しても Cron が動かない。
-
-以下は `/api/trigger-build` 用の設定。
-
-### Deploy Hook URL の発行方法 (`/api/trigger-build` 用)
-
-1. Vercel Dashboard → Project → Settings → Git → **Deploy Hooks**
-2. Hook Name: `Scheduled Publish` / Branch: `main` で作成
-3. 発行された URL を Vercel の環境変数 `VERCEL_DEPLOY_HOOK_URL` に Production 環境向けに登録 (Encrypted 推奨)
-
-### CRON_SECRET の生成と登録
-
-```bash
-openssl rand -hex 32
-```
-
-生成した値を Vercel の Production 環境変数 `CRON_SECRET` に Encrypted で登録する。`/api/trigger-build` は `Authorization: Bearer $CRON_SECRET` を検証する (`src/pages/api/trigger-build.ts:9`)。未設定の場合は認証スキップ (ローカル開発向け fallback)。
-
-### テスト発火
-
-```bash
-# Production を実際に再ビルドする (要 CRON_SECRET)
-curl -H "Authorization: Bearer $CRON_SECRET" https://www.keroway.com/api/trigger-build
-
-# ローカルで動作確認 (CRON_SECRET 未設定なら認証スキップ)
-pnpm run dev:astro
-curl http://localhost:4321/api/trigger-build
-```
+Vercel の画面の **Disable Cron Jobs** は使わない。無効の設定はプロジェクトに残り、`crons` を戻しても Cron が動かない。
 
 ---
 

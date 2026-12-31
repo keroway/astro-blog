@@ -38,7 +38,7 @@ C3. **画像は `astro:assets` の `Image` コンポーネント + `width` / `he
 
 C4. **frontmatter は `src/content.config.ts` のスキーマと一致させる。** 新フィールドはスキーマ更新が先。スキーマ違反は `pnpm run build` で必ず落ちるので、PR 前に build を通す。
 
-C5. **Node は v22.12.0 以上 (Astro 7 の要件)。ローカル/CI の運用は 26 にピン、Vercel 実行時は 24 のまま。** Node バージョンの担い手は環境ごとに分かれる — ローカルは `mise.toml` (node 26 / pnpm 12)、CI は `actions/setup-node` の `node-version: "26"`。**Vercel Serverless Functions は 2026-08 時点で Node 26 未対応** (`astro build` 実行時に `@astrojs/vercel` が `The local Node.js version (26) is not supported by Vercel Serverless Functions` の warning を出し、ランタイムを 24 にフォールバックする)。そのため Vercel の Project Settings (ダッシュボード) 側は意図的に 24 系のまま変更しない (`package.json` の `packageManager` はあくまで pnpm バージョンのピンで、Node バージョンには関与しない)。Vercel が 26 をサポートしたら追って揃える。
+C5. **Node は v22.12.0 以上 (Astro 7 の要件)。ローカル/CI の運用は 26 にピン、Vercel 実行時は 24 のまま。** Node バージョンの担い手は環境ごとに分かれる — ローカルは `mise.toml` (node 26 / pnpm 12)、CI は `actions/setup-node` の `node-version: "26"`。Vercel の Project Settings (ダッシュボード) 側は 24 系のまま変更しない。導入時は Vercel Functions が Node 26 未対応だった。Function は #1261 で撤去したため、いまはビルドにだけ効く (`package.json` の `packageManager` はあくまで pnpm バージョンのピンで、Node バージョンには関与しない)。Vercel が 26 をサポートしたら追って揃える。
 
 C6. **CI と Vercel の整合は「ツール経路一致」ではなく「バージョン pin 一致」で取る。**
    - CI (`.github/workflows/ci.yml`) は `pnpm/action-setup` を使う (pnpm 公式推奨)。
@@ -69,7 +69,7 @@ E1. **`pnpm run lint`** — Biome lint + format check (= `biome ci`。CI の `li
 E2. **`pnpm run test:unit`** — vitest (CI の `unit` ジョブと一致)。
 E3. **`pnpm exec astro check`** — typecheck (CI の `typecheck` ジョブと一致)。
 E4. **`pnpm exec astro build`** — schema 違反と build 時エラーを surface (CI の `build` ジョブと一致、`pnpm run build` ではなく `astro build` 直叩き)。
-E5. **`pnpm run test:e2e`** — E2E (CI の `test` ジョブ相当、`CRON_SECRET` を CI と同値でセット)。ポートはローカルでは空きポート自動採番 (CI は 4335 固定)。明示したいときは `PLAYWRIGHT_PORT`。
+E5. **`pnpm run test:e2e`** — E2E (CI の `test` ジョブ相当)。ポートはローカルでは空きポート自動採番 (CI は 4335 固定)。明示したいときは `PLAYWRIGHT_PORT`。
 E6. **目視確認** — 1280 / 768 / 375 の 3 解像度で実画面を確認。
 
 `/ship-check` で E1〜E5 を順に走らせられる (CI の Lighthouse / Link check はローカル対象外)。**スキップ厳禁。**

@@ -1,8 +1,6 @@
-import path from "node:path";
 import { fileURLToPath } from "node:url";
 import markdoc from "@astrojs/markdoc";
 import sitemap from "@astrojs/sitemap";
-import vercel from "@astrojs/vercel";
 import { defineConfig, fontProviders } from "astro/config";
 import { createIndex } from "pagefind";
 import sirv from "sirv";
@@ -38,23 +36,17 @@ function slugCollisionIntegration() {
  * 参照: ADR 0015 / 0017 (#XXX)
  */
 function pagefindIntegration() {
-  /** hybrid output 時の client dist パス (adapter 設定時のみ) */
-  let clientDir;
+  let distDir;
   return {
     name: "pagefind-inline",
     hooks: {
       "astro:config:setup": ({ config }) => {
-        if (config.adapter) {
-          clientDir = fileURLToPath(config.build.client);
-        }
+        distDir = fileURLToPath(config.outDir);
       },
       "astro:server:setup": ({ server }) => {
         // ビルド済みの dist/pagefind/ を dev サーバで配信する。
         // 初回 build を済ませてから dev を起動した場合にのみ機能する (pagefind 本来の制約)。
-        const outDir =
-          clientDir ??
-          path.join(server.config.root, server.config.build.outDir);
-        const serve = sirv(outDir, { dev: true, etag: true });
+        const serve = sirv(distDir, { dev: true, etag: true });
         server.middlewares.use((req, res, next) => {
           if (req.url?.startsWith("/pagefind/")) {
             serve(req, res, next);
@@ -78,7 +70,6 @@ function pagefindIntegration() {
 export default defineConfig({
   site: siteUrl,
   output: "static",
-  adapter: vercel(),
   // ClientRouter 利用時のデフォルト挙動を明示する (#465)。
   // saveData などのユーザー設定は Astro の prefetch ランタイム側で尊重される。
   prefetch: {

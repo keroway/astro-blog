@@ -2,7 +2,7 @@
 /**
  * #341 /blog 全文検索 UI。
  *
- * Pagefind (ADR 0015 / #340 で生成済みの dist/client/pagefind/) の JS API を使い、
+ * Pagefind (ADR 0015 / #340 で生成済みの dist/pagefind/) の JS API を使い、
  * 記事タイトル・本文をリアルタイム検索する。既存のカテゴリ/年フィルタ (BlogCategoryFilter.astro
  * が生成する静的リンク一覧 = .filter-bar) と共存し、検索クエリ入力中は静的一覧 (#posts-list) +
  * フィルタ (.filter-bar) + ページネーション (.pagination) を隠して検索結果を表示する。
@@ -116,7 +116,7 @@
     async function ensurePagefind(): Promise<PagefindApi | null> {
       if (pagefind) return pagefind;
       try {
-        // Pagefind は dist/client/pagefind/ に出力される (#340)。dev でも astro-pagefind が serve する。
+        // Pagefind は dist/pagefind/ に出力される (#340)。dev でも astro-pagefind が serve する。
         // パスを変数に逃がして Vite の静的解析による解決を回避する (ビルド時はまだ pagefind.js が
         // 存在しないため)。あわせて astro.config.mjs で external 指定済み。
         const pagefindPath = "/pagefind/pagefind.js";

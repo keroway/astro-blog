@@ -31,14 +31,13 @@ pnpm run dev:astro
 # Production build (includes type checking)
 pnpm run build     # Runs: astro check && astro build
 
-# Preview production build locally (要 build 済み dist/。静的ページのみを http://localhost:4173 で配信。
-# Vercel adapter は astro preview 非対応。API は test:e2e、リダイレクト/ヘッダーは Vercel Preview で確認)
+# Preview production build locally (要 build 済み dist/。http://localhost:4173 で配信。リダイレクト/ヘッダーは Vercel Preview で確認)
 pnpm run preview
 
 # Unit tests (vitest)
 pnpm run test:unit
 
-# Playwright E2E tests (要 build 済み dist/。CRON_SECRET を CI と同値でセットする正規経路)
+# Playwright E2E tests (要 build 済み dist/)
 pnpm run test:e2e
 
 # Type check only
@@ -114,7 +113,6 @@ Issue の状態は GitHub ラベルで可視化する。複数の作業者 (人�
 - **UnoCSS (`@unocss/astro`):** presetWind4 + `kw-*` shortcuts (`uno.config.ts`)
 - **Pagefind:** 全文検索。`astro.config.mjs` 内の自前インライン統合 `pagefind-inline` が build 後にインデックス生成 (ADR 0015)
 - **Sveltia CMS (`@sveltia/cms`):** `/admin` の Git ベース CMS (ADR 0016)
-- **@astrojs/vercel:** Vercel adapter (静的生成 + `/api/trigger-build` のみ on-demand)
 - **Playwright / vitest:** E2E / unit テストフレームワーク
 
 ## Locale & Accessibility

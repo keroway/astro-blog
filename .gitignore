@@ -1,6 +1,6 @@
 # build output
 dist/
-# Vercel adapter (@astrojs/vercel) build artifact
+# Vercel CLI のローカル生成物
 .vercel/
 # generated types
 .astro/
@@ -54,7 +54,6 @@ lhci-reports/
 # Environment / secrets
 .env
 .env.*
-!.env.example
 .dev.vars
 .dev.vars.*
 !.dev.vars.example

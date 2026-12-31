@@ -199,19 +199,19 @@ test.describe("Plan 002: CSP enforce mode regression", () => {
  * astro.config.mjs の vite.build.assetsInlineLimit で JS のインライン化を止めている。
  */
 test.describe("#820: built HTML has no executable inline scripts", () => {
-  const distDir = join(process.cwd(), "dist", "client");
+  const distDir = join(process.cwd(), "dist");
   const DATA_BLOCK_TYPES = new Set(["application/ld+json"]);
 
-  test("every inline <script> in dist/client is a non-executing data block", () => {
+  test("every inline <script> in dist is a non-executing data block", () => {
     expect(
       existsSync(distDir),
-      "dist/client が無い — 先に `pnpm exec astro build` を実行すること"
+      "dist が無い — 先に `pnpm exec astro build` を実行すること"
     ).toBe(true);
 
     const htmlFiles = (
       readdirSync(distDir, { recursive: true, encoding: "utf8" }) as string[]
     ).filter((f) => f.endsWith(".html"));
-    expect(htmlFiles.length, "dist/client に HTML が無い").toBeGreaterThan(0);
+    expect(htmlFiles.length, "dist に HTML が無い").toBeGreaterThan(0);
 
     const offenders: string[] = [];
     for (const file of htmlFiles) {
