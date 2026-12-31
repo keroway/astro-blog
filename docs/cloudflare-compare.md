@@ -100,6 +100,7 @@ URL を知っていれば誰でも閲覧できる。中身は本番で公開済�
 | `Access-Control-Allow-Origin: *` | 静的ファイルに付く | 付けない（必要とする利用者を確認していない） |
 | `Content-Disposition: inline` | 付く | 付かない |
 | `Content-Type` の `charset=utf-8` | テキスト全般に付く | 付かない |
-| `Range` リクエスト | 206 で一部を返す | 公式文書では 200 で全体を返す |
+| `Range` リクエスト | 206 で一部を返す | 200 で全体を返す |
+| Vercel Analytics / Speed Insights | 動く | `/_vercel/` のスクリプトが 404 になり動かない。全ページのコンソールにエラーが出る |
 
 `htmlHandling` で末尾スラッシュの転送を止めると `/blog/` 自体が配信されなくなるため、既定の `auto-trailing-slash` を使う。影響の評価と移行可否の判断は #1263 で行う。
