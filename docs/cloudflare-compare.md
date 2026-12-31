@@ -41,9 +41,10 @@ pnpm exec cf deploy dist --tag "$(git rev-parse --short HEAD)" --message "sha256
 
 初回の `cf deploy` が Worker を作り、2 回目以降は更新になる。配信中のコミットは `/build-info.json` で分かる。`sha256` は配信物のパスと内容から求めた値で、どの配信物かを区別するために Worker のバージョンにも残す。同じコミットでも、ビルドし直すと日時などが変わるため値は一致しない。
 
-配信後の確認:
+配信後の確認（リポジトリのルートで実行する）:
 
 ```bash
+cd ..
 pnpm run check:redirects <比較環境の URL>
 node --experimental-strip-types scripts/scheduled-publish.ts needed <比較環境の URL>
 ```

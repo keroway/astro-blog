@@ -34,7 +34,20 @@ function toPatterns(source: string): string[] {
   return [literal];
 }
 
+/** `has` や `statusCode` のような未対応の属性を、条件を落としたまま変換しない。 */
+function assertKeys(rule: object, allowed: string[]): void {
+  const unknown = Object.keys(rule).filter((key) => !allowed.includes(key));
+  if (unknown.length > 0) {
+    throw new Error(
+      `変換できない属性: ${unknown.join(", ")} (${JSON.stringify(rule)})`
+    );
+  }
+}
+
 export function toRedirects({ redirects }: VercelRules): string {
+  for (const rule of redirects) {
+    assertKeys(rule, ["source", "destination", "permanent"]);
+  }
   const rules = redirects.flatMap(({ source, destination, permanent }) =>
     toPatterns(source).map(
       (pattern) => `${pattern} ${destination} ${permanent ? 308 : 307}`
@@ -80,6 +93,7 @@ export function toHeaders(
   { headers }: VercelRules,
   { noindex }: { noindex: boolean }
 ): string {
+  for (const rule of headers) assertKeys(rule, ["source", "headers"]);
   const rules = new Map<string, Map<string, string>>();
   const sources = [
     ...headers,

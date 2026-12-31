@@ -54,6 +54,22 @@ describe("toRedirects", () => {
   );
 });
 
+describe("未対応の属性", () => {
+  it.each([{ has: [] }, { missing: [] }, { statusCode: 301 }])(
+    "条件を落とさず例外にする (%o)",
+    (extra) => {
+      const redirect = { source: "/a", destination: "/b", ...extra };
+      expect(() => toRedirects({ redirects: [redirect], headers: [] })).toThrow(
+        "変換できない属性"
+      );
+      const header = { source: "/a", headers: [], ...extra };
+      expect(() =>
+        toHeaders({ redirects: [], headers: [header] }, { noindex: false })
+      ).toThrow("変換できない属性");
+    }
+  );
+});
+
 describe("toHeaders", () => {
   const block = (text: string, pattern: string) => {
     const lines = text.split("\n");
