@@ -68,3 +68,6 @@ lhci-reports/
 
 # npm registry の切替はローカルの環境変数か個人用 .npmrc で行う (#695、リポジトリには同梱しない)
 .npmrc
+
+# cf CLI のローカル生成物 (cloudflare/)
+.cloudflare/
