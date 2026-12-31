@@ -65,17 +65,22 @@ test("日本語で検索し、結果の記事を開ける", async ({ page, baseU
   await input.fill("読書");
   const link = page.locator(".blog-search__result a").first();
   await expect(link).toBeVisible();
-  const href = await link.getAttribute("href");
-  expect(href).toMatch(/\/(blog|works)\//);
-  const res = await page.request.get(new URL(href as string, baseURL).href);
-  expect(res.status()).toBe(200);
+  const target = new URL((await link.getAttribute("href")) as string, baseURL);
+  expect(target.origin).toBe(new URL(baseURL as string).origin);
+  expect(target.pathname).toMatch(/^\/(blog|works)\/./);
+  await link.click();
+  await page.waitForURL((url) => url.pathname === target.pathname);
+  await page.waitForLoadState("networkidle");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    `https://www.keroway.com${target.pathname}`
+  );
   expect(problems).toEqual([]);
 });
 
 test("管理画面が表示され、OAuth にこのホスト名を渡す", async ({
   page,
   baseURL,
-  isMobile,
 }) => {
   const problems = await watch(page, baseURL as string);
   let authUrl: URL | undefined;
@@ -90,7 +95,6 @@ test("管理画面が表示され、OAuth にこのホスト名を渡す", async
   const button = page.getByRole("button", { name: /GitHub.*にログイン/ });
   await expect(button).toBeVisible();
   expect(problems).toEqual([]);
-  if (isMobile) return;
   await button.click();
   await expect.poll(() => authUrl?.pathname).toBe("/auth");
   expect(authUrl?.searchParams.get("provider")).toBe("github");

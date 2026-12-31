@@ -95,17 +95,17 @@ HTTP 200
 GET {{base}}/favicon.ico
 HTTP 308
 [Asserts]
-header "Location" matches "^(https://[^/]+)?/favicon\\.svg$"
+header "Location" replace "{{base}}" "" == "/favicon.svg"
 
 GET {{base}}/keystatic
 HTTP 308
 [Asserts]
-header "Location" matches "^(https://[^/]+)?/admin$"
+header "Location" replace "{{base}}" "" == "/admin"
 
 GET {{base}}/keystatic/collection/blog
 HTTP 308
 [Asserts]
-header "Location" matches "^(https://[^/]+)?/admin$"
+header "Location" replace "{{base}}" "" == "/admin"
 
 # --- 末尾スラッシュなしでも、最終的に同じページが開く ---
 GET {{base}}/blog
