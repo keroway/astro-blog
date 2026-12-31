@@ -55,7 +55,7 @@ overrides:
   # svgo 4.1.0 は css-select ^6 指定。upstream が 7 系に対応したら削除する。
   "css-select@<7.0.0": ">=7.0.0 <8"
   # GHSA-37g9-w4hg-h9qr (ws <8.23.0, CVSS 7.5) — osv-scanner 2.7.1 化で初めて検出 (2026-12-16)。
-  #   依存元が 8.23.0 以上を要求する版になったら削除する。
+  #   依存元が 8.23.4 以上を要求する版になったら削除する。
   # GHSA-25qv-j4h4-x525 / GHSA-8862-65x6-997w (ws <8.23.4) — 下限を 8.23.4 へ (2026-12-31、#1401)。
   "ws@<8.23.4": ">=8.23.4 <9"
   # osv-scanner 検出分 (2026-07-27)。いずれも devDependency 経由 (claude-agent-sdk / vercel adapter / rss)。
@@ -109,7 +109,9 @@ overrides:
   # GHSA-3g3m-2fjr-6pw4 (glob 13.x) / GHSA-g3hv-75wg-m249 (minimatch 10.x) — @astrojs/vercel>@vercel/nft 経由。
   # 修正版は次メジャー。upstream が追従したら削除する。
   # GHSA-c2rc-mfgr-7g6v / GHSA-hp5p-9wvv-f553 (glob <14.0.9) — 下限を 14.0.9 へ (2026-12-31、#1401)。
-  "glob@>=13.0.0 <14.0.9": ">=14.0.9 <15"
+  # GHSA-ph72-6qx5-m2gq / GHSA-w4g8-mp59-hhc3 (glob <15.0.14) — 修正版は 15 系のみ (2026-12-31、#1401)。
+  # @vercel/nft は ^14.0.7 指定。15 系で消えたストリーム系 API は使わず、glob() だけを呼ぶ。
+  "glob@>=13.0.0 <15.0.14": ">=15.0.14 <16"
   # GHSA-p9q2-3w37-w9wr (minimatch 11.x <11.0.25) — 下限を 11.0.25 へ (2026-12-31、#1401)。
   "minimatch@>=10.0.0 <11.0.25": ">=11.0.25 <12"
   # rolldown 1.3.0 の wasm バインディング (optional) が @emnapi/{core,runtime}@2.0.0-beta.x を
