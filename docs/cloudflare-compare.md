@@ -1,7 +1,9 @@
 # Cloudflare 比較環境の運用ガイド
 
 - **関連 Issue**: [#1262](https://github.com/keroway/astro-blog/issues/1262)（環境の用意）/ [#1263](https://github.com/keroway/astro-blog/issues/1263)（比較と判定）/ 親 [#1258](https://github.com/keroway/astro-blog/issues/1258)
-- **関連 ADR**: [0010](./adr/0010-blog-slug-normalization.md)（旧 URL）、[0024](./adr/0024-scheduled-publish-and-static-delivery.md)（静的配信）
+- **関連 ADR**: [0010](./adr/0010-blog-slug-normalization.md)（旧 URL）、[0024](./adr/0024-scheduled-publish-and-static-delivery.md)（静的配信）、[0025](./adr/0025-delivery-platform-comparison.md)（比較の結果）
+
+> **現在、比較環境はない。** [ADR 0025](./adr/0025-delivery-platform-comparison.md) で Vercel の継続を決め、Worker は削除した。再び比較するときは、この手順で作り直す。
 
 本番は Vercel のままで、ここで扱うのは比較専用の Workers Static Assets（Worker 名 `keroway-compare`）だけ。独自ドメイン・DNS・定期実行・本番の OAuth Worker には触れない。
 
@@ -45,8 +47,19 @@ pnpm exec cf deploy dist --tag "$(git rev-parse --short HEAD)" --message "sha256
 
 ```bash
 cd ..
-pnpm run check:redirects <比較環境の URL>
+pnpm run test:delivery <比較環境の URL>
 node --experimental-strip-types scripts/scheduled-publish.ts needed <比較環境の URL>
+```
+
+`test:delivery` は旧 URL、HTTP（Hurl）、ブラウザ（Playwright）の順に検査する。ホスト名を `https://www.keroway.com` に替えれば、本番にも同じ検査を実行できる。`hurl` は別途インストールしておく。通常の CI には含めない。
+
+前の版へ戻すときは、版の ID を調べて配信し直す。切り替え後 20 秒ほどは、新旧の応答が混ざることがある。
+
+```bash
+cd cloudflare
+pnpm exec cf workers versions list --worker keroway-compare
+pnpm exec cf workers deployments create --worker keroway-compare --strategy percentage \
+  --versions '[{"version_id":"<版の ID>","percentage":100}]'
 ```
 
 ## 3. 削除
@@ -104,4 +117,4 @@ URL を知っていれば誰でも閲覧できる。中身は本番で公開済�
 | `Range` リクエスト | 206 で一部を返す | 200 で全体を返す |
 | Vercel Analytics / Speed Insights | 動く | `/_vercel/` のスクリプトが 404 になり動かない。全ページのコンソールにエラーが出る |
 
-`htmlHandling` で末尾スラッシュの転送を止めると `/blog/` 自体が配信されなくなるため、既定の `auto-trailing-slash` を使う。影響の評価と移行可否の判断は #1263 で行う。
+`htmlHandling` で末尾スラッシュの転送を止めると `/blog/` 自体が配信されなくなるため、既定の `auto-trailing-slash` を使う。影響の評価と移行可否の判断は [ADR 0025](./adr/0025-delivery-platform-comparison.md) に記録した。
