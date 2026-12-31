@@ -30,6 +30,7 @@
     "test:lighthouse": "lhci autorun",
     "test:links": "lychee --no-progress --include-fragments --root-dir dist --fallback-extensions html --index-files index.html --remap \"^https://(www\\.)?keroway\\.com/ file://$PWD/dist/\" 'dist/**/*.html'",
     "test:links:fixtures": "bash scripts/test-link-check.sh",
+    "cf:prepare": "node --experimental-strip-types scripts/prepare-cloudflare.ts",
     "check:redirects": "node --experimental-strip-types scripts/check-redirects.ts",
     "test:unit": "NODE_OPTIONS=--no-experimental-webstorage vitest run",
     "test:unit:watch": "NODE_OPTIONS=--no-experimental-webstorage vitest"
