@@ -660,7 +660,7 @@ div.kw-monogram
 
 ### 8.1 Shippori Mincho
 
-明朝体の和文フォント。Astro fonts API（`astro.config.mjs` の `fontProviders.fontsource()`）で自己ホスト配信します（→ [ADR 0013](./adr/0013-web-fonts-self-hosting.md)）。見出し（`--kw-font-display`）・縦書きレール・署名・朱印に使用し、本文は BIZ UDPGothic に分離します（→ [ADR 0012](./adr/0012-tokaido-field-notes-refresh.md)）。
+明朝体の和文フォント。`@fontsource/shippori-mincho` のファイルから Astro fonts API（`astro.config.mjs` の `fontProviders.local()`）で自己ホスト配信します（→ [ADR 0013](./adr/0013-web-fonts-self-hosting.md)）。見出し（`--kw-font-display`）・縦書きレール・署名・朱印に使用し、本文は BIZ UDPGothic に分離します（→ [ADR 0012](./adr/0012-tokaido-field-notes-refresh.md)）。
 
 **ロードウェイト（`astro.config.mjs` より）:** `500` のみ。下表の 400 / 600 / 700 はフォールバックフォントまたは合成ウェイトで描画されるため、新規要素は medium (500) を基準にする。
 

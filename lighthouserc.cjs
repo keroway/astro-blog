@@ -6,6 +6,8 @@
 //   performance スコアだけが他カテゴリよりノイズが大きい。error に昇格すると
 //   実装に問題がなくても runner 負荷でジョブが赤くなる (フレーキー化) リスクがある。
 //   回帰の検知は `lhci-reports` の artifact を都度確認する運用とする。
+// - assert: HTML の転送量 (圧縮後) <= 30KB (error)。全ページに埋め込むフォント定義などの
+//   肥大化を検出する (#1406)。通常は 10KB 台で、runner の負荷に左右されない。
 // - upload: filesystem (外部 LHCI server なし)
 module.exports = {
   ci: {
@@ -29,6 +31,7 @@ module.exports = {
         "categories:best-practices": ["error", { minScore: 0.9 }],
         "categories:seo": ["error", { minScore: 0.9 }],
         "categories:performance": ["warn", { minScore: 0.8 }],
+        "resource-summary:document:size": ["error", { maxNumericValue: 30000 }],
       },
     },
     upload: {
