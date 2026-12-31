@@ -32,6 +32,7 @@
 | 0022 | ホーム HERO に浮世絵の実物を置く | [0022-hero-ukiyoe-print.md](./0022-hero-ukiyoe-print.md) | Accepted |
 | 0023 | CMS の保存は main へ直接反映する | [0023-cms-direct-commit-to-main.md](./0023-cms-direct-commit-to-main.md) | Accepted |
 | 0024 | 予約公開の移管と静的配信 | [0024-scheduled-publish-and-static-delivery.md](./0024-scheduled-publish-and-static-delivery.md) | Accepted |
+| 0025 | 配信先の比較 (Vercel / Cloudflare) | [0025-delivery-platform-comparison.md](./0025-delivery-platform-comparison.md) | Proposed |
 
 ## ADR の書き方
 
