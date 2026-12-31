@@ -1,7 +1,7 @@
 # 0025 — 配信先は Vercel を続け、Cloudflare への移行は見送る
 
-- **ステータス**: Proposed（サイト管理者の承認待ち）
-- **決定日**: 未定（提案日 2026-12-31）
+- **ステータス**: Accepted
+- **決定日**: 2026-12-31
 - **決定者**: @keroway
 - **関連 Issue**: [#1258 ロードマップ](https://github.com/keroway/astro-blog/issues/1258), [#1262](https://github.com/keroway/astro-blog/issues/1262), [#1263](https://github.com/keroway/astro-blog/issues/1263), [#1264](https://github.com/keroway/astro-blog/issues/1264)
 
@@ -62,7 +62,7 @@
 
 *Rationale:* 技術的には移行できる見込みだが、いまの Vercel で困っている点がない。移行すると、配信の仕組み・Preview・計測を作り直し、API トークンを管理し、障害の影響が Cloudflare に集中する。得られるのは、復元できる版の多さと無制限のリクエストで、いまの個人サイトには差し迫って要らない。
 
-次のものは残し、必要になったときに比較をやり直せるようにする。
+次のものは残し、必要になったときに比較をやり直せるようにする。比較用の Worker `keroway-compare` は削除する。
 
 - 静的成果物だけで配信できる構成（ADR 0024、#1261）
 - 配信ルールの変換と比較環境の手順（#1262）

@@ -3,6 +3,8 @@
 - **関連 Issue**: [#1262](https://github.com/keroway/astro-blog/issues/1262)（環境の用意）/ [#1263](https://github.com/keroway/astro-blog/issues/1263)（比較と判定）/ 親 [#1258](https://github.com/keroway/astro-blog/issues/1258)
 - **関連 ADR**: [0010](./adr/0010-blog-slug-normalization.md)（旧 URL）、[0024](./adr/0024-scheduled-publish-and-static-delivery.md)（静的配信）、[0025](./adr/0025-delivery-platform-comparison.md)（比較の結果）
 
+> **現在、比較環境はない。** [ADR 0025](./adr/0025-delivery-platform-comparison.md) で Vercel の継続を決め、Worker は削除した。再び比較するときは、この手順で作り直す。
+
 本番は Vercel のままで、ここで扱うのは比較専用の Workers Static Assets（Worker 名 `keroway-compare`）だけ。独自ドメイン・DNS・定期実行・本番の OAuth Worker には触れない。
 
 ## 1. 仕組み
