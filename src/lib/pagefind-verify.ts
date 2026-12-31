@@ -11,7 +11,7 @@ interface PagefindEntry {
 }
 
 /**
- * ビルド成果物 (`dist/client`) の Pagefind 索引に公開記事がすべて含まれるかを検査し、
+ * ビルド成果物 (`dist`) の Pagefind 索引に公開記事がすべて含まれるかを検査し、
  * 問題の一覧を返す (空なら正常)。期待件数は記事詳細 HTML から求める (#1340)。
  */
 export function findPagefindIndexProblems(clientDir: string): string[] {

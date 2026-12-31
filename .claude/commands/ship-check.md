@@ -36,7 +36,7 @@ CI 7 ジョブのうちローカル再現可能な 5 つ (lint / unit / typechec
    pnpm exec astro build
    ```
 
-5. **E2E (Playwright)** — `test:e2e` は CI と同じ `CRON_SECRET` をセットする。Astro 7 の dev 自動 background 化 (AI エージェント検出時) は `playwright.config.ts` 側で無効にしている。ポートはローカルでは空きポート自動採番 (CI は 4335 固定)、明示したいときは `PLAYWRIGHT_PORT`
+5. **E2E (Playwright)** — Astro 7 の dev 自動 background 化 (AI エージェント検出時) は `playwright.config.ts` 側で無効にしている。ポートはローカルでは空きポート自動採番 (CI は 4335 固定)、明示したいときは `PLAYWRIGHT_PORT`
 
    ```bash
    pnpm run test:e2e

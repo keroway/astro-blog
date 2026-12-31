@@ -27,7 +27,6 @@ src/
 │   ├── index.astro            # Homepage (hero, recent posts, focus areas)
 │   ├── about.astro / now.astro / colophon.astro / 404.astro
 │   ├── admin.astro            # Sveltia CMS (/admin)
-│   ├── api/trigger-build.ts   # 公開予約ビルドの on-demand エンドポイント
 │   ├── blog/
 │   │   ├── [...page].astro    # Blog listing (ページネーション付きカードグリッド)
 │   │   ├── [...slug].astro    # Dynamic blog post routes

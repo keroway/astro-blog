@@ -30,8 +30,8 @@
 #
 # Node version: Astro 7 requires Node >= v22.12.0 (even-numbered releases
 # only). Local (mise.toml) and CI pin Node 26; only the Vercel Project
-# Settings stay on Node 24 because Vercel Serverless Functions do not yet
-# support 26 (see .claude/rules/implementation.md C5).
+# Settings (used for builds only) stay on Node 24
+# (see .claude/rules/implementation.md C5).
 name: CI
 
 on:
@@ -62,9 +62,8 @@ jobs:
       # pnpm version is resolved from the `packageManager` field in package.json.
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
-      # ローカル/CI は Node 26 で揃える。Vercel Serverless Functions は
-      # 2026-08 時点で Node 26 未対応のため、Vercel の Project Settings
-      # 側だけ意図的に Node 24 のまま (.claude/rules/implementation.md C5)。
+      # ローカル/CI は Node 26 で揃える。ビルドにだけ使う Vercel の Project
+      # Settings 側は Node 24 のまま (.claude/rules/implementation.md C5)。
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "26"
@@ -211,7 +210,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # Download dist/ so dist/client/sitemap-index.xml exists for the sitemap
+      # Download dist/ so dist/sitemap-index.xml exists for the sitemap
       # filesystem check in url-check.spec.ts. The webServer (astro dev) serves
       # pages live and does not use dist/.
       - name: Download dist artifact
@@ -227,8 +226,6 @@ jobs:
 
       - name: Run Playwright tests
         run: pnpm exec playwright test
-        env:
-          CRON_SECRET: ci-test-secret
 
       # Preserve reports and raw traces/error contexts even when retries pass,
       # so flakes can be diagnosed without re-running the suite locally.
@@ -266,14 +263,14 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       # Re-use the built output from the build job — lhci only needs
-      # dist/client/ (staticDistDir).
+      # dist/ (staticDistDir).
       - name: Download dist artifact
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: dist
           path: dist/
 
-      # lhci autorun uses staticDistDir (dist/client) and spins up its own server.
+      # lhci autorun uses staticDistDir (dist) and spins up its own server.
       # numberOfRuns: 3 and per-category assertions are in lighthouserc.cjs.
       - name: Run Lighthouse CI
         run: pnpm run test:lighthouse
@@ -316,7 +313,7 @@ jobs:
             lychee-cache-
 
       # Scan built HTML directly (--root-dir resolves absolute links like
-      # /blog/foo/ to dist/client/blog/foo/index.html via --fallback-extensions).
+      # /blog/foo/ to dist/blog/foo/index.html via --fallback-extensions).
       # This mode preserves per-file context so same-page #fragment anchors
       # resolve correctly, which `--base-url` would not. Retry/timeout/accept
       # codes and excludes are configured in lychee.toml.
@@ -339,11 +336,11 @@ jobs:
           args: >-
             --no-progress
             --include-fragments
-            --root-dir ${{ github.workspace }}/dist/client
+            --root-dir ${{ github.workspace }}/dist
             --fallback-extensions html
             --index-files index.html
-            --remap '^https://(www\.)?keroway\.com/ file://${{ github.workspace }}/dist/client/'
-            'dist/client/**/*.html'
+            --remap '^https://(www\.)?keroway\.com/ file://${{ github.workspace }}/dist/'
+            'dist/**/*.html'
           token: ${{ secrets.GITHUB_TOKEN }}
           fail: true
 

@@ -31,17 +31,13 @@ jobs:
           # 本番のコミットが実行開始時より新しいかを調べるため、履歴を取得する。
           fetch-depth: 0
 
-      # Deploy Hook が未登録で Vercel Cron が残っている間 (移行前) は、定期実行を何もせず終える。
       - name: Check configuration
         id: config
         env:
           HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
-          EVENT: ${{ github.event_name }}
         run: |
           if [ -n "$HOOK_URL" ]; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
-          elif [ "$EVENT" = schedule ] && jq -e '.crons | length > 0' vercel.json >/dev/null; then
-            echo "::notice::VERCEL_DEPLOY_HOOK_URL が未登録のためスキップします (Vercel Cron が稼働中)"
           else
             echo "::error::VERCEL_DEPLOY_HOOK_URL が未登録です"
             exit 1

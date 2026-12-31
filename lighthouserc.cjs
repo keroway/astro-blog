@@ -10,7 +10,7 @@
 module.exports = {
   ci: {
     collect: {
-      staticDistDir: "./dist/client",
+      staticDistDir: "./dist",
       numberOfRuns: 3,
       url: [
         "http://localhost/",
