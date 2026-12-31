@@ -25,6 +25,46 @@ function slugCollisionIntegration() {
   };
 }
 
+// Fontsource の latin サブセットの範囲。欧文は日本語より軽いファイルから読ませる。
+const LATIN_RANGE = [
+  "U+0000-00FF",
+  "U+0131",
+  "U+0152-0153",
+  "U+02BB-02BC",
+  "U+02C6",
+  "U+02DA",
+  "U+02DC",
+  "U+0304",
+  "U+0308",
+  "U+0329",
+  "U+2000-206F",
+  "U+20AC",
+  "U+2122",
+  "U+2191",
+  "U+2193",
+  "U+2212",
+  "U+2215",
+  "U+FEFF",
+  "U+FFFD",
+];
+
+/**
+ * @fontsource/* のファイルからフォントを読む (#1406)。
+ * fontProviders.fontsource() はビルドのたびに外部 API から定義を取るため、
+ * コードを変えなくても配信内容が変わる。依存のバージョンで固定する。
+ */
+function fontsourceVariants(id, weights, subsets) {
+  return subsets.flatMap((subset) =>
+    weights.map((weight) => ({
+      src: [`@fontsource/${id}/files/${id}-${subset}-${weight}-normal.woff2`],
+      weight,
+      style: "normal",
+      // 日本語は全範囲を受け持つ。後に書いた latin が欧文で優先される。
+      ...(subset === "latin" && { unicodeRange: LATIN_RANGE }),
+    }))
+  );
+}
+
 /**
  * Pagefind をインライン統合する。
  *
@@ -87,11 +127,15 @@ export default defineConfig({
     {
       name: "Shippori Mincho",
       cssVariable: "--font-display",
-      provider: fontProviders.fontsource(),
+      provider: fontProviders.local(),
+      options: {
+        variants: fontsourceVariants(
+          "shippori-mincho",
+          [500],
+          ["japanese", "latin"]
+        ),
+      },
       // 実使用は見出し・ロゴ系の medium のみ (#476)。本文の bold は --font-body が担う。
-      weights: [500],
-      styles: ["normal"],
-      subsets: ["japanese", "latin"],
       fallbacks: [
         "YuMincho",
         "游明朝",
@@ -103,11 +147,15 @@ export default defineConfig({
     {
       name: "BIZ UDPGothic",
       cssVariable: "--font-body",
-      provider: fontProviders.fontsource(),
+      provider: fontProviders.local(),
+      options: {
+        variants: fontsourceVariants(
+          "biz-udpgothic",
+          [400, 700],
+          ["japanese", "latin"]
+        ),
+      },
       // 本文 regular と strong/bold 用。600 指定は近い 700 にフォールバックさせる (#476)。
-      weights: [400, 700],
-      styles: ["normal"],
-      subsets: ["japanese", "latin"],
       fallbacks: [
         "Hiragino Sans",
         "Yu Gothic",
@@ -119,11 +167,11 @@ export default defineConfig({
     {
       name: "JetBrains Mono",
       cssVariable: "--font-mono",
-      provider: fontProviders.fontsource(),
+      provider: fontProviders.local(),
+      options: {
+        variants: fontsourceVariants("jetbrains-mono", [400, 500], ["latin"]),
+      },
       // regular と mono UI の medium のみ使用。700 は未使用のため削除 (#476)。
-      weights: [400, 500],
-      styles: ["normal"],
-      subsets: ["latin"],
       fallbacks: [
         "ui-monospace",
         "SFMono-Regular",

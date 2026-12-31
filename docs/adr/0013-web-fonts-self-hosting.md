@@ -43,6 +43,14 @@
 
 `astro.config.mjs` に 3 フォントを定義し、`BaseHead.astro` の Google Fonts 行を `<Font />` コンポーネントで置き換える。`src/styles/tokens.css` の `--kw-font-*` 変数の先頭に Astro が生成する CSS 変数 (`var(--font-*)`) を差し込む。
 
+## 追記 (2026-12-31): フォントを依存のバージョンで固定する
+
+[#1406](https://github.com/keroway/astro-blog/issues/1406) で、`fontProviders.fontsource()` を `fontProviders.local()` に変え、ファイルを `@fontsource/*`（5.3.1 に固定）から読むようにした。Astro Fonts API で自己ホストする決定は変えていない。
+
+- **理由**: `fontsource()` はビルド時に外部 API から定義を取得する。API の返す `unicode-range` が大きくなり、キャッシュのないビルドではトップページの HTML が 62KB から 222KB（gzip で 11KB から 71KB）に増えた。コードもロックファイルも変えずに配信内容が変わる
+- **配信への影響**: 5.3.1 の 8 ファイルは、変更前の本番が配信していたものとバイト単位で一致する
+- **見送った案**: `fontProviders.npm({ remote: false })` は公式に用意されているが、使う `@fontsource/*` の CSS が日本語を 1 ウェイト約 120 個の `@font-face` に分割しており、全ページの HTML が大きくなる。フォント自体の転送量は減るため、表示速度の改善として扱うなら別に計測して判断する
+
 ## 既知の限界
 
 `@keystatic/core` (v0.5.50 時点) はパッケージ内部の管理 UI に Inter を Google Fonts から読み込む `<link>` をハードコードしている。このコードはビルド成果物の `_astro/keystatic-page.*.js` に含まれ、`/keystatic` 管理画面アクセス時に Google Fonts リクエストが発生する。

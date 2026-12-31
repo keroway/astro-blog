@@ -121,7 +121,7 @@ Issue の状態は GitHub ラベルで可視化する。複数の作業者 (人�
 - **Default language:** Japanese (`ja`)
 - **OGP locale:** Auto-set to `ja_JP` in BaseHead.astro
 - **Accessibility:** ARIA labels on navigation, `rel` attributes on external links, `prefers-reduced-motion` support
-- **Web fonts:** Shippori Mincho [500] + BIZ UDPGothic [400,700] + JetBrains Mono [400,500] を Astro fonts API (`fontProviders.fontsource()`, `astro.config.mjs`) で自己ホスト配信 (ADR 0013)。Google Fonts への外部リクエストは発生しない。Zen Maru Gothic (`@fontsource/zen-maru-gothic`) は OG 画像生成 (satori) 専用で、ページテキストには使わない。
+- **Web fonts:** Shippori Mincho [500] + BIZ UDPGothic [400,700] + JetBrains Mono [400,500] を `@fontsource/*` のファイルから Astro fonts API (`fontProviders.local()`, `astro.config.mjs`) で自己ホスト配信 (ADR 0013)。Google Fonts への外部リクエストは発生しない。Zen Maru Gothic (`@fontsource/zen-maru-gothic`) は OG 画像生成 (satori) 専用で、ページテキストには使わない。
 
 ## Codex 向け運用ルール
 
