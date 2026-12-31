@@ -58,3 +58,48 @@ pnpm exec cf workers delete keroway-compare
 
 非対話の環境では確認で中止され、削除されないまま終了コード 0 になる。`cf workers get keroway-compare` で消えたことを確かめる。
 
+## 4. 本番と分離するための安全策
+
+| 防ぐこと | 方法 |
+|---|---|
+| 検索結果への登録 | 全 URL に `X-Robots-Tag: noindex` を付ける。`canonical` は本番の URL のまま。`robots.txt` では拒否しない（クロールを止めると `noindex` が読まれないため） |
+| 下書き・予約記事の露出 | 本番と同じ公開フィルタでビルドし、`cf:prepare` でも検査する |
+| 公開ディレクトリ以外の配信 | `cloudflare/dist/` だけを渡す。`_headers`・`_redirects` 自体は配信されない |
+| 本番 CMS への書き込み | 保存先を存在しないブランチにするため、Sveltia CMS は `branch_not_found` で読み込みに失敗する。本番の OAuth Worker も、このドメインを `UNSUPPORTED_DOMAIN` で拒否する。**`cloudflare-compare-no-write` ブランチを作らないこと。`ALLOWED_DOMAINS` にこのドメインを足さないこと** |
+
+URL を知っていれば誰でも閲覧できる。中身は本番で公開済みのものと、上の変更だけである。
+
+## 5. 配信ルールの対応
+
+| `vercel.json` / Vercel の挙動 | Cloudflare での対応 |
+|---|---|
+| 旧記事 URL 96 件の 308 | `_redirects` に固定の転送として移す |
+| `/favicon.ico` → `/favicon.svg` | 同上 |
+| `/keystatic/:path*` → `/admin` | `/keystatic` と `/keystatic/*` の 2 行に分ける |
+| 全 URL 向けのセキュリティヘッダーと CSP | `_headers` の `/*` |
+| `/admin`・`/api` の `noindex, nofollow` | `/admin`・`/admin/*`・`/api`・`/api/*`。値が連結されないよう、共通の値を外してから付ける |
+| Vercel が付ける HSTS と `/_astro/*` の長期キャッシュ | `_headers` に明示する |
+| 404 ページ | `notFoundHandling: "404-page"` |
+
+### 同じにならない項目
+
+2026-12-31 に、本番と比較環境の 276 URL を比べて確認した。
+
+| 項目 | Vercel | Cloudflare |
+|---|---|---|
+| 末尾スラッシュのないページ（`/blog`、`/admin` など） | 200 でそのまま表示 | 307 で末尾スラッシュ付きへ転送 |
+| `/about/index.html`、`/404.html` | 200 | 307 で正規の URL へ転送 |
+| `/404` | 404 | 200 |
+| `/keystatic` からの転送 | `/admin` で終わる | `/admin` からさらに `/admin/` へ転送される |
+| `/keystatic/`（末尾スラッシュ付き） | 404 | 308 で `/admin` |
+| `/rss.xml/` のような末尾スラッシュ付きファイル | 200 | 404 |
+| 旧 URL の括弧を `%28` `%29` と書いた場合 | 404 | 307 で括弧に直した後、308 で新 URL へ |
+| `/admin/` の `X-Robots-Tag` | 付かない（HTML の meta で指定） | `noindex, nofollow` |
+| `/api/` 以下の 404 | プレーンテキスト | サイトの 404 ページ |
+| 転送の応答 | セキュリティヘッダーなし | あり |
+| `Access-Control-Allow-Origin: *` | 静的ファイルに付く | 付けない（必要とする利用者を確認していない） |
+| `Content-Disposition: inline` | 付く | 付かない |
+| `Content-Type` の `charset=utf-8` | テキスト全般に付く | 付かない |
+| `Range` リクエスト | 206 で一部を返す | 公式文書では 200 で全体を返す |
+
+`htmlHandling` で末尾スラッシュの転送を止めると `/blog/` 自体が配信されなくなるため、既定の `auto-trailing-slash` を使う。影響の評価と移行可否の判断は #1263 で行う。

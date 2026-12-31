@@ -75,6 +75,7 @@ Top-level: `assets/`(画像) `components/`(UI) `content/`(blog/works) `layouts/`
 - **Build command:** `corepack pnpm run build` (configured in `vercel.json`)
 - **Install command:** `corepack pnpm install --frozen-lockfile`
 - **Output:** `dist/` directory (static site generation)
+- **比較環境:** Cloudflare Workers Static Assets（本番ではない。手順は `docs/cloudflare-compare.md`）
 
 ## Coding Style & Conventions
 
