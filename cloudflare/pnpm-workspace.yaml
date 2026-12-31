@@ -1,0 +1,12 @@
+# サイト本体の workspace から切り離す。本体のインストール (Vercel / CI) に cf を含めない。
+packages:
+  - ./
+minimumReleaseAgeStrict: true
+minimumReleaseAge: 4320
+# cf が依存する workerd のインストールスクリプトは、配信だけなら要らない。
+allowBuilds:
+  workerd: false
+overrides:
+  # GHSA-25qv-j4h4-x525 / GHSA-8862-65x6-997w ほか (ws <8.23.4) — cf > miniflare 経由。
+  # 本体の pnpm-workspace.yaml と同じ下限。miniflare が 8.23.4 以上を要求したら削除する。
+  "ws@<8.23.4": ">=8.23.4 <9"

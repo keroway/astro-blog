@@ -1,0 +1,9 @@
+{
+  "name": "keroway-cloudflare-compare",
+  "private": true,
+  "type": "module",
+  "description": "比較用 Workers Static Assets へ配信するための設定と cf CLI。サイト本体の依存とは独立させる。",
+  "devDependencies": {
+    "cf": "1.4.0"
+  }
+}

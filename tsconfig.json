@@ -2,5 +2,7 @@
   "extends": "astro/tsconfigs/strict",
   "compilerOptions": {
     "strictNullChecks": true
-  }
+  },
+  // cloudflare/ は依存を分けた別パッケージで、生成物も置く (#1262)。
+  "exclude": ["dist", "cloudflare"]
 }
