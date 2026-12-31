@@ -187,10 +187,10 @@ overrides:
   postcss@<8.5.23: '>=8.5.23'
   esbuild@<0.28.1: ^0.28.1
   path-to-regexp@>=6.0.0 <6.3.0: ^6.3.0
-  tar@<8.0.2: '>=8.0.2 <9'
+  tar@<8.2.1: '>=8.2.1 <9'
   css-what@<8.1.0: '>=8.1.0 <9'
   css-select@<7.0.0: '>=7.0.0 <8'
-  ws@<8.23.0: '>=8.23.0 <9'
+  ws@<8.23.4: '>=8.23.4 <9'
   '@hono/node-server@<2.1.6': '>=2.1.6 <3'
   brace-expansion@<5.0.9: '>=5.0.9 <6'
   fast-uri@<3.1.7: '>=3.1.7 <4'
@@ -204,8 +204,8 @@ overrides:
   ip-address@<10.7.4: '>=10.7.4 <11'
   body-parser@<2.4.0: '>=2.4.0 <3'
   zod@>=4.0.0 <4.6.6: '>=4.6.6 <5'
-  glob@>=13.0.0 <14.0.2: '>=14.0.2 <15'
-  minimatch@>=10.0.0 <11.0.1: '>=11.0.1 <12'
+  glob@>=13.0.0 <14.0.9: '>=14.0.9 <15'
+  minimatch@>=10.0.0 <11.0.25: '>=11.0.25 <12'
   '@emnapi/core@>=2.0.0-0 <2.0.0': ^1.11.3
   '@emnapi/runtime@>=2.0.0-0 <2.0.0': ^1.11.3
 
@@ -221,7 +221,7 @@ importers:
         version: 0.9.12(@emnapi/runtime@1.11.3)(prettier@3.9.10)(typescript@6.0.3)
       '@astrojs/markdoc':
         specifier: 2.1.7
-        version: 2.1.7(@types/react@19.3.0)(astro@7.5.0(@types/node@26.6.6)(@vercel/functions@3.13.0(ws@8.23.2))(jiti@2.7.0)(yaml@2.9.1))
+        version: 2.1.7(@types/react@19.3.0)(astro@7.5.0(@types/node@26.6.6)(@vercel/functions@3.13.0(ws@8.23.4))(jiti@2.7.0)(yaml@2.9.1))
       '@astrojs/rss':
         specifier: ^4.0.19
         version: 4.0.20
@@ -230,7 +230,7 @@ importers:
         version: 3.7.7
       '@astrojs/vercel':
         specifier: 12.0.1
-        version: 12.0.1(astro@7.5.0(@types/node@26.6.6)(@vercel/functions@3.13.0(ws@8.23.2))(jiti@2.7.0)(yaml@2.9.1))(supports-color@7.2.0)(ws@8.23.2)
+        version: 12.0.1(astro@7.5.0(@types/node@26.6.6)(@vercel/functions@3.13.0(ws@8.23.4))(jiti@2.7.0)(yaml@2.9.1))(supports-color@7.2.0)(ws@8.23.4)
       '@axe-core/playwright':
         specifier: ^4.12.1
         version: 4.14.1(playwright-core@1.65.2)
@@ -266,7 +266,7 @@ importers:
         version: 6.6.2
       astro:
         specifier: ^7.3.1
-        version: 7.5.0(@types/node@26.6.6)(@vercel/functions@3.13.0(ws@8.23.2))(jiti@2.7.0)(yaml@2.9.1)
+        version: 7.5.0(@types/node@26.6.6)(@vercel/functions@3.13.0(ws@8.23.4))(jiti@2.7.0)(yaml@2.9.1)
       happy-dom:
         specifier: ^21.0.0
         version: 21.0.4
@@ -906,8 +906,8 @@ packages:
       '@types/node':
         optional: true
 
-  '@isaacs/nonrecursive-glob-match@1.1.0':
-    resolution: {integrity: sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw==}
+  '@isaacs/nonrecursive-glob-match@1.1.13':
+    resolution: {integrity: sha512-ap2HdFYRGVOtvlEWco4U6rroKG8eFIjVCZPggbCBzctGQ/b/U6AFpfYiQazEkpo7aHxf6e7rJjjuRttbcgCylQ==}
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -1687,7 +1687,7 @@ packages:
     engines: {node: '>= 20'}
     peerDependencies:
       '@aws-sdk/credential-provider-web-identity': '*'
-      ws: '>=8.23.0 <9'
+      ws: '>=8.23.4 <9'
     peerDependenciesMeta:
       '@aws-sdk/credential-provider-web-identity':
         optional: true
@@ -1927,8 +1927,8 @@ packages:
     resolution: {integrity: sha512-DkVaaQHymRhpYEYo9x1oo7Q7B0Y6KJUsjm3c9eTyFDby4MHLBTwZ6ZDWBel5zrYxj1WsZgC5oLpiz+93MluXeA==}
     engines: {node: '>=20.19.0'}
 
-  brace-expansion@5.0.12:
-    resolution: {integrity: sha512-YovQ3rzhaLMIrDjNDMkNS01tea93qhEhG5xy8f6+R0l+dw3Ki+5sCoIoI942iuLZTHWogWktgwVDhU09iNEimQ==}
+  brace-expansion@5.1.6:
+    resolution: {integrity: sha512-5lEFQ+l0ycwynRkc7f9Cny32Pe2tmBvE2G7qtlXR+bFo270j9N0v5pUDuJQDzbzFPwVjEEijs70FMeAnv4bsSw==}
     engines: {node: 20 || >=22}
 
   buffer-image-size@0.6.4:
@@ -2542,8 +2542,8 @@ packages:
   github-slugger@2.0.0:
     resolution: {integrity: sha512-IaOQ9puYtjrkq7Y0Ygl9KDZnrf/aiUJYUpVf89y8kyaxbRG7Y1SrX/jaumrv81vc61+kiMempujsM3Yw7w5qcw==}
 
-  glob@14.0.7:
-    resolution: {integrity: sha512-ob8P0VbyEjcLG2ycNYmzYhZj65kkcN5b7tt5moGhTq3rkXtuU8MB+i0GIzPtLnSHVF2DkK4M+nQRojDvsOGVJw==}
+  glob@14.0.9:
+    resolution: {integrity: sha512-b/6Wnp44YaDWEjgsUduPeOq2X/1/ZvhRpSOwKI5+QpCtLKGpCydMXuQDcmiqFOVosTOoI+g7vXwZrmpz9bU9Lw==}
     engines: {node: 18 || 20 || >=22}
 
   gopd@1.2.0:
@@ -3017,8 +3017,8 @@ packages:
     resolution: {integrity: sha512-OqbOk5oEQeAZ8WXWydlu9HJjz9WVdEIvamMCcXmuqUYjTknH/sqsWvhQ3vgwKFRR1HpjvNBKQ37nbJgYzGqGcg==}
     engines: {node: '>=6'}
 
-  minimatch@11.0.10:
-    resolution: {integrity: sha512-L3/cjhQ5E6lft0VCp/2mO3Ic74RnutKy3rz7iGwp/6w1hKcO262g2rbfacFyw6eBig5OdI0nu5PpuA0/WQs9Tw==}
+  minimatch@11.0.28:
+    resolution: {integrity: sha512-jtXG/cRrI1RoEbBqbbMYLA/+rXk52vFbsbo5wW4+YnBnUwhQHbVT0/mPgdfwTlKq2m2MGRrWKELY/UomAaL0VQ==}
     engines: {node: 20 || >=22}
 
   minipass@7.1.3:
@@ -3661,8 +3661,8 @@ packages:
     resolution: {integrity: sha512-yEFYrVhod+hdNyx7g5Bnkkb0G6si8HJurOoOEgC8B/O0uXLHlaey/65KRv6cuWBNhBgHKAROVpc7QyYqE5gFng==}
     engines: {node: '>=20'}
 
-  tar@8.1.7:
-    resolution: {integrity: sha512-3UV/00hTZUoslA2syKZQlFlQwxNwy40Qcy3YCKBV3dOCkhbseSsF3GtTRXoFAoJXFtfm7QrBM0nkfj0CQED+AQ==}
+  tar@8.2.3:
+    resolution: {integrity: sha512-we+Kl9CewW7UKfWyucbG0RaTM19pAroyV7nb1+/nW39rv04rj3Re08IAdsSACxGDbQLWbwTDuToWT0nWVJHBeQ==}
     engines: {node: '>=22'}
 
   terra-draw@1.40.0:
@@ -4164,8 +4164,8 @@ packages:
   wrappy@1.0.2:
     resolution: {integrity: sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==}
 
-  ws@8.23.2:
-    resolution: {integrity: sha512-k8Zc7HsqpROHbKpQHKLrwhmxCjtQjinQaM0+9KTmMvwl+kKvLKS3DZWvJYcBVcc1bRX0lo9T0zgVwmmclQ9V7g==}
+  ws@8.23.4:
+    resolution: {integrity: sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -4412,12 +4412,12 @@ snapshots:
       - '@emnapi/runtime'
       - typescript
 
-  '@astrojs/markdoc@2.1.7(@types/react@19.3.0)(astro@7.5.0(@types/node@26.6.6)(@vercel/functions@3.13.0(ws@8.23.2))(jiti@2.7.0)(yaml@2.9.1))':
+  '@astrojs/markdoc@2.1.7(@types/react@19.3.0)(astro@7.5.0(@types/node@26.6.6)(@vercel/functions@3.13.0(ws@8.23.4))(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@astrojs/internal-helpers': 0.14.0
       '@astrojs/prism': 4.1.2
       '@markdoc/markdoc': 0.7.0(@types/react@19.3.0)
-      astro: 7.5.0(@types/node@26.6.6)(@vercel/functions@3.13.0(ws@8.23.2))(jiti@2.7.0)(yaml@2.9.1)
+      astro: 7.5.0(@types/node@26.6.6)(@vercel/functions@3.13.0(ws@8.23.4))(jiti@2.7.0)(yaml@2.9.1)
       github-slugger: 2.0.0
       htmlparser2: 12.0.0
       rolldown: 1.4.0
@@ -4459,14 +4459,14 @@ snapshots:
       is-docker: 4.0.0
       package-manager-detector: 1.10.0
 
-  '@astrojs/vercel@12.0.1(astro@7.5.0(@types/node@26.6.6)(@vercel/functions@3.13.0(ws@8.23.2))(jiti@2.7.0)(yaml@2.9.1))(supports-color@7.2.0)(ws@8.23.2)':
+  '@astrojs/vercel@12.0.1(astro@7.5.0(@types/node@26.6.6)(@vercel/functions@3.13.0(ws@8.23.4))(jiti@2.7.0)(yaml@2.9.1))(supports-color@7.2.0)(ws@8.23.4)':
     dependencies:
       '@astrojs/internal-helpers': 0.14.0
       '@vercel/analytics': 2.0.1
-      '@vercel/functions': 3.13.0(ws@8.23.2)
+      '@vercel/functions': 3.13.0(ws@8.23.4)
       '@vercel/nft': 1.11.22(supports-color@7.2.0)
       '@vercel/routing-utils': 6.6.2
-      astro: 7.5.0(@types/node@26.6.6)(@vercel/functions@3.13.0(ws@8.23.2))(jiti@2.7.0)(yaml@2.9.1)
+      astro: 7.5.0(@types/node@26.6.6)(@vercel/functions@3.13.0(ws@8.23.4))(jiti@2.7.0)(yaml@2.9.1)
       rolldown: 1.4.0
       tinyglobby: 0.2.17
     transitivePeerDependencies:
@@ -4807,7 +4807,7 @@ snapshots:
     optionalDependencies:
       '@types/node': 26.6.6
 
-  '@isaacs/nonrecursive-glob-match@1.1.0': {}
+  '@isaacs/nonrecursive-glob-match@1.1.13': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
@@ -4870,7 +4870,7 @@ snapshots:
       node-fetch: 2.7.0
       nopt: 8.1.0
       semver: 7.8.6
-      tar: 8.1.7
+      tar: 8.2.3
     transitivePeerDependencies:
       - encoding
       - supports-color
@@ -5503,11 +5503,11 @@ snapshots:
     dependencies:
       execa: 5.1.1
 
-  '@vercel/functions@3.13.0(ws@8.23.2)':
+  '@vercel/functions@3.13.0(ws@8.23.4)':
     dependencies:
       '@vercel/oidc': 5.1.0
     optionalDependencies:
-      ws: 8.23.2
+      ws: 8.23.4
 
   '@vercel/nft@1.11.22(supports-color@7.2.0)':
     dependencies:
@@ -5518,7 +5518,7 @@ snapshots:
       async-sema: 3.1.1
       bindings: 1.5.0
       estree-walker: 2.0.2
-      glob: 14.0.7
+      glob: 14.0.9
       graceful-fs: 4.2.11
       node-gyp-build: 4.8.4
       picomatch: 4.0.7
@@ -5696,7 +5696,7 @@ snapshots:
     dependencies:
       tslib: 2.9.1
 
-  astro@7.5.0(@types/node@26.6.6)(@vercel/functions@3.13.0(ws@8.23.2))(jiti@2.7.0)(yaml@2.9.1):
+  astro@7.5.0(@types/node@26.6.6)(@vercel/functions@3.13.0(ws@8.23.4))(jiti@2.7.0)(yaml@2.9.1):
     dependencies:
       '@astrojs/compiler-rs': 0.6.0
       '@astrojs/internal-helpers': 0.14.0
@@ -5744,7 +5744,7 @@ snapshots:
       tinyps: 0.5.2
       ultrahtml: 1.7.0
       unifont: 1.0.3
-      unstorage: 1.17.6(@vercel/functions@3.13.0(ws@8.23.2))
+      unstorage: 1.17.6(@vercel/functions@3.13.0(ws@8.23.4))
       verkit: 0.5.0
       vite: 8.4.2(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1)
       vitefu: 1.1.4(vite@8.4.2(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))
@@ -5833,7 +5833,7 @@ snapshots:
 
   boolbase@2.0.0: {}
 
-  brace-expansion@5.0.12:
+  brace-expansion@5.1.6:
     dependencies:
       balanced-match: 4.0.4
 
@@ -6448,9 +6448,9 @@ snapshots:
 
   github-slugger@2.0.0: {}
 
-  glob@14.0.7:
+  glob@14.0.9:
     dependencies:
-      minimatch: 11.0.10
+      minimatch: 11.0.28
       minipass: 7.1.3
       path-scurry: 3.0.0
 
@@ -6485,7 +6485,7 @@ snapshots:
       buffer-image-size: 0.6.4
       entities: 7.0.1
       whatwg-mimetype: 3.0.0
-      ws: 8.23.2
+      ws: 8.23.4
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -6903,10 +6903,10 @@ snapshots:
 
   mimic-fn@2.1.0: {}
 
-  minimatch@11.0.10:
+  minimatch@11.0.28:
     dependencies:
-      '@isaacs/nonrecursive-glob-match': 1.1.0
-      brace-expansion: 5.0.12
+      '@isaacs/nonrecursive-glob-match': 1.1.13
+      brace-expansion: 5.1.6
 
   minipass@7.1.3: {}
 
@@ -7204,7 +7204,7 @@ snapshots:
       devtools-protocol: 0.0.1756183
       typed-query-selector: 2.12.4
       webdriver-bidi-protocol: 1.0.2
-      ws: 8.23.2
+      ws: 8.23.4
     transitivePeerDependencies:
       - bufferutil
       - proxy-agent
@@ -7620,7 +7620,7 @@ snapshots:
 
   tagged-tag@1.0.0: {}
 
-  tar@8.1.7: {}
+  tar@8.2.3: {}
 
   terra-draw@1.40.0: {}
 
@@ -7805,7 +7805,7 @@ snapshots:
       pathe: 2.0.3
       picomatch: 4.0.7
 
-  unstorage@1.17.6(@vercel/functions@3.13.0(ws@8.23.2)):
+  unstorage@1.17.6(@vercel/functions@3.13.0(ws@8.23.4)):
     dependencies:
       anymatch: 3.1.3
       chokidar: 5.0.0
@@ -7816,7 +7816,7 @@ snapshots:
       ofetch: 1.5.1
       ufo: 1.6.4
     optionalDependencies:
-      '@vercel/functions': 3.13.0(ws@8.23.2)
+      '@vercel/functions': 3.13.0(ws@8.23.4)
 
   uri-js@4.4.1:
     dependencies:
@@ -8028,7 +8028,7 @@ snapshots:
 
   wrappy@1.0.2: {}
 
-  ws@8.23.2: {}
+  ws@8.23.4: {}
 
   xdg-app-paths@5.1.0:
     dependencies:
